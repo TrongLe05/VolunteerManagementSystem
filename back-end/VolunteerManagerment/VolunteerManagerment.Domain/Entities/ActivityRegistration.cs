@@ -56,6 +56,9 @@ public class ActivityRegistration : BaseEntity
     /// </summary>
     public void Cancel(DateTimeOffset activityStartTime, DateTimeOffset currentTime)
     {
+        if (Status is "APPROVED")
+            throw new DomainException("Đơn đăng ký đã được Ban tổ chức duyệt, không thể tự huỷ. Vui lòng liên hệ cán bộ Đoàn nếu cần hỗ trợ.");
+
         if (Status is "CANCELLED" or null)
             throw new DomainException("Bạn chưa đăng ký hoạt động này hoặc đã huỷ trước đó.");
 

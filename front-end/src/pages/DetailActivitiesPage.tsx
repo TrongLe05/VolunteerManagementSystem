@@ -297,9 +297,7 @@ export const DetailActivitiesPage = () => {
     (!registrationStatus || registrationStatus === "CANCELLED");
 
   const canCancel =
-    (registrationStatus === "REGISTERED" ||
-      registrationStatus === "PENDING" ||
-      registrationStatus === "APPROVED") &&
+    (registrationStatus === "REGISTERED" || registrationStatus === "PENDING") &&
     !isStarted &&
     activity.status !== "ONGOING" &&
     activity.status !== "COMPLETED" &&

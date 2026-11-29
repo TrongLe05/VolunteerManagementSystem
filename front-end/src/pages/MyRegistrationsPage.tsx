@@ -297,8 +297,7 @@ export function MyRegistrationsPage() {
               const isStarted = new Date() >= new Date(item.startTime);
               const canCancel =
                 (item.registrationStatus === "REGISTERED" ||
-                  item.registrationStatus === "PENDING" ||
-                  item.registrationStatus === "APPROVED") &&
+                  item.registrationStatus === "PENDING") &&
                 !isStarted &&
                 item.activityStatus !== "ONGOING" &&
                 item.activityStatus !== "COMPLETED" &&
@@ -497,19 +496,17 @@ export function MyRegistrationsPage() {
                       </Button>
 
                       {/* Nút Hủy đăng ký */}
-                      {!isCompletedBoth
-                        ? canCancel && (
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => setCancellingActivity(item)}
-                              className="h-8.5 gap-1.5 text-xs font-medium shadow-2xs cursor-pointer"
-                            >
-                              <XCircle className="size-3.5" />
-                              Hủy đăng ký
-                            </Button>
-                          )
-                        : null}
+                      {canCancel && (
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => setCancellingActivity(item)}
+                          className="h-8.5 gap-1.5 text-xs font-medium shadow-2xs cursor-pointer"
+                        >
+                          <XCircle className="size-3.5" />
+                          Hủy đăng ký
+                        </Button>
+                      )}
 
                       {!canCancel &&
                         isStarted &&
