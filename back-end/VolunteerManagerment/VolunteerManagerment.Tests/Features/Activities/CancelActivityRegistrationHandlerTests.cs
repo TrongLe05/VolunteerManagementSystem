@@ -79,7 +79,7 @@ public class CancelActivityRegistrationHandlerTests
             .ReturnsAsync(new Volunteer { Id = volunteerId, IsActive = true });
 
         _registrationRepositoryMock.Setup(r => r.GetByActivityAndVolunteerAsync(activityId, volunteerId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ActivityRegistration { Status = "APPROVED" });
+            .ReturnsAsync(new ActivityRegistration { Status = "REGISTERED" });
 
         var handler = CreateHandler();
         var act = () => handler.Handle(new CancelActivityRegistrationCommand(activityId), CancellationToken.None);

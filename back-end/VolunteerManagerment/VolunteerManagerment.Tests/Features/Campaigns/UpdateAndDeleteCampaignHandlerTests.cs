@@ -47,13 +47,14 @@ public class UpdateAndDeleteCampaignHandlerTests
             _unitOfWorkMock.Object
         );
 
+        var vnToday = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).DateTime);
         var command = new UpdateCampaignCommand(
             campaignId,
             "  Chiến dịch Mùa Hè Xanh Mới  ",
             "  Mô tả mới  ",
-            new DateOnly(2026, 6, 1),
-            new DateOnly(2026, 8, 31),
-            "ACTIVE"
+            vnToday.AddDays(-1),
+            vnToday.AddDays(10),
+            "ONGOING"
         );
 
         var result = await handler.Handle(command, CancellationToken.None);
@@ -61,7 +62,7 @@ public class UpdateAndDeleteCampaignHandlerTests
         result.Should().BeTrue();
         campaign.Name.Should().Be("Chiến dịch Mùa Hè Xanh Mới");
         campaign.Description.Should().Be("Mô tả mới");
-        campaign.Status.Should().Be("ACTIVE");
+        campaign.Status.Should().Be("ONGOING");
         _campaignRepositoryMock.Verify(r => r.Update(campaign), Times.Once);
         _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }

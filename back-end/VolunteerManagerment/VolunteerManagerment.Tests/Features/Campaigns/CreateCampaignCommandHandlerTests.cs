@@ -41,13 +41,14 @@ public class CreateCampaignCommandHandlerTests
         _organizationRepositoryMock.Setup(r => r.GetByIdAsync(orgId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Organization { Id = orgId, Name = "Đoàn Trường" });
 
+        var vnToday = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).DateTime);
         var handler = CreateHandler();
         var command = new CreateCampaignCommand(
             orgId,
             "Chiến dịch Mùa Hè Xanh 2026",
             "Chiến dịch tình nguyện hè",
-            new DateOnly(2026, 6, 1),
-            new DateOnly(2026, 8, 31)
+            vnToday.AddDays(5),
+            vnToday.AddDays(30)
         );
 
         var result = await handler.Handle(command, CancellationToken.None);
@@ -56,7 +57,7 @@ public class CreateCampaignCommandHandlerTests
         _campaignRepositoryMock.Verify(r => r.AddAsync(It.Is<Campaign>(c =>
             c.OrganizationId == orgId &&
             c.Name == "Chiến dịch Mùa Hè Xanh 2026" &&
-            c.Status == "DRAFT" &&
+            c.Status == "UPCOMING" &&
             c.CreatedBy == userId
         ), It.IsAny<CancellationToken>()), Times.Once);
         _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
