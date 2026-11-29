@@ -49,8 +49,9 @@ export function AdminActivityAttendancePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [overview, setOverview] =
-    useState<ActivityAttendanceOverview | null>(null);
+  const [overview, setOverview] = useState<ActivityAttendanceOverview | null>(
+    null,
+  );
   const [loading, setLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filterMode, setFilterMode] = useState<
@@ -113,7 +114,7 @@ export function AdminActivityAttendancePage() {
   // Mở phiên điểm danh
   const handleOpenSession = async (
     type: AttendanceSessionType,
-    minutes: number
+    minutes: number,
   ) => {
     if (!id) return;
     try {
@@ -124,7 +125,7 @@ export function AdminActivityAttendancePage() {
         durationMinutes: minutes,
       });
       toast.success(
-        `Đã mở phiên ${type === "CHECK_IN" ? "Điểm danh VÀO" : "Điểm danh RA"} thành công (${minutes} phút)`
+        `Đã mở phiên ${type === "CHECK_IN" ? "Điểm danh VÀO" : "Điểm danh RA"} thành công (${minutes} phút)`,
       );
       setShowCustomDuration(false);
       await fetchOverview();
@@ -135,7 +136,7 @@ export function AdminActivityAttendancePage() {
       toast.error(
         axiosErr.response?.data?.detail ||
           axiosErr.response?.data?.message ||
-          "Không thể mở phiên điểm danh"
+          "Không thể mở phiên điểm danh",
       );
     } finally {
       setActionInProgress(false);
@@ -160,7 +161,7 @@ export function AdminActivityAttendancePage() {
   // Cán bộ điểm danh thủ công
   const handleManualMark = async (
     registrationId: string,
-    type: AttendanceSessionType
+    type: AttendanceSessionType,
   ) => {
     try {
       setManualMarkingId(`${registrationId}-${type}`);
@@ -170,7 +171,7 @@ export function AdminActivityAttendancePage() {
         note: `Cán bộ xác nhận thủ công lúc ${new Date().toLocaleTimeString("vi-VN")}`,
       });
       toast.success(
-        `Đã điểm danh ${type === "CHECK_IN" ? "VÀO" : "RA"} cho sinh viên thành công!`
+        `Đã điểm danh ${type === "CHECK_IN" ? "VÀO" : "RA"} cho sinh viên thành công!`,
       );
       await fetchOverview();
     } catch {
@@ -226,25 +227,32 @@ export function AdminActivityAttendancePage() {
         `"${vol.className || ""}"`,
         `"${vol.phone || ""}"`,
         `"${vol.registrationStatus}"`,
-        hasIn && vol.checkIn ? `"${formatDateTimeVN(vol.checkIn.attendedAt)}"` : '""',
+        hasIn && vol.checkIn
+          ? `"${formatDateTimeVN(vol.checkIn.attendedAt)}"`
+          : '""',
         hasIn && vol.checkIn ? `"${vol.checkIn.locationStatus}"` : '""',
-        hasIn && vol.checkIn?.faceSimilarity ? `"${(vol.checkIn.faceSimilarity * 100).toFixed(1)}%"` : '""',
-        hasOut && vol.checkOut ? `"${formatDateTimeVN(vol.checkOut.attendedAt)}"` : '""',
+        hasIn && vol.checkIn?.faceSimilarity
+          ? `"${(vol.checkIn.faceSimilarity * 100).toFixed(1)}%"`
+          : '""',
+        hasOut && vol.checkOut
+          ? `"${formatDateTimeVN(vol.checkOut.attendedAt)}"`
+          : '""',
         hasOut && vol.checkOut ? `"${vol.checkOut.locationStatus}"` : '""',
-        hasOut && vol.checkOut?.faceSimilarity ? `"${(vol.checkOut.faceSimilarity * 100).toFixed(1)}%"` : '""',
+        hasOut && vol.checkOut?.faceSimilarity
+          ? `"${(vol.checkOut.faceSimilarity * 100).toFixed(1)}%"`
+          : '""',
         `"${resultText}"`,
       ].join(",");
     });
 
-    const csvContent =
-      "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
     link.setAttribute(
       "download",
-      `DiemDanh_${overview.activityName.replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}.csv`
+      `DiemDanh_${overview.activityName.replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}.csv`,
     );
     document.body.appendChild(link);
     link.click();
@@ -408,7 +416,8 @@ export function AdminActivityAttendancePage() {
               </div>
               <p className="text-[11px] leading-relaxed text-muted-foreground">
                 Hệ thống tự động so khớp tọa độ thiết bị với bán kính cho phép
-                và trích xuất 512D khuôn mặt sinh trắc học để đảm bảo tính minh bạch.
+                và trích xuất 512D khuôn mặt sinh trắc học để đảm bảo tính minh
+                bạch.
               </p>
             </div>
           </div>
@@ -588,42 +597,45 @@ export function AdminActivityAttendancePage() {
         )}
 
         {/* Khung nhập tùy chỉnh số phút khi cần */}
-        {showCustomDuration && (!overview?.activeSession || remainingSeconds <= 0) && (
-          <div className="mt-3 flex items-center gap-3 pt-3 border-t text-xs">
-            <span className="font-medium text-foreground">Số phút muốn mở:</span>
-            <Input
-              type="number"
-              min={1}
-              max={1440}
-              value={customMinutes}
-              onChange={(e) => setCustomMinutes(e.target.value)}
-              className="h-8 w-20 text-center text-xs"
-            />
-            <Button
-              size="sm"
-              onClick={() => {
-                const mins = parseInt(customMinutes, 10);
-                if (mins > 0) handleOpenSession("CHECK_IN", mins);
-              }}
-              disabled={actionInProgress}
-              className="text-xs h-8"
-            >
-              Mở Check-in ({customMinutes}p)
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                const mins = parseInt(customMinutes, 10);
-                if (mins > 0) handleOpenSession("CHECK_OUT", mins);
-              }}
-              disabled={actionInProgress}
-              className="text-xs h-8"
-            >
-              Mở Check-out ({customMinutes}p)
-            </Button>
-          </div>
-        )}
+        {showCustomDuration &&
+          (!overview?.activeSession || remainingSeconds <= 0) && (
+            <div className="mt-3 flex items-center gap-3 pt-3 border-t text-xs">
+              <span className="font-medium text-foreground">
+                Số phút muốn mở:
+              </span>
+              <Input
+                type="number"
+                min={1}
+                max={1440}
+                value={customMinutes}
+                onChange={(e) => setCustomMinutes(e.target.value)}
+                className="h-8 w-20 text-center text-xs"
+              />
+              <Button
+                size="sm"
+                onClick={() => {
+                  const mins = parseInt(customMinutes, 10);
+                  if (mins > 0) handleOpenSession("CHECK_IN", mins);
+                }}
+                disabled={actionInProgress}
+                className="text-xs h-8"
+              >
+                Mở Check-in ({customMinutes}p)
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const mins = parseInt(customMinutes, 10);
+                  if (mins > 0) handleOpenSession("CHECK_OUT", mins);
+                }}
+                disabled={actionInProgress}
+                className="text-xs h-8"
+              >
+                Mở Check-out ({customMinutes}p)
+              </Button>
+            </div>
+          )}
       </div>
 
       {/* 5. Danh Sách Tình Nguyện Viên Của Hoạt Động */}
@@ -632,10 +644,12 @@ export function AdminActivityAttendancePage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <CardTitle className="text-base font-bold text-foreground">
-                Danh sách Tình nguyện viên Hoạt động ({filteredVolunteers.length})
+                Danh sách Tình nguyện viên Hoạt động (
+                {filteredVolunteers.length})
               </CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Theo dõi kết quả điểm danh sinh trắc học và vị trí GPS của từng sinh viên.
+                Theo dõi kết quả điểm danh sinh trắc học và vị trí GPS của từng
+                sinh viên.
               </p>
             </div>
 
@@ -654,7 +668,10 @@ export function AdminActivityAttendancePage() {
                 onClick={() => setFilterMode("ATTENDED")}
                 className="text-xs h-8"
               >
-                Đủ 2 lần ({overview?.volunteers.filter((v) => v.checkIn && v.checkOut).length || 0})
+                Đủ 2 lần (
+                {overview?.volunteers.filter((v) => v.checkIn && v.checkOut)
+                  .length || 0}
+                )
               </Button>
               <Button
                 variant={filterMode === "CHECK_IN_ONLY" ? "default" : "outline"}
@@ -662,7 +679,10 @@ export function AdminActivityAttendancePage() {
                 onClick={() => setFilterMode("CHECK_IN_ONLY")}
                 className="text-xs h-8"
               >
-                Chỉ vào ({overview?.volunteers.filter((v) => v.checkIn && !v.checkOut).length || 0})
+                Chỉ vào (
+                {overview?.volunteers.filter((v) => v.checkIn && !v.checkOut)
+                  .length || 0}
+                )
               </Button>
               <Button
                 variant={filterMode === "ABSENT" ? "default" : "outline"}
@@ -692,10 +712,16 @@ export function AdminActivityAttendancePage() {
               <TableRow>
                 <TableHead className="w-12 text-center text-xs">STT</TableHead>
                 <TableHead className="text-xs">Tình nguyện viên</TableHead>
-                <TableHead className="text-xs">Điểm danh VÀO (Check-in)</TableHead>
-                <TableHead className="text-xs">Điểm danh RA (Check-out)</TableHead>
+                <TableHead className="text-xs">
+                  Điểm danh VÀO (Check-in)
+                </TableHead>
+                <TableHead className="text-xs">
+                  Điểm danh RA (Check-out)
+                </TableHead>
                 <TableHead className="text-xs">Đánh giá chung</TableHead>
-                <TableHead className="text-xs text-right">Xác nhận thủ công</TableHead>
+                <TableHead className="text-xs text-right">
+                  Xác nhận thủ công
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -704,7 +730,9 @@ export function AdminActivityAttendancePage() {
                   <TableCell colSpan={6} className="text-center py-12">
                     <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
                       <RefreshCw className="size-6 animate-spin text-primary" />
-                      <span className="text-xs">Đang tải danh sách tình nguyện viên...</span>
+                      <span className="text-xs">
+                        Đang tải danh sách tình nguyện viên...
+                      </span>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -713,7 +741,9 @@ export function AdminActivityAttendancePage() {
                   <TableCell colSpan={6} className="text-center py-12">
                     <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
                       <Users className="size-8 text-muted-foreground/40" />
-                      <p className="text-sm font-semibold">Không tìm thấy tình nguyện viên nào</p>
+                      <p className="text-sm font-semibold">
+                        Không tìm thấy tình nguyện viên nào
+                      </p>
                       <p className="text-xs text-muted-foreground">
                         {searchTerm
                           ? "Không có sinh viên nào phù hợp với từ khóa tìm kiếm."
@@ -724,11 +754,19 @@ export function AdminActivityAttendancePage() {
                 </TableRow>
               ) : (
                 filteredVolunteers.map((vol, idx) => {
-                  const hasCheckIn = vol.checkIn !== null && vol.checkIn !== undefined;
-                  const hasCheckOut = vol.checkOut !== null && vol.checkOut !== undefined;
+                  const hasCheckIn = Boolean(vol.checkIn);
+                  const hasCheckOut = Boolean(vol.checkOut);
+                  const isCheckInApproved = vol.checkIn?.status === "APPROVED";
+                  const isCheckOutApproved = vol.checkOut?.status === "APPROVED";
+                  const hasSuspiciousSession =
+                    (hasCheckIn && !isCheckInApproved) ||
+                    (hasCheckOut && !isCheckOutApproved);
 
                   return (
-                    <TableRow key={vol.registrationId} className="text-xs hover:bg-muted/30">
+                    <TableRow
+                      key={vol.registrationId}
+                      className="text-xs hover:bg-muted/30"
+                    >
                       {/* STT */}
                       <TableCell className="text-center font-medium text-muted-foreground">
                         {idx + 1}
@@ -764,7 +802,11 @@ export function AdminActivityAttendancePage() {
                               {vol.checkIn.capturedImageUrl && (
                                 <button
                                   type="button"
-                                  onClick={() => setSelectedPhoto(vol.checkIn?.capturedImageUrl || null)}
+                                  onClick={() =>
+                                    setSelectedPhoto(
+                                      vol.checkIn?.capturedImageUrl || null,
+                                    )
+                                  }
                                   className="size-6 rounded border border-border overflow-hidden hover:ring-1 hover:ring-primary cursor-pointer"
                                   title="Xem ảnh check-in"
                                 >
@@ -778,17 +820,30 @@ export function AdminActivityAttendancePage() {
                             </div>
                             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                               {vol.checkIn.locationStatus === "VALID" ? (
-                                <span className="text-emerald-600 font-medium">✓ GPS hợp lệ</span>
+                                <span className="text-emerald-600 font-medium">
+                                  ✓ GPS hợp lệ
+                                </span>
                               ) : (
-                                <span className="text-rose-600 font-medium">✕ Ngoài vùng</span>
+                                <span className="text-rose-600 font-medium">
+                                  ✕ Ngoài vùng
+                                </span>
                               )}
                               {vol.checkIn.faceSimilarity && (
-                                <span>• Khớp {(vol.checkIn.faceSimilarity * 100).toFixed(0)}%</span>
+                                <span>
+                                  • Khớp{" "}
+                                  {(vol.checkIn.faceSimilarity * 100).toFixed(
+                                    0,
+                                  )}
+                                  %
+                                </span>
                               )}
                             </div>
                           </div>
                         ) : (
-                          <Badge variant="outline" className="text-muted-foreground text-[10px]">
+                          <Badge
+                            variant="outline"
+                            className="text-muted-foreground text-[10px]"
+                          >
                             Chưa điểm danh
                           </Badge>
                         )}
@@ -806,7 +861,11 @@ export function AdminActivityAttendancePage() {
                               {vol.checkOut.capturedImageUrl && (
                                 <button
                                   type="button"
-                                  onClick={() => setSelectedPhoto(vol.checkOut?.capturedImageUrl || null)}
+                                  onClick={() =>
+                                    setSelectedPhoto(
+                                      vol.checkOut?.capturedImageUrl || null,
+                                    )
+                                  }
                                   className="size-6 rounded border border-border overflow-hidden hover:ring-1 hover:ring-primary cursor-pointer"
                                   title="Xem ảnh check-out"
                                 >
@@ -820,17 +879,30 @@ export function AdminActivityAttendancePage() {
                             </div>
                             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                               {vol.checkOut.locationStatus === "VALID" ? (
-                                <span className="text-emerald-600 font-medium">✓ GPS hợp lệ</span>
+                                <span className="text-emerald-600 font-medium">
+                                  ✓ GPS hợp lệ
+                                </span>
                               ) : (
-                                <span className="text-rose-600 font-medium">✕ Ngoài vùng</span>
+                                <span className="text-rose-600 font-medium">
+                                  ✕ Ngoài vùng
+                                </span>
                               )}
                               {vol.checkOut.faceSimilarity && (
-                                <span>• Khớp {(vol.checkOut.faceSimilarity * 100).toFixed(0)}%</span>
+                                <span>
+                                  • Khớp{" "}
+                                  {(vol.checkOut.faceSimilarity * 100).toFixed(
+                                    0,
+                                  )}
+                                  %
+                                </span>
                               )}
                             </div>
                           </div>
                         ) : (
-                          <Badge variant="outline" className="text-muted-foreground text-[10px]">
+                          <Badge
+                            variant="outline"
+                            className="text-muted-foreground text-[10px]"
+                          >
                             Chưa điểm danh
                           </Badge>
                         )}
@@ -838,14 +910,40 @@ export function AdminActivityAttendancePage() {
 
                       {/* Đánh giá chung */}
                       <TableCell>
-                        {hasCheckIn && hasCheckOut ? (
+                        {isCheckInApproved && isCheckOutApproved ? (
                           <Badge className="bg-emerald-600 text-white text-[10px]">
                             Đủ 2 buổi (Hoàn thành)
                           </Badge>
-                        ) : hasCheckIn ? (
-                          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px]">
-                            Có mặt vào
+                        ) : hasCheckIn && hasCheckOut && hasSuspiciousSession ? (
+                          <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/30 text-[10px]">
+                            Cần kiểm tra (Nghi vấn)
                           </Badge>
+                        ) : hasCheckIn ? (
+                          isCheckInApproved ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-primary/10 text-primary text-[10px]"
+                            >
+                              Có mặt vào
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/30 text-[10px]">
+                              Có mặt vào (Nghi vấn)
+                            </Badge>
+                          )
+                        ) : hasCheckOut ? (
+                          isCheckOutApproved ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-primary/10 text-primary text-[10px]"
+                            >
+                              Chỉ có mặt ra
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/30 text-[10px]">
+                              Chỉ có mặt ra (Nghi vấn)
+                            </Badge>
+                          )
                         ) : (
                           <Badge variant="destructive" className="text-[10px]">
                             Vắng mặt
@@ -860,15 +958,19 @@ export function AdminActivityAttendancePage() {
                             <Button
                               size="xs"
                               variant="outline"
-                              onClick={() => handleManualMark(vol.registrationId, "CHECK_IN")}
-                              disabled={manualMarkingId === `${vol.registrationId}-CHECK_IN`}
+                              onClick={() =>
+                                handleManualMark(vol.registrationId, "CHECK_IN")
+                              }
+                              disabled={
+                                manualMarkingId ===
+                                `${vol.registrationId}-CHECK_IN`
+                              }
                               className="h-7 text-[11px] text-emerald-700 border-emerald-200 hover:bg-emerald-50 cursor-pointer"
                             >
-                              {manualMarkingId === `${vol.registrationId}-CHECK_IN` ? (
-                                "..."
-                              ) : (
-                                "+ Vào"
-                              )}
+                              {manualMarkingId ===
+                              `${vol.registrationId}-CHECK_IN`
+                                ? "..."
+                                : "+ Vào"}
                             </Button>
                           )}
 
@@ -876,15 +978,22 @@ export function AdminActivityAttendancePage() {
                             <Button
                               size="xs"
                               variant="outline"
-                              onClick={() => handleManualMark(vol.registrationId, "CHECK_OUT")}
-                              disabled={manualMarkingId === `${vol.registrationId}-CHECK_OUT`}
+                              onClick={() =>
+                                handleManualMark(
+                                  vol.registrationId,
+                                  "CHECK_OUT",
+                                )
+                              }
+                              disabled={
+                                manualMarkingId ===
+                                `${vol.registrationId}-CHECK_OUT`
+                              }
                               className="h-7 text-[11px] text-amber-700 border-amber-200 hover:bg-amber-50 cursor-pointer"
                             >
-                              {manualMarkingId === `${vol.registrationId}-CHECK_OUT` ? (
-                                "..."
-                              ) : (
-                                "+ Ra"
-                              )}
+                              {manualMarkingId ===
+                              `${vol.registrationId}-CHECK_OUT`
+                                ? "..."
+                                : "+ Ra"}
                             </Button>
                           )}
 
@@ -906,7 +1015,10 @@ export function AdminActivityAttendancePage() {
 
       {/* Modal Phóng to Ảnh Check-in */}
       {selectedPhoto && (
-        <Dialog open={!!selectedPhoto} onOpenChange={() => setSelectedPhoto(null)}>
+        <Dialog
+          open={!!selectedPhoto}
+          onOpenChange={() => setSelectedPhoto(null)}
+        >
           <DialogContent className="max-w-md p-4 text-center">
             <DialogHeader>
               <DialogTitle className="text-base font-semibold">

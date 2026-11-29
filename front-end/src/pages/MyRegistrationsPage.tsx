@@ -459,8 +459,13 @@ export function MyRegistrationsPage() {
 
                     <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
                       {/* Nút điểm danh nhanh nếu đang diễn ra */}
-                      {item.activityStatus === "ONGOING" &&
-                      item.registrationStatus === "APPROVED" ? (
+                      {isCompletedBoth ? (
+                        <Badge className="bg-emerald-600/10 text-emerald-700 border-emerald-200 gap-1 text-xs h-8.5 px-3">
+                          <CheckCircle2 className="size-3.5 text-emerald-600" />
+                          Đã hoàn thành điểm danh
+                        </Badge>
+                      ) : item.activityStatus === "ONGOING" &&
+                        item.registrationStatus === "APPROVED" ? (
                         <Button
                           size="sm"
                           onClick={() => handleOpenCheckIn(item.activityId)}
@@ -469,11 +474,14 @@ export function MyRegistrationsPage() {
                           <ScanFace className="size-4" />
                           <span>Điểm danh ngay</span>
                         </Button>
-                      ) : (
-                        <div>
+                      ) : (item.registrationStatus === "REGISTERED" ||
+                          item.registrationStatus === "PENDING") &&
+                        item.activityStatus === "ONGOING" ? (
+                        /* Chỉ hiện thông báo chờ duyệt khi đơn thực sự đang chờ duyệt */
+                        <span className="text-xs text-amber-700 font-medium">
                           Đang chờ cán bộ xét duyệt đơn đăng ký của bạn.
-                        </div>
-                      )}
+                        </span>
+                      ) : null}
 
                       {/* Nút liên kết chi tiết */}
                       <Button
