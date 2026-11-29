@@ -497,17 +497,19 @@ export function MyRegistrationsPage() {
                       </Button>
 
                       {/* Nút Hủy đăng ký */}
-                      {canCancel && (
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => setCancellingActivity(item)}
-                          className="h-8.5 gap-1.5 text-xs font-medium shadow-2xs cursor-pointer"
-                        >
-                          <XCircle className="size-3.5" />
-                          Hủy đăng ký
-                        </Button>
-                      )}
+                      {!isCompletedBoth
+                        ? canCancel && (
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => setCancellingActivity(item)}
+                              className="h-8.5 gap-1.5 text-xs font-medium shadow-2xs cursor-pointer"
+                            >
+                              <XCircle className="size-3.5" />
+                              Hủy đăng ký
+                            </Button>
+                          )
+                        : null}
 
                       {!canCancel &&
                         isStarted &&

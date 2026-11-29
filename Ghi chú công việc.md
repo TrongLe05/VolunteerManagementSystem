@@ -19,12 +19,12 @@
 - [x] Hoạt động và Chiến dịch đến giờ bắt đầu/kết thúc vẫn chưa tự động chuyển trạng thái
 - [x] hoạt động chưa đến giờ bắt đầu nhưng vẫn bấm điểm danh được
 - [x] báo cáo nghi vấn gian lận 
-- [ ] giao diện hoạt động của tôi nút điểm danh bấm vào là cho điểm danh khi chưa tạo đợt điểm danh
-- [ ] tách điểm danh ra thành một trang riêng
-- [ ] trạng thái ở trang chiến dịch chưa đăng ký signalR
+- [x] giao diện hoạt động của tôi nút điểm danh bấm vào là cho điểm danh khi chưa tạo đợt điểm danh
+- [ ] tách điểm danh ra thành một trang chức năng riêng
+- [x] trạng thái ở trang chiến dịch chưa đăng ký signalR
 - [ ] nếu đã đăng ký hoạt động và đã được duyệt mà bấm huỷ vẫn huỷ được
 - [x] nếu một trong 2 phiên điểm danh bị từ chối thì vẫn để đủ 2 buổi ở phần điểm danh của admin
-- [ ] khi đã điểm danh đủ 2 lần nhưng vẫn hiện điểm danh 
+- [ ] khi đã điểm danh đủ 2 lần nhưng vẫn hiện điểm danh trang chi tiết hoạt động (có thể bỏ nếu tách điểm danh ra một trang riêng)
 - [ ] chưa ghi nhận ngày công (tạo một trang thống kê ngày công)
 - [ ] Thông báo Đẩy
 - [ ] tối ưu hoá đăng nhập cho nhanh 
