@@ -40,6 +40,13 @@ public class CreateCampaignCommandHandler(
 
         var existingOrgs = await organizationRepository.GetByIdAsync(request.OrganizationId, cancellationToken) ?? throw new KeyNotFoundException("Tổ chức không tồn tại.");
 
+        var nowVN = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).DateTime);
+
+        var initialStatus = request.EndDate < nowVN 
+            ? "COMPLETED" 
+            : request.StartDate <= nowVN 
+                ? "ONGOING" : "UPCOMING";
+
         var newCampaign = new Campaign
         {
             Id = Guid.NewGuid(),
@@ -48,7 +55,7 @@ public class CreateCampaignCommandHandler(
             Description = request.Description?.Trim(),
             StartDate = request.StartDate,
             EndDate = request.EndDate,
-            Status = "DRAFT",
+            Status = initialStatus,
             CreatedBy = userId,
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow

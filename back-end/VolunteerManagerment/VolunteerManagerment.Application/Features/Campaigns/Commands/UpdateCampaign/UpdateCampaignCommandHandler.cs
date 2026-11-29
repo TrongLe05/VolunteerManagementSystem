@@ -41,11 +41,18 @@ public class UpdateCampaignCommandHandler(
             throw new UnauthorizedAccessException("Người dùng không có quyền cập nhật chiến dịch.");
         }
 
+        var nowVN = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).DateTime);
+
+        var initialStatus = request.EndDate < nowVN
+            ? "COMPLETED"
+            : request.StartDate <= nowVN
+                ? "ONGOING" : "UPCOMING";
+
         campaign.Name = request.Name.Trim();
         campaign.Description = request.Description?.Trim();
         campaign.StartDate = request.StartDate;
         campaign.EndDate = request.EndDate;
-        campaign.Status = request.Status;
+        campaign.Status = initialStatus;
         campaign.UpdatedAt = DateTimeOffset.UtcNow;
 
         campaignRepository.Update(campaign);

@@ -37,7 +37,7 @@ public class ActivityStatusWorker(
         using var scope = scopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var now = DateTimeOffset.UtcNow;
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = DateOnly.FromDateTime(now.ToOffset(TimeSpan.FromHours(7)).DateTime);
 
         // 1. Tự động chuyển OPEN / UPCOMING / PUBLISHED -> ONGOING khi đã đến giờ bắt đầu (StartTime <= now < EndTime)
         var activitiesToStart = await dbContext.Activities
@@ -75,12 +75,23 @@ public class ActivityStatusWorker(
 
         // ONGOING -> COMPLETED khi EndDate < today
         var campaignsToEnd = await dbContext.Campaigns
-            .Where(c => c.Status == "ONGOING" && c.EndDate < today)
+            .Where(c => (c.Status == "ONGOING" || c.Status == "UPCOMING") && c.EndDate < today)
             .ToListAsync(cancellationToken);
 
         foreach (var campaign in campaignsToEnd)
         {
             campaign.Status = "COMPLETED";
+            campaign.UpdatedAt = now;
+        }
+
+        // ONGOING -> UPCOMING khi StartDate > today
+        var campaignsToUpcoming = await dbContext.Campaigns
+            .Where(c => c.Status == "ONGOING" && c.StartDate > today)
+            .ToArrayAsync(cancellationToken);
+
+        foreach (var campaign in campaignsToUpcoming)
+        {
+            campaign.Status = "UPCOMING";
             campaign.UpdatedAt = now;
         }
 

@@ -63,6 +63,20 @@ const CAMPAIGN_STATUS_LIST: StatusOption[] = [
   { value: "CANCELLED", label: "Đã hủy (CANCELLED)" },
 ];
 
+const inferCampaignStatus = (
+  start: string,
+  end: string,
+  currentStatus: string,
+) => {
+  if (currentStatus === "DRAFT" || currentStatus === "CANCELLED")
+    return currentStatus;
+  if (!start || !end) return currentStatus;
+  const today = format(new Date(), "yyyy-MM-dd");
+  if (end < today) return "COMPLETED";
+  if (start <= today) return "ONGOING";
+  return "UPCOMING";
+};
+
 export function AdminCampaignsTab({
   campaigns,
   organizations,
@@ -95,7 +109,7 @@ export function AdminCampaignsTab({
     setSelectedOrg(defaultOrg);
     setName("");
     setDescription("");
-    const today = new Date().toISOString().slice(0, 10);
+    const today = format(new Date(), "yyyy-MM-dd");
     setStartDate(today);
     setEndDate(today);
     setSelectedStatus(CAMPAIGN_STATUS_LIST[1]);
@@ -200,6 +214,40 @@ export function AdminCampaignsTab({
       onRefresh();
     } catch {
       // Handled
+    }
+  };
+
+  const handleStartDateChange = (d: Date | undefined) => {
+    const nextDate = d ? format(d, "yyyy-MM-dd") : "";
+    setStartDate(nextDate);
+
+    if (editingCampaign) {
+      const nextStatusValue = inferCampaignStatus(
+        nextDate,
+        endDate,
+        selectedStatus.value,
+      );
+      const matched = CAMPAIGN_STATUS_LIST.find(
+        (s) => s.value === nextStatusValue,
+      );
+      if (matched) setSelectedStatus(matched);
+    }
+  };
+
+  const handleEndDateChange = (d: Date | undefined) => {
+    const nextDate = d ? format(d, "yyyy-MM-dd") : "";
+    setEndDate(nextDate);
+
+    if (editingCampaign) {
+      const nextStatusValue = inferCampaignStatus(
+        nextDate,
+        endDate,
+        selectedStatus.value,
+      );
+      const matched = CAMPAIGN_STATUS_LIST.find(
+        (s) => s.value === nextStatusValue,
+      );
+      if (matched) setSelectedStatus(matched);
     }
   };
 
@@ -378,9 +426,7 @@ export function AdminCampaignsTab({
                 <Label>Ngày bắt đầu</Label>
                 <DatePicker
                   value={startDate ? new Date(startDate) : undefined}
-                  onChange={(d) =>
-                    setStartDate(d ? format(d, "yyyy-MM-dd") : "")
-                  }
+                  onChange={handleStartDateChange}
                   placeholder="Chọn ngày bắt đầu..."
                 />
               </div>
@@ -388,7 +434,7 @@ export function AdminCampaignsTab({
                 <Label>Ngày kết thúc</Label>
                 <DatePicker
                   value={endDate ? new Date(endDate) : undefined}
-                  onChange={(d) => setEndDate(d ? format(d, "yyyy-MM-dd") : "")}
+                  onChange={handleEndDateChange}
                   placeholder="Chọn ngày kết thúc..."
                 />
               </div>
