@@ -32,7 +32,10 @@ function App() {
           <Route index element={<ActivitiesPage />} />
           <Route path=":id" element={<DetailActivitiesPage />} />
         </Route>
-        <Route path="/campaigns" element={<Navigate to="/activities" replace />} />
+        <Route
+          path="/campaigns"
+          element={<Navigate to="/activities" replace />}
+        />
         <Route element={<ProtectedRoute />}>
           <Route path="/my-registrations" element={<MyRegistrationsPage />} />
           <Route path="/profile" element={<ProfilePage />} />

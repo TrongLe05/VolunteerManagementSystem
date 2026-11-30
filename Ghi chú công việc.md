@@ -14,17 +14,20 @@
 - [x] làm chức năng mở phiên check-in / điểm danh
 - [x] làm chức năng điểm danh cho tình nguyện viên (chưa ghép model)
 - [ ] làm model nhận diện khuôn mặt
-- [ ] ghi nhận và tích lỹ ngày công
+
+
+
 - [x] làm các endpoint thống kê cho dashboard admin
 - [x] Hoạt động và Chiến dịch đến giờ bắt đầu/kết thúc vẫn chưa tự động chuyển trạng thái
 - [x] hoạt động chưa đến giờ bắt đầu nhưng vẫn bấm điểm danh được
 - [x] báo cáo nghi vấn gian lận 
 - [x] giao diện hoạt động của tôi nút điểm danh bấm vào là cho điểm danh khi chưa tạo đợt điểm danh
-- [ ] tách điểm danh ra thành một trang chức năng riêng
+- [x] tách điểm danh ra thành một trang chức năng riêng (bỏ)
+- [ ] thêm dịch vụ Google Places API để tìm kiếm địa điểm
 - [x] trạng thái ở trang chiến dịch chưa đăng ký signalR
-- [ ] nếu đã đăng ký hoạt động và đã được duyệt mà bấm huỷ vẫn huỷ được
+- [x] nếu đã đăng ký hoạt động và đã được duyệt mà bấm huỷ vẫn huỷ được
 - [x] nếu một trong 2 phiên điểm danh bị từ chối thì vẫn để đủ 2 buổi ở phần điểm danh của admin
-- [ ] khi đã điểm danh đủ 2 lần nhưng vẫn hiện điểm danh trang chi tiết hoạt động (có thể bỏ nếu tách điểm danh ra một trang riêng)
+- [x] khi đã điểm danh đủ 2 lần nhưng vẫn hiện điểm danh trang chi tiết hoạt động (có thể bỏ nếu tách điểm danh ra một trang riêng)
 - [ ] chưa ghi nhận ngày công (tạo một trang thống kê ngày công)
 - [ ] Thông báo Đẩy
 - [ ] tối ưu hoá đăng nhập cho nhanh 
@@ -39,8 +42,6 @@
 - [x] OAuth2.0 Google
 - [x] lỗi production chặn đăng nhập google
 
-
-
 - [x] Phân tách rõ định danh "Hệ thống" và "Anonymous":
   - Tách riêng tài khoản/dịch vụ nền (`System Service` / `Background Job`) với người dùng vãng lai chưa đăng nhập (`Anonymous`).
   - Kiểm tra lại phân quyền (Authorization) của API update ở dòng đầu tiên để đảm bảo `Anonymous` không bị lộ quyền gọi nhầm API chỉnh sửa dữ liệu.  
@@ -51,5 +52,4 @@
   - Bổ sung tính năng **Tooltip** (hiển thị đầy đủ chuỗi UUID khi rê chuột vào) hoặc copy nhanh mã ID đầy đủ khi bấm vào cột *Mã ID thực thể*.
 - [ ] Bổ sung Trace ID / Request ID (Tùy chọn nâng cao):
   - Thêm trường `Trace ID` để dễ dàng liên kết từ bản ghi Audit Log sang Application Log/Error Log khi cần debug hệ thống.
-
 
