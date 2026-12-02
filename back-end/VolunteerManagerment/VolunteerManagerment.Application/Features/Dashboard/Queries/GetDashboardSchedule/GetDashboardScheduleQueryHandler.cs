@@ -66,11 +66,15 @@ public sealed class GetDashboardScheduleQueryHandler(
         var nextWeekStart = weekStart.AddDays(7);
         var weekEnd = nextWeekStart.AddTicks(-1);
 
+        // Npgsql/PostgreSQL chỉ chấp nhận DateTimeOffset có Offset = 0 (UTC) cho kiểu timestamp with time zone
+        var weekStartUtc = weekStart.ToUniversalTime();
+        var nextWeekStartUtc = nextWeekStart.ToUniversalTime();
+
         var activitiesQuery = context.Activities
             .AsNoTracking()
             .Where(a => a.Status != "CANCELLED" &&
-                        a.StartTime >= weekStart &&
-                        a.StartTime < nextWeekStart);
+                        a.StartTime >= weekStartUtc &&
+                        a.StartTime < nextWeekStartUtc);
 
         if (allowedOrgIds is not null)
         {
