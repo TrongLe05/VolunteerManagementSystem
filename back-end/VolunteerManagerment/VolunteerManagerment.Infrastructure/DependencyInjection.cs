@@ -71,6 +71,8 @@ public static class DependencyInjection
             options.ApiToken = configuration["Resend:ApiKey"] ?? string.Empty;
         });
 
+        services.AddHttpClient<ILocationFindingService, LocationFindingService>();
+
         services.AddHttpClient<ISupabaseStorageService, SupabaseStorageService>();
 
         services.AddTransient<IEmailService, ResendEmailService>();

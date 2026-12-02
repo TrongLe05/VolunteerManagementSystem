@@ -6,13 +6,28 @@ import {
   Loader2,
   MapPin,
   Search,
+  X,
 } from "lucide-react";
 
 import type { ActivityLocationInput } from "@/types/volunteer.types";
+import axiosClient from "@/api/axiosClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+} from "@/components/ui/popover";
 import { toast } from "@/components/ui/toaster";
+
+interface PlaceSearchResult {
+  placeId: string;
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+}
 
 interface NominatimResult {
   place_id: number;
@@ -147,7 +162,7 @@ export function LocationMapPicker({ value, onChange }: LocationMapPickerProps) {
   const [mapMode, setMapMode] = useState<"streets" | "satellite">("streets");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState<NominatimResult[]>([]);
+  const [searchResults, setSearchResults] = useState<PlaceSearchResult[]>([]);
   const [isLocatingGps, setIsLocatingGps] = useState(false);
 
   const reverseGeocode = async (lat: number, lng: number) => {
@@ -363,14 +378,32 @@ export function LocationMapPicker({ value, onChange }: LocationMapPickerProps) {
 
     setIsSearching(true);
     try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&countrycodes=vn&limit=5&accept-language=vi&q=${encodeURIComponent(
-          q,
-        )}`,
-      );
-      const data: NominatimResult[] = await res.json();
-      setSearchResults(data || []);
-      if (!data || data.length === 0) {
+      // Ưu tiên tìm qua Back-End proxy (Geoapify Places API)
+      let results: PlaceSearchResult[] = [];
+      try {
+        const res = await axiosClient.get<PlaceSearchResult[]>("/places/search", {
+          params: { q },
+        });
+        results = res.data || [];
+      } catch {
+        // Fallback sang Nominatim nếu Back-End chưa cấu hình API key
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&countrycodes=vn&limit=5&accept-language=vi&q=${encodeURIComponent(
+            q,
+          )}`,
+        );
+        const nominatimData: NominatimResult[] = await res.json();
+        results = (nominatimData || []).map((item) => ({
+          placeId: String(item.place_id),
+          name: item.name || item.display_name.split(",")[0] || q,
+          address: item.display_name,
+          latitude: Number(Number(item.lat).toFixed(6)),
+          longitude: Number(Number(item.lon).toFixed(6)),
+        }));
+      }
+
+      setSearchResults(results);
+      if (results.length === 0) {
         toast.info(
           "Không tìm thấy địa điểm khớp từ khóa. Bạn có thể dán link Google Maps hoặc click trực tiếp lên bản đồ.",
         );
@@ -382,16 +415,15 @@ export function LocationMapPicker({ value, onChange }: LocationMapPickerProps) {
     }
   };
 
-  const handleSelectPlace = (place: NominatimResult) => {
-    const lat = Number(Number(place.lat).toFixed(6));
-    const lng = Number(Number(place.lon).toFixed(6));
-    const shortName =
-      place.name || place.display_name.split(",")[0] || value.name;
+  const handleSelectPlace = (place: PlaceSearchResult) => {
+    const lat = Number(Number(place.latitude).toFixed(6));
+    const lng = Number(Number(place.longitude).toFixed(6));
+    const shortName = place.name || place.address.split(",")[0] || value.name;
 
     onChange({
       ...value,
       name: shortName,
-      address: place.display_name,
+      address: place.address || shortName,
       latitude: lat,
       longitude: lng,
     });
@@ -451,10 +483,10 @@ export function LocationMapPicker({ value, onChange }: LocationMapPickerProps) {
   };
 
   return (
-    <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-3.5 space-y-3">
+    <div className="rounded-xl border border-primary/20 bg-accent/50 p-3.5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-xs font-bold text-blue-900">
-          <MapPin className="size-4 text-blue-600" />
+        <span className="flex items-center gap-1.5 text-xs font-bold text-accent-foreground">
+          <MapPin className="size-4 text-primary" />
           Google Maps • Ghim Tọa độ & Bán kính Geofence
         </span>
 
@@ -464,9 +496,9 @@ export function LocationMapPicker({ value, onChange }: LocationMapPickerProps) {
             size="xs"
             variant="outline"
             onClick={toggleMapMode}
-            className="gap-1 bg-white text-slate-700"
+            className="gap-1 bg-card text-foreground"
           >
-            <Layers className="size-3.5 text-blue-600" />
+            <Layers className="size-3.5 text-primary" />
             {mapMode === "streets" ? "Xem Vệ tinh" : "Xem Đường phố"}
           </Button>
 
@@ -476,7 +508,7 @@ export function LocationMapPicker({ value, onChange }: LocationMapPickerProps) {
             variant="outline"
             disabled={isLocatingGps}
             onClick={handleUseCurrentGps}
-            className="gap-1 bg-white text-blue-700 border-blue-200 hover:bg-blue-50"
+            className="gap-1 bg-card text-primary border-primary/30 hover:bg-accent hover:text-accent-foreground"
           >
             {isLocatingGps ? (
               <Loader2 className="size-3.5 animate-spin" />
@@ -490,7 +522,7 @@ export function LocationMapPicker({ value, onChange }: LocationMapPickerProps) {
             href={`https://www.google.com/maps?q=${value.latitude},${value.longitude}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-6 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-card px-2 text-[11px] font-medium text-foreground hover:bg-secondary"
           >
             <ExternalLink className="size-3" />
             Mở Google Maps
@@ -503,72 +535,115 @@ export function LocationMapPicker({ value, onChange }: LocationMapPickerProps) {
         <Label className="text-xs">
           Tìm địa điểm hoặc dán trực tiếp đường link Google Maps
         </Label>
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleSearchPlace();
-                }
-              }}
-              placeholder="Nhập tên địa điểm (VD: Đại học Đồng Tháp) hoặc dán link Google Maps..."
-              className="pl-8 bg-white"
-            />
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            disabled={isSearching}
-            onClick={handleSearchPlace}
-            className="shrink-0 gap-1.5"
-          >
-            {isSearching ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Search className="size-3.5" />
-            )}
-            Tìm trên Map
-          </Button>
-        </div>
-
-        {searchResults.length > 0 && (
-          <div className="max-h-44 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-md divide-y divide-slate-100">
-            {searchResults.map((place) => (
-              <button
-                key={place.place_id}
+        <Popover
+          modal={false}
+          open={searchResults.length > 0}
+          onOpenChange={(open) => {
+            if (!open) setSearchResults([]);
+          }}
+        >
+          <PopoverAnchor asChild>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSearchPlace();
+                    }
+                  }}
+                  placeholder="Nhập tên địa điểm (VD: Đại học Đồng Tháp) hoặc dán link Google Maps..."
+                  className="pl-8 pr-8 bg-white"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSearchResults([]);
+                    }}
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+                    title="Xóa từ khóa"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                )}
+              </div>
+              <Button
                 type="button"
-                onClick={() => handleSelectPlace(place)}
-                className="flex w-full items-start gap-2 rounded-md px-2.5 py-2 text-left text-xs hover:bg-blue-50 transition-colors"
+                size="sm"
+                variant="secondary"
+                disabled={isSearching}
+                onClick={handleSearchPlace}
+                className="shrink-0 gap-1.5"
               >
-                <MapPin className="size-3.5 text-blue-600 shrink-0 mt-0.5" />
-                <div className="min-w-0">
-                  <p className="font-semibold text-slate-900 truncate">
-                    {place.name || place.display_name.split(",")[0]}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground line-clamp-1">
-                    {place.display_name}
-                  </p>
-                </div>
+                {isSearching ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Search className="size-3.5" />
+                )}
+                Tìm trên Map
+              </Button>
+            </div>
+          </PopoverAnchor>
+
+          <PopoverContent
+            align="start"
+            sideOffset={6}
+            onOpenAutoFocus={(e) => e.preventDefault()}
+            className="w-[var(--radix-popover-trigger-width)] p-0 overflow-hidden"
+          >
+            <div className="flex items-center justify-between border-b border-border bg-secondary/50 px-3 py-2">
+              <span className="text-[11px] font-semibold text-muted-foreground">
+                Gợi ý địa điểm ({searchResults.length} kết quả)
+              </span>
+              <button
+                type="button"
+                onClick={() => setSearchResults([])}
+                className="rounded p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+                title="Đóng danh sách gợi ý"
+              >
+                <X className="size-3.5" />
               </button>
-            ))}
-          </div>
-        )}
+            </div>
+            <div className="max-h-60 overflow-y-auto p-1.5 space-y-0.5">
+              {searchResults.map((place) => (
+                <button
+                  key={place.placeId}
+                  type="button"
+                  onClick={() => handleSelectPlace(place)}
+                  className="group flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-secondary cursor-pointer"
+                >
+                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                    <MapPin className="size-3.5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-foreground truncate">
+                      {place.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground line-clamp-2 leading-snug">
+                      {place.address}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       {/* Khung Bản đồ Google Maps Tương tác */}
-      <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-100 shadow-2xs">
+      <div className="overflow-hidden rounded-xl border border-border-strong bg-secondary shadow-sm">
         <div ref={mapContainerRef} className="h-60 w-full z-0" />
-        <div className="bg-white px-3 py-1.5 text-[11px] text-muted-foreground flex items-center justify-between border-t">
+        <div className="bg-card px-3 py-1.5 text-[11px] text-muted-foreground flex items-center justify-between border-t border-border">
           <span>
             📍 Bấm trực tiếp lên bản đồ Google Maps hoặc kéo ghim xanh để chọn
             vị trí tập kết.
           </span>
-          <span className="font-mono font-semibold text-blue-700 shrink-0 ml-2">
+          <span className="font-mono font-semibold text-primary shrink-0 ml-2">
             {value.latitude}, {value.longitude}
           </span>
         </div>
