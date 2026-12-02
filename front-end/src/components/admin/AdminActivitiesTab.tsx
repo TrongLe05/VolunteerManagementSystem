@@ -356,10 +356,10 @@ export function AdminActivitiesTab({
 
   return (
     <>
-      <Card className="border-slate-200 bg-white">
+      <Card className="border-border bg-card">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-base font-bold">
+            <CardTitle className="text-base font-bold text-foreground">
               Danh sách Hoạt động Tình nguyện ({activities.length})
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -370,7 +370,7 @@ export function AdminActivitiesTab({
           <Button
             size="sm"
             onClick={openCreateModal}
-            className="gap-1.5 bg-blue-600 text-white hover:bg-blue-700 self-start sm:self-auto"
+            className="gap-1.5 self-start sm:self-auto"
           >
             <Plus className="size-4" />
             Tạo Hoạt động mới
@@ -378,9 +378,9 @@ export function AdminActivitiesTab({
         </CardHeader>
 
         <CardContent>
-          <div className="rounded-xl border border-slate-200 overflow-hidden">
+          <div className="rounded-xl border border-border overflow-hidden">
             <Table>
-              <TableHeader className="bg-slate-50">
+              <TableHeader className="bg-secondary">
                 <TableRow>
                   <TableHead>Tên hoạt động & Chiến dịch</TableHead>
                   <TableHead>Đơn vị</TableHead>
@@ -401,10 +401,10 @@ export function AdminActivitiesTab({
                     return (
                       <TableRow key={act.id}>
                         <TableCell className="max-w-64">
-                          <div className="font-semibold text-slate-900 truncate">
+                          <div className="font-semibold text-foreground truncate">
                             {act.name}
                           </div>
-                          <div className="text-xs text-blue-700 truncate">
+                          <div className="text-xs text-primary truncate">
                             {act.campaignName}
                           </div>
                         </TableCell>
@@ -422,7 +422,7 @@ export function AdminActivitiesTab({
                             Chỉ tiêu:{" "}
                             <strong>{act.capacity || "Không GH"}</strong>
                           </div>
-                          <div className="text-emerald-700 font-medium">
+                          <div className="text-success font-medium">
                             +{act.creditDays} ngày
                           </div>
                         </TableCell>
@@ -445,7 +445,7 @@ export function AdminActivitiesTab({
                                   `/admin/activities/${act.id}/attendance`,
                                 )
                               }
-                              className="gap-1 text-emerald-700 border-emerald-200 hover:bg-emerald-50 cursor-pointer disabled:cursor-not-allowed"
+                              className="gap-1 text-success border-success/30 hover:bg-success/10 hover:text-success cursor-pointer disabled:cursor-not-allowed"
                               title={
                                 isCompleted
                                   ? "Hoạt động đã hoàn thành, không thể điểm danh"
@@ -460,7 +460,7 @@ export function AdminActivitiesTab({
                               variant="outline"
                               disabled={isCompleted}
                               onClick={() => setReviewActivity(act)}
-                              className="gap-1 text-blue-700 border-blue-200 hover:bg-blue-50 cursor-pointer disabled:cursor-not-allowed"
+                              className="gap-1 text-primary border-primary/30 hover:bg-accent hover:text-accent-foreground cursor-pointer disabled:cursor-not-allowed"
                               title={
                                 isCompleted
                                   ? "Hoạt động đã hoàn thành, không thể duyệt đăng ký"
@@ -482,7 +482,7 @@ export function AdminActivitiesTab({
                               size="icon-xs"
                               variant="ghost"
                               onClick={() => handleDelete(act)}
-                              className="text-rose-600 hover:text-rose-700"
+                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
                               title="Xóa hoạt động"
                             >
                               <Trash2 className="size-3.5" />
@@ -558,7 +558,7 @@ export function AdminActivitiesTab({
                   </ComboboxContent>
                 </Combobox>
                 {selectedCampaign && (
-                  <p className="text-xs text-blue-700 font-medium">
+                  <p className="text-xs text-primary font-medium">
                     Khung thời gian chiến dịch: {selectedCampaign.startDate} →{" "}
                     {selectedCampaign.endDate}
                   </p>
@@ -677,7 +677,6 @@ export function AdminActivitiesTab({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 text-white hover:bg-blue-700"
               >
                 {isSubmitting
                   ? "Đang lưu..."

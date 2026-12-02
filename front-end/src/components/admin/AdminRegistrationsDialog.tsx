@@ -118,7 +118,7 @@ export function AdminRegistrationsDialog({
       <DialogContent className="sm:max-w-4xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg">
-            <Users className="size-5 text-blue-600" />
+            <Users className="size-5 text-primary" />
             Danh sách Đăng ký: {activity?.name}
           </DialogTitle>
           <DialogDescription>
@@ -149,10 +149,10 @@ export function AdminRegistrationsDialog({
                 key={tab.label}
                 type="button"
                 onClick={() => setStatusFilter(tab.value)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                   statusFilter === tab.value
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -163,15 +163,15 @@ export function AdminRegistrationsDialog({
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-2">
-            <Loader2 className="size-7 animate-spin text-blue-600" />
+            <Loader2 className="size-7 animate-spin text-primary" />
             <p className="text-xs text-muted-foreground">
               Đang tải danh sách tình nguyện viên đăng ký...
             </p>
           </div>
         ) : registrations.length > 0 ? (
-          <div className="rounded-xl border border-slate-200 overflow-hidden">
+          <div className="rounded-xl border border-border overflow-hidden">
             <Table>
-              <TableHeader className="bg-slate-50">
+              <TableHeader className="bg-secondary">
                 <TableRow>
                   <TableHead>Tình nguyện viên</TableHead>
                   <TableHead>MSSV / Lớp</TableHead>
@@ -188,7 +188,7 @@ export function AdminRegistrationsDialog({
                   return (
                     <TableRow key={reg.id}>
                       <TableCell>
-                        <div className="font-semibold text-slate-900">
+                        <div className="font-semibold text-foreground">
                           {reg.fullName}
                         </div>
                         <div className="text-xs text-muted-foreground">
@@ -225,7 +225,7 @@ export function AdminRegistrationsDialog({
                                 size="xs"
                                 disabled={isBusy}
                                 onClick={() => handleReview(reg.id, "APPROVED")}
-                                className="bg-emerald-600 text-white hover:bg-emerald-700 gap-1"
+                                className="bg-success text-success-foreground hover:bg-success/90 gap-1"
                               >
                                 <CheckCircle2 className="size-3.5" />
                                 Duyệt

@@ -154,10 +154,10 @@ export function AdminOrganizationsTab({
 
   return (
     <>
-      <Card className="border-slate-200 bg-white">
+      <Card className="border-border bg-card">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-base font-bold">
+            <CardTitle className="text-base font-bold text-foreground">
               Cơ cấu Tổ chức Đoàn - Hội ({organizations.length})
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -168,7 +168,7 @@ export function AdminOrganizationsTab({
           <Button
             size="sm"
             onClick={openCreateModal}
-            className="gap-1.5 bg-blue-600 text-white hover:bg-blue-700 self-start sm:self-auto"
+            className="gap-1.5 self-start sm:self-auto"
           >
             <Plus className="size-4" />
             Thêm Đơn vị con
@@ -176,9 +176,9 @@ export function AdminOrganizationsTab({
         </CardHeader>
 
         <CardContent>
-          <div className="rounded-xl border border-slate-200 overflow-hidden">
+          <div className="rounded-xl border border-border overflow-hidden">
             <Table>
-              <TableHeader className="bg-slate-50">
+              <TableHeader className="bg-secondary">
                 <TableRow>
                   <TableHead>Mã đơn vị</TableHead>
                   <TableHead>Tên đơn vị Đoàn - Hội</TableHead>
@@ -193,11 +193,11 @@ export function AdminOrganizationsTab({
                 ) : organizations.length > 0 ? (
                   organizations.map((org) => (
                     <TableRow key={org.id}>
-                      <TableCell className="font-mono text-xs font-semibold text-blue-700">
+                      <TableCell className="font-mono text-xs font-semibold text-primary">
                         {org.code}
                       </TableCell>
                       <TableCell>
-                        <div className="font-semibold text-slate-900">
+                        <div className="font-semibold text-foreground">
                           {org.name}
                         </div>
                         {org.description && (
@@ -206,17 +206,13 @@ export function AdminOrganizationsTab({
                           </div>
                         )}
                       </TableCell>
-                      <TableCell className="text-xs text-slate-600">
+                      <TableCell className="text-xs text-muted-foreground">
                         {org.parentName || "Cấp cao nhất (Root)"}
                       </TableCell>
                       <TableCell>
                         <Badge
-                          variant="outline"
-                          className={
-                            org.isActive
-                              ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
-                              : "bg-slate-500/15 text-slate-700"
-                          }
+                          variant={org.isActive ? "success" : "secondary"}
+                          dot
                         >
                           {org.isActive ? "Đang hoạt động" : "Ngừng hoạt động"}
                         </Badge>
@@ -235,7 +231,7 @@ export function AdminOrganizationsTab({
                             size="icon-xs"
                             variant="ghost"
                             onClick={() => handleDelete(org)}
-                            className="text-rose-600 hover:text-rose-700"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
                             title="Xóa đơn vị"
                           >
                             <Trash2 className="size-3.5" />
@@ -343,7 +339,6 @@ export function AdminOrganizationsTab({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 text-white hover:bg-blue-700"
               >
                 {isSubmitting ? "Đang lưu..." : "Lưu đơn vị"}
               </Button>

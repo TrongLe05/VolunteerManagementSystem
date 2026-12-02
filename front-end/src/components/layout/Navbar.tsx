@@ -100,7 +100,7 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur">
       <div className="relative mx-auto flex h-16 max-w-8xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         {/* 1. BÊN TRÁI: Hamburger Menu (Mobile/Tablet) + Logo & Ô tìm kiếm */}
         <div className="flex min-w-0 items-center gap-2 sm:gap-3 flex-1 max-w-sm sm:max-w-md">
@@ -126,18 +126,18 @@ export default function Navbar() {
             onSubmit={handleSearchSubmit}
             className="relative hidden sm:block flex-1 min-w-[140px] max-w-xs"
           >
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle-foreground" />
             <Input
               value={searchTerm}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="h-9 w-full rounded-full bg-slate-100/90 pl-9 pr-8 text-xs sm:text-sm border-slate-200 focus-visible:bg-white focus-visible:ring-1 focus-visible:ring-blue-600 transition-all shadow-2xs"
+              className="h-9 w-full rounded-full bg-secondary pl-9 pr-8 text-xs sm:text-sm border-border focus-visible:bg-card focus-visible:ring-1 focus-visible:ring-primary transition-all shadow-sm"
               placeholder="Tìm kiếm hoạt động..."
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-full cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-subtle-foreground hover:text-foreground p-0.5 rounded-full cursor-pointer"
                 title="Xóa tìm kiếm"
               >
                 <X className="size-3.5" />
@@ -164,8 +164,8 @@ export default function Navbar() {
                           navigationMenuTriggerStyle(),
                           "h-13 gap-2 whitespace-nowrap px-3.5 text-sm font-medium transition-colors",
                           active
-                            ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary data-[active]:bg-primary/10 data-[active]:text-primary"
-                            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                            ? "bg-accent text-primary font-semibold hover:bg-accent hover:text-primary data-[active]:bg-accent data-[active]:text-primary"
+                            : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                         )}
                       >
                         <Link

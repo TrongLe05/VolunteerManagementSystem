@@ -262,11 +262,11 @@ export function FaceBiometricEnrollmentSection({
     : null;
 
   return (
-    <Card className="border-border shadow-xs overflow-hidden">
-      <CardHeader className="bg-slate-50/50 dark:bg-slate-900/40 border-b border-border pb-4">
+    <Card className="border-border shadow-sm overflow-hidden">
+      <CardHeader className="bg-secondary/60 border-b border-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary">
               <ScanFace className="size-5" />
             </div>
             <div>
@@ -279,10 +279,7 @@ export function FaceBiometricEnrollmentSection({
             </div>
           </div>
 
-          <Badge
-            variant="outline"
-            className="border-blue-400/50 bg-blue-50/70 text-blue-700 dark:bg-blue-950 dark:text-blue-300 text-[11px] font-semibold"
-          >
+          <Badge variant="info" className="text-[11px]">
             Nghị định 13/2023/NĐ-CP
           </Badge>
         </div>
@@ -296,8 +293,8 @@ export function FaceBiometricEnrollmentSection({
               <div
                 className={`relative flex size-14 shrink-0 items-center justify-center rounded-2xl overflow-hidden border shadow-sm ${
                   isEnrolled
-                    ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-950"
-                    : "border-slate-300 bg-slate-100 dark:bg-slate-800"
+                    ? "border-success/50 bg-success/10"
+                    : "border-border-strong bg-secondary"
                 }`}
               >
                 {user?.avatarUrl ? (
@@ -309,13 +306,13 @@ export function FaceBiometricEnrollmentSection({
                 ) : (
                   <ScanFace
                     className={`size-7 ${
-                      isEnrolled ? "text-emerald-600" : "text-slate-400"
+                      isEnrolled ? "text-success" : "text-subtle-foreground"
                     }`}
                   />
                 )}
 
                 {isEnrolled && (
-                  <span className="absolute bottom-0 inset-x-0 bg-emerald-600/90 py-0.5 text-[9px] text-center text-white font-bold uppercase tracking-wider">
+                  <span className="absolute bottom-0 inset-x-0 bg-success/90 py-0.5 text-[9px] text-center text-success-foreground font-bold uppercase tracking-wider">
                     Đã duyệt
                   </span>
                 )}
@@ -383,7 +380,7 @@ export function FaceBiometricEnrollmentSection({
               ) : (
                 <Button
                   onClick={() => setIsEnrollModalOpen(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs gap-2 shadow-xs"
+                  className="font-semibold text-xs gap-2 shadow-sm"
                 >
                   <ScanFace className="size-4" />
                   Đọc quy chế & Đăng ký khuôn mặt
@@ -418,12 +415,12 @@ export function FaceBiometricEnrollmentSection({
           {/* BƯỚC 1: ĐIỀU KHOẢN CHẤP THUẬN NGHỊ ĐỊNH 13 */}
           {currentStep === "CONSENT" && (
             <div className="space-y-4 pt-2">
-              <div className="rounded-xl border border-blue-200 bg-blue-50/60 dark:border-blue-900 dark:bg-blue-950/40 p-4 space-y-2.5 text-xs text-slate-800 dark:text-slate-200">
-                <p className="font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
-                  <Shield className="size-4" />
+              <div className="rounded-xl border border-primary/20 bg-accent/60 p-4 space-y-2.5 text-xs text-foreground">
+                <p className="font-bold text-accent-foreground flex items-center gap-1.5">
+                  <Shield className="size-4 text-primary" />
                   Thông báo về việc thu thập và xử lý dữ liệu sinh trắc học:
                 </p>
-                <div className="space-y-2 text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 pl-1">
+                <div className="space-y-2 text-[11px] leading-relaxed text-muted-foreground pl-1">
                   <p>
                     <strong>1. Loại dữ liệu:</strong> Hình ảnh nhận diện khuôn
                     mặt trực diện (Dữ liệu cá nhân nhạy cảm quy định tại Điều 2
@@ -482,7 +479,7 @@ export function FaceBiometricEnrollmentSection({
                   size="sm"
                   onClick={handleProceedToCapture}
                   disabled={!hasAgreedTerms}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-1.5"
+                  className="font-semibold gap-1.5"
                 >
                   <Camera className="size-4" />
                   Tiếp tục: Bật Camera chụp ảnh
@@ -521,7 +518,7 @@ export function FaceBiometricEnrollmentSection({
                   <div
                     className={`size-60 sm:size-64 rounded-[50%] border-2 transition-all duration-300 ${
                       capturedPhoto
-                        ? "border-emerald-400 bg-emerald-500/10 shadow-[0_0_30px_rgba(52,211,153,0.3)]"
+                        ? "border-accent-cyan bg-accent-cyan/10 shadow-[0_0_30px_rgba(34,211,238,0.3)]"
                         : "border-dashed border-white/80 bg-black/10 animate-pulse"
                     }`}
                   />
@@ -535,7 +532,7 @@ export function FaceBiometricEnrollmentSection({
                 {/* Overlay loading camera */}
                 {startingCamera && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-white gap-2">
-                    <RefreshCw className="size-6 animate-spin text-blue-400" />
+                    <RefreshCw className="size-6 animate-spin text-accent-cyan" />
                     <span className="text-xs">Đang mở camera...</span>
                   </div>
                 )}
@@ -543,8 +540,8 @@ export function FaceBiometricEnrollmentSection({
                 {/* Error overlay */}
                 {cameraError && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/85 p-6 text-center text-white gap-3">
-                    <ShieldAlert className="size-8 text-rose-400" />
-                    <p className="text-xs text-rose-200">{cameraError}</p>
+                    <ShieldAlert className="size-8 text-destructive" />
+                    <p className="text-xs text-white/90">{cameraError}</p>
                     <Button
                       variant="outline"
                       size="xs"
@@ -558,7 +555,7 @@ export function FaceBiometricEnrollmentSection({
               </div>
 
               {/* Lưu ý khi chụp */}
-              <div className="rounded-lg bg-slate-50 dark:bg-slate-900 p-2.5 text-[11px] text-muted-foreground border border-border">
+              <div className="rounded-lg bg-secondary p-2.5 text-[11px] text-muted-foreground border border-border">
                 <ul className="list-disc pl-4 space-y-0.5">
                   <li>Đảm bảo nơi có đủ ánh sáng, không bị ngược sáng.</li>
                   <li>Không đeo khẩu trang hoặc kính râm che khuất mắt.</li>
@@ -585,7 +582,7 @@ export function FaceBiometricEnrollmentSection({
                       size="sm"
                       onClick={handleSaveEnrollment}
                       disabled={savingEnrollment}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-1.5"
+                      className="bg-success hover:bg-success/90 text-success-foreground font-semibold gap-1.5"
                     >
                       {savingEnrollment ? (
                         <>
@@ -616,7 +613,7 @@ export function FaceBiometricEnrollmentSection({
                       size="sm"
                       onClick={handleCapture}
                       disabled={startingCamera || Boolean(cameraError)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-1.5"
+                      className="font-semibold gap-1.5"
                     >
                       <Camera className="size-4" />
                       Chụp ảnh khuôn mặt

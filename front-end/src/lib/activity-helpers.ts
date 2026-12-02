@@ -57,39 +57,39 @@ export function getActivityStatusConfig(status: string) {
       return {
         label: "Đang mở đăng ký",
         className:
-          "bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-400",
+          "bg-success/10 text-success border-success/20",
       };
     case "UPCOMING":
       return {
         label: "Sắp diễn ra",
         className:
-          "bg-sky-500/15 text-sky-700 border-sky-500/30 dark:text-sky-400",
+          "bg-info/10 text-info border-info/20",
       };
     case "ONGOING":
       return {
         label: "Đang diễn ra",
         className:
-          "bg-blue-500/15 text-blue-700 border-blue-500/30 dark:text-blue-400",
+          "bg-accent text-accent-foreground border-primary/20",
       };
     case "COMPLETED":
       return {
         label: "Đã hoàn thành",
-        className: "bg-slate-500/15 text-slate-700 border-slate-500/30",
+        className: "bg-secondary text-muted-foreground border-border",
       };
     case "CANCELLED":
       return {
         label: "Đã hủy",
-        className: "bg-red-500/15 text-red-700 border-red-500/30",
+        className: "bg-destructive/10 text-destructive border-destructive/20",
       };
     case "DRAFT":
       return {
         label: "Bản nháp",
-        className: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+        className: "bg-warning/10 text-warning border-warning/20",
       };
     default:
       return {
         label: status,
-        className: "bg-muted text-muted-foreground",
+        className: "bg-muted text-muted-foreground border-border",
       };
   }
 }
@@ -100,17 +100,17 @@ export function getRegistrationStatusBadge(status?: string | null) {
     case "PENDING":
       return {
         label: "Đã đăng ký • Chờ duyệt",
-        className: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+        className: "bg-warning/10 text-warning border-warning/20",
       };
     case "APPROVED":
       return {
         label: "Đã duyệt tham gia",
-        className: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
+        className: "bg-success/10 text-success border-success/20",
       };
     case "REJECTED":
       return {
         label: "Từ chối đăng ký",
-        className: "bg-red-500/15 text-red-700 border-red-500/30",
+        className: "bg-destructive/10 text-destructive border-destructive/20",
       };
     default:
       return null;

@@ -168,7 +168,7 @@ export function AdminUserFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <div className="flex items-center gap-2 text-blue-600">
+          <div className="flex items-center gap-2 text-primary">
             {isEditing ? <UserCheck className="size-5" /> : <UserPlus className="size-5" />}
             <DialogTitle>
               {isEditing ? "Chỉnh sửa thông tin tài khoản" : "Tạo mới tài khoản người dùng"}
@@ -186,7 +186,7 @@ export function AdminUserFormDialog({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="form-username">
-                Tên đăng nhập <span className="text-rose-500">*</span>
+                Tên đăng nhập <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="form-username"
@@ -206,7 +206,7 @@ export function AdminUserFormDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="form-email">
-                Email liên hệ <span className="text-rose-500">*</span>
+                Email liên hệ <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="form-email"
@@ -222,7 +222,7 @@ export function AdminUserFormDialog({
           {!isEditing && (
             <div className="space-y-1.5">
               <Label htmlFor="form-password">
-                Mật khẩu khởi tạo <span className="text-rose-500">*</span>
+                Mật khẩu khởi tạo <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="form-password"
@@ -278,13 +278,13 @@ export function AdminUserFormDialog({
                     type="checkbox"
                     checked={isActive}
                     onChange={(e) => setIsActive(e.target.checked)}
-                    className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    className="size-4 rounded border-border-strong accent-primary"
                   />
                   <span>
                     {isActive ? (
-                      <span className="text-emerald-700 font-semibold">Đang hoạt động (Kích hoạt)</span>
+                      <span className="text-success font-semibold">Đang hoạt động (Kích hoạt)</span>
                     ) : (
-                      <span className="text-rose-600 font-semibold">Đã bị khóa (Vô hiệu hóa)</span>
+                      <span className="text-destructive font-semibold">Đã bị khóa (Vô hiệu hóa)</span>
                     )}
                   </span>
                 </label>
@@ -295,7 +295,7 @@ export function AdminUserFormDialog({
           {/* Đơn vị tổ chức trực thuộc */}
           <div className="space-y-1.5">
             <Label>
-              Đơn vị Đoàn - Hội trực thuộc <span className="text-rose-500">*</span>
+              Đơn vị Đoàn - Hội trực thuộc <span className="text-destructive">*</span>
             </Label>
             <Combobox
               value={selectedOrgObj}
@@ -323,7 +323,7 @@ export function AdminUserFormDialog({
           {/* Vai trò / Phân quyền */}
           <div className="space-y-2 pt-1">
             <Label>
-              Vai trò tài khoản <span className="text-rose-500">*</span>
+              Vai trò tài khoản <span className="text-destructive">*</span>
             </Label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {availableRoles.map((role) => {
@@ -334,24 +334,24 @@ export function AdminUserFormDialog({
                     onClick={() => toggleRole(role.code)}
                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
                       isChecked
-                        ? "border-blue-500 bg-blue-50/50 ring-1 ring-blue-500/20"
-                        : "border-slate-200 bg-white hover:bg-slate-50"
+                        ? "border-primary bg-accent ring-1 ring-primary/20"
+                        : "border-border bg-card hover:bg-secondary"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => {}} // handled by parent onClick
-                      className="mt-0.5 size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="mt-0.5 size-4 rounded border-border-strong accent-primary"
                     />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-bold text-slate-900 flex items-center gap-1">
+                      <p className="text-xs font-bold text-foreground flex items-center gap-1">
                         {role.code === "SUPER_ADMIN" ? (
-                          <ShieldCheck className="size-3.5 text-purple-600 shrink-0" />
+                          <ShieldCheck className="size-3.5 text-chart-4 shrink-0" />
                         ) : role.code === "ORGANIZATION_ADMIN" ? (
-                          <ShieldCheck className="size-3.5 text-blue-600 shrink-0" />
+                          <ShieldCheck className="size-3.5 text-primary shrink-0" />
                         ) : (
-                          <Users className="size-3.5 text-emerald-600 shrink-0" />
+                          <Users className="size-3.5 text-success shrink-0" />
                         )}
                         <span className="truncate">{role.name}</span>
                       </p>
@@ -365,7 +365,7 @@ export function AdminUserFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0 pt-4 border-t border-slate-100">
+          <DialogFooter className="gap-2 sm:gap-0 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
@@ -376,7 +376,6 @@ export function AdminUserFormDialog({
             </Button>
             <Button
               type="submit"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
               disabled={isSubmitting}
             >
               {isSubmitting

@@ -56,9 +56,9 @@ export function FeedLeftSidebar({
     <aside className="hidden lg:block lg:col-span-3">
       <div className="sticky top-22 space-y-4">
         {isAuthenticated ? (
-          <Card className="overflow-hidden border-slate-200/90 bg-white shadow-xs">
-            {/* Header Banner với gradient và họa tiết tinh tế */}
-            <div className="relative h-20 bg-gradient-to-tr from-blue-700 via-indigo-600 to-sky-500 overflow-hidden">
+          <Card className="overflow-hidden border-border bg-card shadow-sm">
+            {/* Header Banner với gradient thương hiệu dthu-kit */}
+            <div className="relative h-20 bg-gradient-hero overflow-hidden">
               <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:12px_12px]" />
               <div className="absolute -right-4 -bottom-6 size-24 rounded-full bg-white/10 blur-xs pointer-events-none" />
             </div>
@@ -67,18 +67,18 @@ export function FeedLeftSidebar({
               {/* Avatar + Nút tắt vào trang Hồ sơ */}
               <div className="relative -mt-10 flex items-end justify-between">
                 <div className="relative">
-                  <Avatar className="size-16 rounded-2xl border-4 border-white bg-white shadow-md ring-1 ring-slate-100">
+                  <Avatar className="size-16 rounded-2xl border-4 border-card bg-card shadow-md ring-1 ring-border">
                     <AvatarImage
                       src={user?.avatarUrl || ""}
                       alt={displayName}
                       className="rounded-xl object-cover"
                     />
-                    <AvatarFallback className="rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-sm font-bold text-white">
+                    <AvatarFallback className="rounded-xl bg-primary text-sm font-bold text-primary-foreground">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                   <span
-                    className="absolute -bottom-0.5 -right-0.5 size-4 rounded-full border-2 border-white bg-emerald-500 shadow-xs"
+                    className="absolute -bottom-0.5 -right-0.5 size-4 rounded-full border-2 border-card bg-success shadow-sm"
                     title="Đang hoạt động"
                   />
                 </div>
@@ -87,7 +87,7 @@ export function FeedLeftSidebar({
                   asChild
                   variant="outline"
                   size="sm"
-                  className="rounded-full border-slate-200 text-xs font-semibold hover:border-blue-400 hover:text-blue-600 shadow-2xs"
+                  className="rounded-full border-border text-xs font-semibold hover:border-primary hover:text-primary shadow-sm"
                 >
                   <Link to="/profile">Hồ sơ cá nhân</Link>
                 </Button>
@@ -95,7 +95,7 @@ export function FeedLeftSidebar({
 
               {/* Thông tin tên và vai trò */}
               <div>
-                <h3 className="font-bold text-slate-900 text-base leading-snug truncate">
+                <h3 className="font-bold text-foreground text-base leading-snug truncate">
                   {displayName}
                 </h3>
                 <p className="text-xs text-muted-foreground truncate">
@@ -103,16 +103,13 @@ export function FeedLeftSidebar({
                 </p>
 
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  <Badge
-                    variant="secondary"
-                    className="rounded-full bg-blue-50 text-[11px] font-semibold text-blue-700 border border-blue-200/60"
-                  >
+                  <Badge variant="info" className="text-[11px]">
                     {isVolunteer ? "Đoàn viên - TNV" : "Cán bộ quản lý"}
                   </Badge>
                   {profile?.organizationName && (
                     <Badge
                       variant="outline"
-                      className="rounded-full text-[11px] font-normal text-slate-600 border-slate-200"
+                      className="rounded-full text-[11px] font-normal text-muted-foreground border-border"
                     >
                       {profile.organizationName}
                     </Badge>
@@ -121,17 +118,17 @@ export function FeedLeftSidebar({
               </div>
 
               {/* Chi tiết học tập & đơn vị */}
-              <div className="space-y-2 rounded-xl bg-slate-50/90 p-3 text-xs border border-slate-100">
+              <div className="space-y-2 rounded-xl bg-secondary p-3 text-xs border border-border">
                 {profile?.studentCode && (
                   <div className="flex items-center gap-2.5">
-                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-2xs border border-slate-100">
+                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm border border-border">
                       <Hash className="size-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                         Mã sinh viên
                       </p>
-                      <p className="font-semibold text-slate-800">
+                      <p className="font-semibold text-foreground">
                         {profile.studentCode}
                       </p>
                     </div>
@@ -140,14 +137,14 @@ export function FeedLeftSidebar({
 
                 {profile?.className && (
                   <div className="flex items-center gap-2.5">
-                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-600 shadow-2xs border border-slate-100">
+                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-card text-info shadow-sm border border-border">
                       <GraduationCap className="size-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                         Lớp sinh hoạt
                       </p>
-                      <p className="font-semibold text-slate-800 truncate">
+                      <p className="font-semibold text-foreground truncate">
                         {profile.className}
                       </p>
                     </div>
@@ -155,7 +152,7 @@ export function FeedLeftSidebar({
                 )}
 
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700 shadow-2xs">
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-primary shadow-sm">
                     <Building2 className="size-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -163,7 +160,7 @@ export function FeedLeftSidebar({
                       Đơn vị trực thuộc
                     </p>
                     <p
-                      className="truncate text-xs font-semibold text-slate-800"
+                      className="truncate text-xs font-semibold text-foreground"
                       title={
                         profile?.organizationName ||
                         user?.organizationName ||
@@ -182,31 +179,31 @@ export function FeedLeftSidebar({
               {isVolunteer && (
                 <>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="group rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/80 to-emerald-100/30 p-2.5 transition-all hover:shadow-xs">
-                      <div className="flex items-center justify-between text-emerald-600 mb-1">
-                        <span className="text-[11px] font-medium text-emerald-800">
+                    <div className="group rounded-xl border border-success/25 bg-success/10 p-2.5 transition-all hover:shadow-sm">
+                      <div className="flex items-center justify-between text-success mb-1">
+                        <span className="text-[11px] font-medium text-success">
                           Ngày tích lũy
                         </span>
                         <Award className="size-4 opacity-80" />
                       </div>
-                      <p className="text-xl font-black text-emerald-700">
+                      <p className="text-xl font-black text-success">
                         {totalDays}
-                        <span className="text-xs font-normal text-emerald-600 ml-1">
+                        <span className="text-xs font-normal text-success/80 ml-1">
                           ngày
                         </span>
                       </p>
                     </div>
 
-                    <div className="group rounded-xl border border-blue-200/70 bg-gradient-to-br from-blue-50/80 to-blue-100/30 p-2.5 transition-all hover:shadow-xs">
-                      <div className="flex items-center justify-between text-blue-600 mb-1">
-                        <span className="text-[11px] font-medium text-blue-800">
+                    <div className="group rounded-xl border border-primary/20 bg-accent p-2.5 transition-all hover:shadow-sm">
+                      <div className="flex items-center justify-between text-primary mb-1">
+                        <span className="text-[11px] font-medium text-accent-foreground">
                           HĐ đăng ký
                         </span>
                         <CalendarCheck className="size-4 opacity-80" />
                       </div>
-                      <p className="text-xl font-black text-blue-700">
+                      <p className="text-xl font-black text-primary">
                         {totalRegistered}
-                        <span className="text-xs font-normal text-blue-600 ml-1">
+                        <span className="text-xs font-normal text-accent-foreground/80 ml-1">
                           HĐ
                         </span>
                       </p>
@@ -216,7 +213,7 @@ export function FeedLeftSidebar({
                   <Button
                     asChild
                     size="sm"
-                    className="w-full gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs hover:from-blue-700 hover:to-indigo-700 transition-all font-medium text-xs h-9.5 rounded-lg"
+                    className="w-full gap-2 shadow-sm transition-all font-medium text-xs h-9.5 rounded-lg"
                   >
                     <Link to="/my-registrations">
                       <ClipboardCheck className="size-4" />
@@ -229,7 +226,7 @@ export function FeedLeftSidebar({
             </CardContent>
           </Card>
         ) : (
-          <Card className="border-slate-200 bg-white">
+          <Card className="border-border bg-card">
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
                 <img
@@ -247,11 +244,7 @@ export function FeedLeftSidebar({
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-              <Button
-                size="sm"
-                asChild
-                className="w-full bg-blue-600 text-white hover:bg-blue-700"
-              >
+              <Button size="sm" asChild className="w-full">
                 <Link to="/login">Đăng nhập ngay</Link>
               </Button>
               <Button size="sm" variant="outline" asChild className="w-full">

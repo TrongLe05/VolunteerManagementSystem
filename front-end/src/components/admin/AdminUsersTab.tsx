@@ -208,8 +208,8 @@ export function AdminUsersTab({
       {/* 1. Tiêu đề tab & Nút thao tác */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
-            <UserCog className="size-6 text-blue-600" />
+          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
+            <UserCog className="size-6 text-primary" />
             Quản lý Tài khoản & Phân quyền
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -224,7 +224,7 @@ export function AdminUsersTab({
             size="sm"
             onClick={fetchUsers}
             disabled={isLoading}
-            className="gap-1.5 text-xs text-slate-700"
+            className="gap-1.5 text-xs text-muted-foreground"
           >
             <RefreshCw
               className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
@@ -235,7 +235,7 @@ export function AdminUsersTab({
           <Button
             size="sm"
             onClick={handleOpenCreate}
-            className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white shadow-xs text-xs font-semibold"
+            className="gap-1.5 shadow-sm text-xs font-semibold"
           >
             <Plus className="size-4" />
             Thêm tài khoản mới
@@ -245,30 +245,30 @@ export function AdminUsersTab({
 
       {/* 2. Thẻ thống kê nhanh */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-border shadow-sm">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600 shrink-0">
+            <div className="rounded-xl bg-accent p-2.5 text-primary shrink-0">
               <Users className="size-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium">
                 Tổng tài khoản
               </p>
-              <p className="text-xl font-bold text-slate-900">{totalCount}</p>
+              <p className="text-xl font-bold text-foreground">{totalCount}</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-border shadow-sm">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-purple-50 p-2.5 text-purple-600 shrink-0">
+            <div className="rounded-xl bg-chart-4/10 p-2.5 text-chart-4 shrink-0">
               <ShieldCheck className="size-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium">
                 Cán bộ / Quản trị
               </p>
-              <p className="text-xl font-bold text-purple-700">
+              <p className="text-xl font-bold text-chart-4">
                 {
                   users.filter((u) => u.roles.some((r) => r.includes("ADMIN")))
                     .length
@@ -278,44 +278,44 @@ export function AdminUsersTab({
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-border shadow-sm">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 shrink-0">
+            <div className="rounded-xl bg-success/10 p-2.5 text-success shrink-0">
               <CheckCircle2 className="size-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium">
                 Đang hoạt động
               </p>
-              <p className="text-xl font-bold text-emerald-700">
+              <p className="text-xl font-bold text-success">
                 {activeCount}{" "}
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-border shadow-sm">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-rose-50 p-2.5 text-rose-600 shrink-0">
+            <div className="rounded-xl bg-destructive/10 p-2.5 text-destructive shrink-0">
               <Lock className="size-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium">
                 Đã bị khóa
               </p>
-              <p className="text-xl font-bold text-rose-700">{lockedCount}</p>
+              <p className="text-xl font-bold text-destructive">{lockedCount}</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* 3. Bộ lọc tìm kiếm */}
-      <Card className="border-slate-200 shadow-2xs">
+      <Card className="border-border shadow-sm">
         <CardContent className="p-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Tìm kiếm theo tên / email / MSSV */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-subtle-foreground" />
               <Input
                 placeholder="Tìm username, họ tên, email, MSSV..."
                 value={searchTerm}
@@ -406,10 +406,10 @@ export function AdminUsersTab({
       </Card>
 
       {/* 4. Bảng danh sách tài khoản */}
-      <Card className="border-slate-200 shadow-2xs overflow-hidden">
+      <Card className="border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-slate-50/80">
+            <TableHeader className="bg-secondary">
               <TableRow>
                 <TableHead className="w-[280px]">Người dùng / Họ tên</TableHead>
                 <TableHead>Email & Thông tin</TableHead>
@@ -425,7 +425,7 @@ export function AdminUsersTab({
                   <TableRow key={i}>
                     <TableCell colSpan={6} className="h-14 text-center">
                       <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                        <RefreshCw className="size-4 animate-spin text-blue-600" />
+                        <RefreshCw className="size-4 animate-spin text-primary" />
                         Đang tải danh sách tài khoản...
                       </div>
                     </TableCell>
@@ -435,7 +435,7 @@ export function AdminUsersTab({
                 <TableRow>
                   <TableCell colSpan={6} className="h-44 text-center">
                     <EmptyState
-                      icon={<Users className="size-6 text-slate-400" />}
+                      icon={<Users className="size-6 text-subtle-foreground" />}
                       title="Không tìm thấy tài khoản nào"
                       description="Hãy thử thay đổi điều kiện tìm kiếm hoặc thêm tài khoản mới vào hệ thống."
                     />
@@ -447,32 +447,32 @@ export function AdminUsersTab({
                   const initials = acc.username.slice(0, 2).toUpperCase();
 
                   return (
-                    <TableRow key={acc.id} className="hover:bg-slate-50/70">
+                    <TableRow key={acc.id} className="hover:bg-secondary/60">
                       {/* Cột 1: Avatar, Username & Full name */}
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <Avatar className="size-9 border border-slate-200">
+                          <Avatar className="size-9 border border-border">
                             {acc.avatarUrl && (
                               <AvatarImage
                                 src={acc.avatarUrl}
                                 alt={acc.username}
                               />
                             )}
-                            <AvatarFallback className="bg-blue-100 text-blue-700 font-bold text-xs">
+                            <AvatarFallback className="bg-accent text-accent-foreground font-bold text-xs">
                               {initials}
                             </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0 space-y-0.5">
-                            <p className="font-bold text-slate-900 text-sm truncate flex items-center gap-1.5">
+                            <p className="font-bold text-foreground text-sm truncate flex items-center gap-1.5">
                               {acc.username}
                               {isSelf && (
-                                <span className="rounded bg-blue-100 px-1.5 py-0.2 text-[10px] font-semibold text-blue-700">
+                                <span className="rounded bg-accent px-1.5 py-0.2 text-[10px] font-semibold text-accent-foreground">
                                   Bạn
                                 </span>
                               )}
                             </p>
                             {acc.fullName ? (
-                              <p className="text-xs text-slate-600 truncate">
+                              <p className="text-xs text-muted-foreground truncate">
                                 {acc.fullName}
                               </p>
                             ) : (
@@ -487,7 +487,7 @@ export function AdminUsersTab({
                       {/* Cột 2: Email & Student Code */}
                       <TableCell>
                         <div className="space-y-0.5 text-xs">
-                          <p className="text-slate-800 font-medium truncate">
+                          <p className="text-foreground font-medium truncate">
                             {acc.email}
                           </p>
                           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -501,8 +501,8 @@ export function AdminUsersTab({
 
                       {/* Cột 3: Đơn vị tổ chức */}
                       <TableCell>
-                        <div className="flex items-center gap-1.5 text-xs text-slate-700 max-w-[220px]">
-                          <Building2 className="size-3.5 text-blue-600 shrink-0" />
+                        <div className="flex items-center gap-1.5 text-xs text-foreground max-w-[220px]">
+                          <Building2 className="size-3.5 text-primary shrink-0" />
                           <span
                             className="truncate"
                             title={acc.organizationName}
@@ -518,32 +518,20 @@ export function AdminUsersTab({
                           {acc.roles.map((r) => {
                             if (r === "SUPER_ADMIN") {
                               return (
-                                <Badge
-                                  key={r}
-                                  variant="outline"
-                                  className="border-purple-200 bg-purple-50 text-purple-700 text-[10px] font-semibold"
-                                >
+                                <Badge key={r} variant="violet" className="text-[10px]">
                                   Quản trị cấp cao
                                 </Badge>
                               );
                             }
                             if (r === "ORGANIZATION_ADMIN") {
                               return (
-                                <Badge
-                                  key={r}
-                                  variant="outline"
-                                  className="border-blue-200 bg-blue-50 text-blue-700 text-[10px] font-semibold"
-                                >
+                                <Badge key={r} variant="info" className="text-[10px]">
                                   Cán bộ Đoàn - Hội
                                 </Badge>
                               );
                             }
                             return (
-                              <Badge
-                                key={r}
-                                variant="outline"
-                                className="border-emerald-200 bg-emerald-50 text-emerald-700 text-[10px] font-semibold"
-                              >
+                              <Badge key={r} variant="success" className="text-[10px]">
                                 Tình nguyện viên
                               </Badge>
                             );
@@ -554,15 +542,13 @@ export function AdminUsersTab({
                       {/* Cột 5: Trạng thái */}
                       <TableCell>
                         {acc.isActive ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
-                            <span className="size-1.5 rounded-full bg-emerald-500" />
+                          <Badge variant="success" dot>
                             Hoạt động
-                          </span>
+                          </Badge>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200">
-                            <span className="size-1.5 rounded-full bg-rose-500" />
+                          <Badge variant="destructive" dot>
                             Đã khóa
-                          </span>
+                          </Badge>
                         )}
                       </TableCell>
 
@@ -573,7 +559,7 @@ export function AdminUsersTab({
                             variant="ghost"
                             size="icon"
                             onClick={() => handleOpenEdit(acc)}
-                            className="size-8 text-slate-600 hover:text-blue-600 hover:bg-blue-50"
+                            className="size-8 text-muted-foreground hover:text-primary hover:bg-accent"
                             title="Chỉnh sửa thông tin"
                           >
                             <Pencil className="size-4" />
@@ -583,7 +569,7 @@ export function AdminUsersTab({
                             variant="ghost"
                             size="icon"
                             onClick={() => handleOpenResetPwd(acc)}
-                            className="size-8 text-slate-600 hover:text-amber-600 hover:bg-amber-50"
+                            className="size-8 text-muted-foreground hover:text-warning hover:bg-warning/10"
                             title="Đặt lại mật khẩu"
                           >
                             <KeyRound className="size-4" />
@@ -596,8 +582,8 @@ export function AdminUsersTab({
                             onClick={() => handleOpenToggleStatus(acc)}
                             className={`size-8 ${
                               acc.isActive
-                                ? "text-slate-600 hover:text-rose-600 hover:bg-rose-50"
-                                : "text-slate-600 hover:text-emerald-600 hover:bg-emerald-50"
+                                ? "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                                : "text-muted-foreground hover:text-success hover:bg-success/10"
                             }`}
                             title={
                               isSelf
@@ -610,7 +596,7 @@ export function AdminUsersTab({
                             {acc.isActive ? (
                               <Lock className="size-4" />
                             ) : (
-                              <Unlock className="size-4 text-emerald-600" />
+                              <Unlock className="size-4 text-success" />
                             )}
                           </Button>
                         </div>
@@ -625,7 +611,7 @@ export function AdminUsersTab({
 
         {/* Phân trang */}
         {totalPages > 1 && (
-          <div className="border-t border-slate-200 p-4">
+          <div className="border-t border-border p-4">
             <Pagination
               page={pageNumber}
               pageCount={totalPages}

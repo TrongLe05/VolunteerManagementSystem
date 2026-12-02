@@ -253,10 +253,10 @@ export function AdminCampaignsTab({
 
   return (
     <>
-      <Card className="border-slate-200 bg-white">
+      <Card className="border-border bg-card">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-base font-bold">
+            <CardTitle className="text-base font-bold text-foreground">
               Quản lý Chiến dịch Tình nguyện ({campaigns.length})
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -267,7 +267,7 @@ export function AdminCampaignsTab({
           <Button
             size="sm"
             onClick={openCreateModal}
-            className="gap-1.5 bg-blue-600 text-white hover:bg-blue-700 self-start sm:self-auto"
+            className="gap-1.5 self-start sm:self-auto"
           >
             <Plus className="size-4" />
             Tạo Chiến dịch mới
@@ -275,9 +275,9 @@ export function AdminCampaignsTab({
         </CardHeader>
 
         <CardContent>
-          <div className="rounded-xl border border-slate-200 overflow-hidden">
+          <div className="rounded-xl border border-border overflow-hidden">
             <Table>
-              <TableHeader className="bg-slate-50">
+              <TableHeader className="bg-secondary">
                 <TableRow>
                   <TableHead>Tên chiến dịch</TableHead>
                   <TableHead>Đơn vị tổ chức</TableHead>
@@ -295,7 +295,7 @@ export function AdminCampaignsTab({
                     return (
                       <TableRow key={camp.id}>
                         <TableCell className="max-w-64">
-                          <div className="font-semibold text-slate-900 truncate">
+                          <div className="font-semibold text-foreground truncate">
                             {camp.name}
                           </div>
                           {camp.description && (
@@ -332,7 +332,7 @@ export function AdminCampaignsTab({
                               size="icon-xs"
                               variant="ghost"
                               onClick={() => handleDelete(camp)}
-                              className="text-rose-600 hover:text-rose-700"
+                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
                               title="Xóa chiến dịch"
                             >
                               <Trash2 className="size-3.5" />
@@ -477,7 +477,6 @@ export function AdminCampaignsTab({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 text-white hover:bg-blue-700"
               >
                 {isSubmitting ? "Đang lưu..." : "Lưu chiến dịch"}
               </Button>

@@ -163,7 +163,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/80 pb-12">
+    <div className="min-h-screen bg-frame pb-12">
       {!isAuthenticated && (
         <GuestHeroBanner
           campaignCount={campaigns.length}
@@ -196,10 +196,10 @@ export default function Home() {
               ) : null)}
 
             {searchTerm && (
-              <div className="flex items-center justify-between rounded-xl border border-blue-200/80 bg-blue-50/70 px-4 py-2.5 text-xs text-blue-900 shadow-2xs">
+              <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-accent px-4 py-2.5 text-xs text-accent-foreground shadow-sm">
                 <span>
                   Kết quả tìm kiếm cho từ khóa:{" "}
-                  <strong className="font-semibold text-blue-950">
+                  <strong className="font-semibold text-foreground">
                     "{searchTerm}"
                   </strong>
                 </span>
@@ -210,7 +210,7 @@ export default function Home() {
                     next.delete("q");
                     setSearchParams(next, { replace: true });
                   }}
-                  className="font-medium text-blue-700 hover:underline cursor-pointer"
+                  className="font-medium text-primary hover:underline cursor-pointer"
                 >
                   Xóa bộ lọc tìm kiếm
                 </button>
@@ -238,13 +238,13 @@ export default function Home() {
                 ))}
               </div>
             ) : (
-              <Card className="border-slate-200 bg-white py-12">
+              <Card className="border-border bg-card py-12">
                 <CardContent className="flex flex-col items-center justify-center gap-3 text-center">
-                  <div className="flex size-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
                     <Compass className="size-6" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="font-bold text-slate-900">
+                    <h3 className="font-bold text-foreground">
                       Chưa có bài viết hoạt động nào phù hợp
                     </h3>
                     <p className="text-xs text-muted-foreground max-w-sm">

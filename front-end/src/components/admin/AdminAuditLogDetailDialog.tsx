@@ -103,29 +103,13 @@ export function AdminAuditLogDetailDialog({
   const getActionBadge = (action: string) => {
     switch (action?.toUpperCase()) {
       case "CREATE":
-        return (
-          <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-semibold">
-            TẠO MỚI (CREATE)
-          </Badge>
-        );
+        return <Badge variant="success">TẠO MỚI (CREATE)</Badge>;
       case "UPDATE":
-        return (
-          <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 font-semibold">
-            CẬP NHẬT (UPDATE)
-          </Badge>
-        );
+        return <Badge variant="info">CẬP NHẬT (UPDATE)</Badge>;
       case "DELETE":
-        return (
-          <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/20 font-semibold">
-            XOÁ (DELETE)
-          </Badge>
-        );
+        return <Badge variant="destructive">XOÁ (DELETE)</Badge>;
       case "LOGIN":
-        return (
-          <Badge className="bg-violet-500/10 text-violet-600 border-violet-500/20 font-semibold">
-            ĐĂNG NHẬP (LOGIN)
-          </Badge>
-        );
+        return <Badge variant="violet">ĐĂNG NHẬP (LOGIN)</Badge>;
       default:
         return <Badge variant="outline">{action}</Badge>;
     }
@@ -137,10 +121,10 @@ export function AdminAuditLogDetailDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
         {/* Header */}
-        <DialogHeader className="p-5 pb-4 border-b bg-slate-50/50">
+        <DialogHeader className="p-5 pb-4 border-b border-border bg-secondary/50">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <DialogTitle className="font-semibold text-lg text-slate-900">
+              <DialogTitle className="font-semibold text-lg text-foreground">
                 Chi tiết sự kiện kiểm toán
               </DialogTitle>
               {getActionBadge(log.action)}
@@ -172,8 +156,8 @@ export function AdminAuditLogDetailDialog({
               >
                 {copied ? (
                   <>
-                    <Check className="size-3.5 text-emerald-600" />
-                    <span className="text-emerald-600">Đã chép</span>
+                    <Check className="size-3.5 text-success" />
+                    <span className="text-success">Đã chép</span>
                   </>
                 ) : (
                   <>
@@ -184,77 +168,77 @@ export function AdminAuditLogDetailDialog({
               </Button>
             </div>
           </div>
-          <DialogDescription className="text-xs text-slate-500 mt-1">
+          <DialogDescription className="text-xs text-muted-foreground mt-1">
             Mã định danh nhật ký:{" "}
-            <code className="text-slate-700 font-mono bg-slate-100 px-1 py-0.5 rounded">
+            <code className="text-foreground font-mono bg-secondary px-1 py-0.5 rounded">
               {log.id}
             </code>
           </DialogDescription>
         </DialogHeader>
 
         {/* Thông tin Meta */}
-        <div className="p-5 border-b bg-white grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="p-5 border-b border-border bg-card grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div className="flex flex-col gap-1">
-            <span className="text-slate-400 flex items-center gap-1 font-medium">
+            <span className="text-subtle-foreground flex items-center gap-1 font-medium">
               <Layers className="size-3.5" /> Thực thể
             </span>
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-foreground">
               {log.entityType}
             </span>
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-slate-400 flex items-center gap-1 font-medium">
+            <span className="text-subtle-foreground flex items-center gap-1 font-medium">
               <User className="size-3.5" /> Người thực hiện
             </span>
             {resolvedActorType === "USER" && log.userEmail ? (
               <span
-                className="font-semibold text-slate-800 truncate"
+                className="font-semibold text-foreground truncate"
                 title={log.userEmail}
               >
                 {log.userEmail}
               </span>
             ) : resolvedActorType === "ANONYMOUS" ? (
               <span
-                className="inline-flex items-center gap-1 font-semibold text-amber-700"
+                className="inline-flex items-center gap-1 font-semibold text-warning"
                 title="Yêu cầu HTTP chưa đăng nhập (Anonymous)"
               >
-                <UserX className="size-3.5 text-amber-600" />
+                <UserX className="size-3.5 text-warning" />
                 Anonymous
               </span>
             ) : (
               <span
-                className="inline-flex items-center gap-1 font-semibold text-indigo-700"
+                className="inline-flex items-center gap-1 font-semibold text-primary"
                 title="Tác vụ tự động của hệ thống (Background Worker / System)"
               >
-                <Bot className="size-3.5 text-indigo-600" />
+                <Bot className="size-3.5 text-primary" />
                 Hệ thống
               </span>
             )}
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-slate-400 flex items-center gap-1 font-medium">
+            <span className="text-subtle-foreground flex items-center gap-1 font-medium">
               <Globe className="size-3.5" /> Địa chỉ IP
             </span>
-            <span className="font-semibold font-mono text-slate-800">
+            <span className="font-semibold font-mono text-foreground">
               {log.ipAddress || "—"}
             </span>
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-slate-400 flex items-center gap-1 font-medium">
+            <span className="text-subtle-foreground flex items-center gap-1 font-medium">
               <Calendar className="size-3.5" /> Thời gian
             </span>
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-foreground">
               {new Date(log.createdAt).toLocaleString("vi-VN")}
             </span>
           </div>
 
           {log.entityId && (
-            <div className="col-span-2 sm:col-span-4 pt-1 flex items-center gap-2 text-slate-600">
-              <span className="text-slate-400">Entity ID:</span>
-              <code className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">
+            <div className="col-span-2 sm:col-span-4 pt-1 flex items-center gap-2 text-muted-foreground">
+              <span className="text-subtle-foreground">Entity ID:</span>
+              <code className="font-mono bg-secondary px-1.5 py-0.5 rounded text-[11px] text-foreground">
                 {log.entityId}
               </code>
             </div>
@@ -262,11 +246,11 @@ export function AdminAuditLogDetailDialog({
         </div>
 
         {/* Nội dung thay đổi (Body) */}
-        <div className="flex-1 overflow-y-auto p-5 bg-slate-50/30">
+        <div className="flex-1 overflow-y-auto p-5 bg-frame">
           {activeTab === "diff" ? (
-            <div className="border rounded-lg bg-white overflow-hidden shadow-sm">
+            <div className="border border-border rounded-lg bg-card overflow-hidden shadow-sm">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 border-b text-slate-600 font-semibold">
+                <thead className="bg-secondary border-b border-border text-muted-foreground font-semibold">
                   <tr>
                     <th className="py-2.5 px-3 w-1/4">Thuộc tính (Trường)</th>
                     <th className="py-2.5 px-3 w-[37.5%]">
@@ -281,12 +265,12 @@ export function AdminAuditLogDetailDialog({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border">
                   {diffKeys.length === 0 ? (
                     <tr>
                       <td
                         colSpan={3}
-                        className="py-8 text-center text-slate-400 italic"
+                        className="py-8 text-center text-subtle-foreground italic"
                       >
                         Không có chi tiết trường thay đổi cụ thể
                       </td>
@@ -302,45 +286,45 @@ export function AdminAuditLogDetailDialog({
                           key={key}
                           className={
                             isChanged
-                              ? "bg-amber-50/40 hover:bg-amber-50/70"
-                              : "hover:bg-slate-50/50"
+                              ? "bg-warning/5 hover:bg-warning/10"
+                              : "hover:bg-secondary/50"
                           }
                         >
-                          <td className="py-2 px-3 font-medium text-slate-700 font-mono">
+                          <td className="py-2 px-3 font-medium text-foreground font-mono">
                             {key}
                           </td>
-                          <td className="py-2 px-3 text-slate-600 font-mono break-all">
+                          <td className="py-2 px-3 text-muted-foreground font-mono break-all">
                             {oldVal !== undefined ? (
                               <span
                                 className={
                                   isChanged && log.action === "UPDATE"
-                                    ? "text-rose-600 line-through bg-rose-50 px-1 py-0.5 rounded"
+                                    ? "text-destructive line-through bg-destructive/10 px-1 py-0.5 rounded"
                                     : ""
                                 }
                               >
                                 {formatValue(oldVal)}
                               </span>
                             ) : (
-                              <span className="text-slate-300">—</span>
+                              <span className="text-subtle-foreground">—</span>
                             )}
                           </td>
-                          <td className="py-2 px-3 text-slate-800 font-mono break-all">
+                          <td className="py-2 px-3 text-foreground font-mono break-all">
                             {newVal !== undefined ? (
                               <span
                                 className={
                                   isChanged && log.action === "UPDATE"
-                                    ? "text-emerald-700 font-semibold bg-emerald-50 px-1 py-0.5 rounded"
+                                    ? "text-success font-semibold bg-success/10 px-1 py-0.5 rounded"
                                     : ""
                                 }
                               >
                                 {formatValue(newVal)}
                               </span>
                             ) : log.action === "DELETE" ? (
-                              <span className="text-rose-500 italic">
+                              <span className="text-destructive italic">
                                 [Đã xoá]
                               </span>
                             ) : (
-                              <span className="text-slate-300">—</span>
+                              <span className="text-subtle-foreground">—</span>
                             )}
                           </td>
                         </tr>
@@ -353,20 +337,20 @@ export function AdminAuditLogDetailDialog({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold text-slate-700">
+                <span className="text-xs font-semibold text-foreground">
                   Old Values (JSON)
                 </span>
-                <pre className="p-3 bg-slate-900 text-slate-100 rounded-lg text-xs font-mono overflow-x-auto max-h-[350px]">
+                <pre className="p-3 bg-navy-900 text-sidebar-foreground rounded-lg text-xs font-mono overflow-x-auto max-h-[350px]">
                   {log.oldValues
                     ? JSON.stringify(oldParsed, null, 2)
                     : "null"}
                 </pre>
               </div>
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold text-slate-700">
+                <span className="text-xs font-semibold text-foreground">
                   New Values (JSON)
                 </span>
-                <pre className="p-3 bg-slate-900 text-slate-100 rounded-lg text-xs font-mono overflow-x-auto max-h-[350px]">
+                <pre className="p-3 bg-navy-900 text-sidebar-foreground rounded-lg text-xs font-mono overflow-x-auto max-h-[350px]">
                   {log.newValues
                     ? JSON.stringify(newParsed, null, 2)
                     : "null"}
@@ -377,7 +361,7 @@ export function AdminAuditLogDetailDialog({
         </div>
 
         {/* Footer */}
-        <DialogFooter className="p-3.5 px-5 border-t bg-slate-50 flex items-center justify-end">
+        <DialogFooter className="p-3.5 px-5 border-t border-border bg-secondary flex items-center justify-end">
           <Button
             variant="default"
             size="sm"

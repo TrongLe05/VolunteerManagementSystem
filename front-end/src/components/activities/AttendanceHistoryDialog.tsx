@@ -71,13 +71,13 @@ export function AttendanceHistoryDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0 sm:max-w-3xl">
           {/* Header với phong cách thẻ số */}
-          <div className="border-b border-slate-200 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 p-6 text-white">
+          <div className="border-b border-sidebar-border bg-gradient-hero p-6 text-white">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <Badge className="bg-blue-500/20 text-blue-200 border-blue-400/30 gap-1 text-[11px] font-semibold">
-                <ScanFace className="size-3.5" />
+              <Badge className="bg-white/15 text-sidebar-foreground border-white/25 gap-1 text-[11px] font-semibold">
+                <ScanFace className="size-3.5 text-faculty-gold" />
                 Hệ thống Điểm danh GPS & Khuôn mặt AI
               </Badge>
-              <span className="text-xs text-slate-300 font-mono">
+              <span className="text-xs text-sidebar-foreground font-mono">
                 Mã ĐK: #{registration.registrationId.slice(0, 8)}
               </span>
             </div>
@@ -85,18 +85,18 @@ export function AttendanceHistoryDialog({
             <DialogTitle className="text-lg sm:text-xl font-bold leading-snug text-white">
               {registration.activityName}
             </DialogTitle>
-            <DialogDescription className="mt-1 text-xs text-blue-100/80">
+            <DialogDescription className="mt-1 text-xs text-sidebar-foreground/85">
               {registration.organizationName} • {registration.campaignName}
             </DialogDescription>
 
             {/* Tóm tắt nhanh lượt điểm danh */}
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 text-xs">
               <div className="rounded-lg bg-white/10 p-2.5 backdrop-blur-xs border border-white/10">
-                <p className="text-[11px] text-blue-200">Lượt Check-in vào</p>
+                <p className="text-[11px] text-sidebar-foreground">Lượt Check-in vào</p>
                 <p className="mt-0.5 font-bold text-white flex items-center gap-1.5">
                   {checkInRecord ? (
                     <>
-                      <CheckCircle2 className="size-4 text-emerald-400" />
+                      <CheckCircle2 className="size-4 text-accent-cyan" />
                       {new Date(checkInRecord.attendedAt).toLocaleTimeString(
                         "vi-VN",
                         {
@@ -106,7 +106,7 @@ export function AttendanceHistoryDialog({
                       )}
                     </>
                   ) : (
-                    <span className="text-slate-400 font-normal">
+                    <span className="text-sidebar-foreground/70 font-normal">
                       Chưa điểm danh
                     </span>
                   )}
@@ -114,11 +114,11 @@ export function AttendanceHistoryDialog({
               </div>
 
               <div className="rounded-lg bg-white/10 p-2.5 backdrop-blur-xs border border-white/10">
-                <p className="text-[11px] text-blue-200">Lượt Check-out ra</p>
+                <p className="text-[11px] text-sidebar-foreground">Lượt Check-out ra</p>
                 <p className="mt-0.5 font-bold text-white flex items-center gap-1.5">
                   {checkOutRecord ? (
                     <>
-                      <CheckCircle2 className="size-4 text-emerald-400" />
+                      <CheckCircle2 className="size-4 text-accent-cyan" />
                       {new Date(checkOutRecord.attendedAt).toLocaleTimeString(
                         "vi-VN",
                         {
@@ -128,7 +128,7 @@ export function AttendanceHistoryDialog({
                       )}
                     </>
                   ) : (
-                    <span className="text-slate-400 font-normal">
+                    <span className="text-sidebar-foreground/70 font-normal">
                       Chưa điểm danh
                     </span>
                   )}
@@ -136,10 +136,10 @@ export function AttendanceHistoryDialog({
               </div>
 
               <div className="col-span-2 sm:col-span-1 rounded-lg bg-white/10 p-2.5 backdrop-blur-xs border border-white/10">
-                <p className="text-[11px] text-blue-200">Tích lũy ngày công</p>
+                <p className="text-[11px] text-sidebar-foreground">Tích lũy ngày công</p>
                 <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
                   <span
-                    className={`text-base font-bold ${isBothApproved ? "text-amber-300" : "text-slate-300"}`}
+                    className={`text-base font-bold ${isBothApproved ? "text-faculty-gold" : "text-sidebar-foreground"}`}
                   >
                     {isBothApproved
                       ? `+${registration.creditDay} ngày`
@@ -148,8 +148,8 @@ export function AttendanceHistoryDialog({
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
                       isBothApproved
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                        : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        ? "bg-success/25 text-white border border-success/40"
+                        : "bg-warning/25 text-faculty-gold border border-warning/40"
                     }`}
                   >
                     {isBothApproved
@@ -165,8 +165,8 @@ export function AttendanceHistoryDialog({
           <div className="p-5 sm:p-6 space-y-6">
             {hasAttendances ? (
               <div className="space-y-5">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Camera className="size-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                  <Camera className="size-4 text-primary" />
                   Ảnh selfie hiện trường & Thông số định vị (
                   {attendances.length} lượt)
                 </h3>
@@ -180,30 +180,24 @@ export function AttendanceHistoryDialog({
                     return (
                       <div
                         key={record.id || index}
-                        className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden flex flex-col justify-between"
+                        className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden flex flex-col justify-between"
                       >
                         {/* Tiêu đề phiên */}
-                        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                              isCheckIn
-                                ? "bg-blue-100 text-blue-800"
-                                : "bg-emerald-100 text-emerald-800"
-                            }`}
-                          >
+                        <div className="flex items-center justify-between border-b border-border bg-secondary px-4 py-2.5">
+                          <Badge variant={isCheckIn ? "info" : "success"} className="gap-1.5">
                             <UserCheck className="size-3.5" />
                             {isCheckIn
                               ? "LƯỢT VÀO (CHECK-IN)"
                               : "LƯỢT RA (CHECK-OUT)"}
-                          </span>
-                          <span className="text-xs font-mono text-slate-500">
+                          </Badge>
+                          <span className="text-xs font-mono text-muted-foreground">
                             {formatDateTimeVN(record.attendedAt)}
                           </span>
                         </div>
 
                         {/* Vùng ảnh minh chứng selfie */}
                         <div className="p-4 space-y-3">
-                          <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-slate-900 border border-slate-200 shadow-2xs group">
+                          <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-navy-900 border border-border shadow-sm group">
                             {record.capturedImageUrl ? (
                               <>
                                 <img
@@ -252,12 +246,12 @@ export function AttendanceHistoryDialog({
                                 </div>
                               </>
                             ) : (
-                              <div className="flex size-full flex-col items-center justify-center gap-2 text-slate-400 p-4 text-center">
-                                <ScanFace className="size-10 text-slate-500" />
-                                <p className="text-xs font-medium text-slate-300">
+                              <div className="flex size-full flex-col items-center justify-center gap-2 text-sidebar-foreground p-4 text-center">
+                                <ScanFace className="size-10 text-sidebar-foreground/70" />
+                                <p className="text-xs font-medium text-white">
                                   Điểm danh xác nhận thủ công
                                 </p>
-                                <p className="text-[10px] text-slate-400">
+                                <p className="text-[10px] text-sidebar-foreground/80">
                                   (Cán bộ phụ trách xác nhận trực tiếp tại hiện
                                   trường)
                                 </p>
@@ -266,15 +260,15 @@ export function AttendanceHistoryDialog({
                           </div>
 
                           {/* Chi tiết dữ liệu AI & GPS */}
-                          <div className="space-y-2 rounded-xl bg-slate-50/90 p-3 text-xs border border-slate-100">
+                          <div className="space-y-2 rounded-xl bg-secondary p-3 text-xs border border-border">
                             {/* Kết quả AI Face Matching */}
                             <div className="flex items-center justify-between">
                               <span className="text-muted-foreground flex items-center gap-1.5">
-                                <Sparkles className="size-3.5 text-indigo-600" />
+                                <Sparkles className="size-3.5 text-primary" />
                                 Khuôn mặt AI:
                               </span>
-                              <span className="font-semibold text-indigo-900 inline-flex items-center gap-1">
-                                <ShieldCheck className="size-3.5 text-indigo-600" />
+                              <span className="font-semibold text-foreground inline-flex items-center gap-1">
+                                <ShieldCheck className="size-3.5 text-primary" />
                                 {record.faceSimilarity != null
                                   ? `${Math.round(Number(record.faceSimilarity) * 100)}% khớp FaceID`
                                   : "Chính xác"}
@@ -284,13 +278,10 @@ export function AttendanceHistoryDialog({
                             {/* Liveness Check */}
                             <div className="flex items-center justify-between">
                               <span className="text-muted-foreground flex items-center gap-1.5">
-                                <ScanFace className="size-3.5 text-blue-600" />
+                                <ScanFace className="size-3.5 text-info" />
                                 Xác thực Liveness:
                               </span>
-                              <Badge
-                                variant="secondary"
-                                className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"
-                              >
+                              <Badge variant="success" className="text-[10px]">
                                 {record.isLivenessVerified
                                   ? "Người thật"
                                   : "Hợp lệ"}
@@ -300,16 +291,16 @@ export function AttendanceHistoryDialog({
                             {/* GPS Geofence */}
                             <div className="flex items-center justify-between">
                               <span className="text-muted-foreground flex items-center gap-1.5">
-                                <Compass className="size-3.5 text-amber-600" />
+                                <Compass className="size-3.5 text-warning" />
                                 Vị trí GPS Geofence:
                               </span>
                               <Badge
-                                variant="outline"
-                                className={`text-[10px] font-semibold ${
+                                variant={
                                   record.locationStatus === "VALID"
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                    : "bg-amber-50 text-amber-700 border-amber-200"
-                                }`}
+                                    ? "success"
+                                    : "warning"
+                                }
+                                className="text-[10px]"
                               >
                                 {record.locationStatus === "VALID"
                                   ? "Hợp lệ (Trong vùng)"
@@ -332,7 +323,7 @@ export function AttendanceHistoryDialog({
                             )}
 
                             {record.note && (
-                              <div className="pt-1 border-t border-slate-200 text-[11px] text-slate-600 italic">
+                              <div className="pt-1 border-t border-border text-[11px] text-muted-foreground italic">
                                 Ghi chú: {record.note}
                               </div>
                             )}
@@ -340,8 +331,8 @@ export function AttendanceHistoryDialog({
                         </div>
 
                         {/* Footer thẻ */}
-                        <div className="border-t border-slate-100 bg-slate-50/50 px-4 py-2 text-right">
-                          <span className="text-[11px] font-semibold text-emerald-700 flex items-center justify-end gap-1">
+                        <div className="border-t border-border bg-secondary/50 px-4 py-2 text-right">
+                          <span className="text-[11px] font-semibold text-success flex items-center justify-end gap-1">
                             <CheckCircle2 className="size-3.5" />
                             Đã ghi nhận điểm danh
                           </span>
@@ -352,16 +343,16 @@ export function AttendanceHistoryDialog({
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 text-center space-y-3">
-                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+              <div className="rounded-2xl border-2 border-dashed border-border bg-secondary/60 p-8 text-center space-y-3">
+                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-accent text-primary">
                   <Camera className="size-7" />
                 </div>
-                <h4 className="font-bold text-slate-900 text-base">
+                <h4 className="font-bold text-foreground text-base">
                   Chưa có lịch sử điểm danh nào
                 </h4>
                 <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
                   Khi đến điểm tập trung của hoạt động, bạn hãy bấm nút{" "}
-                  <strong className="text-blue-700">"Điểm danh ngay"</strong>{" "}
+                  <strong className="text-primary">"Điểm danh ngay"</strong>{" "}
                   khi ban tổ chức mở phiên để xác thực tọa độ GPS Geofence và
                   quét khuôn mặt AI. Ảnh selfie minh chứng sẽ tự động lưu trữ
                   tại đây.
@@ -375,7 +366,7 @@ export function AttendanceHistoryDialog({
                         onOpenChange(false);
                         onCheckInClick(registration.activityId);
                       }}
-                      className="mt-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold hover:from-blue-700 hover:to-indigo-700"
+                      className="mt-2 font-semibold"
                     >
                       <ScanFace className="size-4 mr-1.5" />
                       Mở màn hình Điểm danh ngay
@@ -386,7 +377,7 @@ export function AttendanceHistoryDialog({
           </div>
 
           {/* Footer Modal */}
-          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-border bg-secondary px-6 py-3.5">
             <Button
               variant="outline"
               size="sm"
@@ -404,8 +395,8 @@ export function AttendanceHistoryDialog({
               </Button>
 
               {isBothApproved ? (
-                <Badge className="bg-emerald-600/10 text-emerald-700 border-emerald-200 gap-1 text-xs h-8.5 px-3">
-                  <CheckCircle2 className="size-3.5 text-emerald-600" />
+                <Badge variant="success" className="gap-1 text-xs h-8.5 px-3">
+                  <CheckCircle2 className="size-3.5" />
                   Đã hoàn thành điểm danh
                 </Badge>
               ) : registration.activityStatus === "ONGOING" &&
@@ -417,7 +408,7 @@ export function AttendanceHistoryDialog({
                     onOpenChange(false);
                     onCheckInClick(registration.activityId);
                   }}
-                  className="bg-blue-600 text-white hover:bg-blue-700 gap-1.5 font-medium"
+                  className="gap-1.5 font-medium"
                 >
                   <ScanFace className="size-4" />
                   Điểm danh ngay
@@ -434,7 +425,7 @@ export function AttendanceHistoryDialog({
           open={Boolean(zoomImage)}
           onOpenChange={() => setZoomImage(null)}
         >
-          <DialogContent className="max-w-2xl bg-black/95 p-2 border-slate-800 text-white">
+          <DialogContent className="max-w-2xl bg-black/95 p-2 border-sidebar-border text-white">
             <div className="relative aspect-auto max-h-[80vh] flex items-center justify-center overflow-hidden rounded-lg">
               <img
                 src={zoomImage}
@@ -442,7 +433,7 @@ export function AttendanceHistoryDialog({
                 className="max-h-[75vh] w-auto rounded-lg object-contain shadow-2xl"
               />
             </div>
-            <div className="flex items-center justify-between px-2 pt-2 text-xs text-slate-300">
+            <div className="flex items-center justify-between px-2 pt-2 text-xs text-sidebar-foreground">
               <span className="font-medium">
                 Ảnh chụp xác thực khuôn mặt hiện trường
               </span>

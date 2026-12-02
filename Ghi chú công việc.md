@@ -23,7 +23,7 @@
 - [x] báo cáo nghi vấn gian lận 
 - [x] giao diện hoạt động của tôi nút điểm danh bấm vào là cho điểm danh khi chưa tạo đợt điểm danh
 - [x] tách điểm danh ra thành một trang chức năng riêng (bỏ)
-- [ ] thêm dịch vụ Google Places API để tìm kiếm địa điểm
+- [x] thêm dịch vụ tìm kiếm địa điểm
 - [x] trạng thái ở trang chiến dịch chưa đăng ký signalR
 - [x] nếu đã đăng ký hoạt động và đã được duyệt mà bấm huỷ vẫn huỷ được
 - [x] nếu một trong 2 phiên điểm danh bị từ chối thì vẫn để đủ 2 buổi ở phần điểm danh của admin

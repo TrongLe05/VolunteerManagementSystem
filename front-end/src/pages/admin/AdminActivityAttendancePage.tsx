@@ -351,7 +351,7 @@ export function AdminActivityAttendancePage() {
             size="sm"
             onClick={handleExportCSV}
             disabled={loading || !overview}
-            className="gap-1.5 text-xs h-9 border-slate-300 dark:border-slate-700 cursor-pointer"
+            className="gap-1.5 text-xs h-9 border-border-strong cursor-pointer"
           >
             <Download className="size-3.5" />
             <span>Xuất CSV</span>
@@ -427,9 +427,9 @@ export function AdminActivityAttendancePage() {
       {/* 3. Bốn Thẻ Thống kê KPI */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Đã đăng ký */}
-        <Card className="border-border shadow-xs">
+        <Card className="border-border shadow-sm">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-blue-500/10 p-2.5 text-blue-600 dark:text-blue-400 shrink-0">
+            <div className="rounded-xl bg-info/10 p-2.5 text-info shrink-0">
               <Users className="size-5" />
             </div>
             <div>
@@ -444,9 +444,9 @@ export function AdminActivityAttendancePage() {
         </Card>
 
         {/* Đã điểm danh */}
-        <Card className="border-border shadow-xs">
+        <Card className="border-border shadow-sm">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-emerald-500/10 p-2.5 text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div className="rounded-xl bg-success/10 p-2.5 text-success shrink-0">
               <UserCheck className="size-5" />
             </div>
             <div>
@@ -454,12 +454,12 @@ export function AdminActivityAttendancePage() {
                 Đã điểm danh
               </p>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-2xl font-bold text-success">
                   {overview?.totalAttended ?? "-"}
                 </span>
                 <Badge
-                  variant="secondary"
-                  className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-[10px] font-bold px-1.5 py-0"
+                  variant="success"
+                  className="text-[10px] font-bold px-1.5 py-0"
                 >
                   {percentAttended}%
                 </Badge>
@@ -469,7 +469,7 @@ export function AdminActivityAttendancePage() {
         </Card>
 
         {/* Check-in Vào */}
-        <Card className="border-border shadow-xs">
+        <Card className="border-border shadow-sm">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="rounded-xl bg-primary/10 p-2.5 text-primary shrink-0">
               <CheckCircle2 className="size-5" />
@@ -486,9 +486,9 @@ export function AdminActivityAttendancePage() {
         </Card>
 
         {/* Check-out Ra */}
-        <Card className="border-border shadow-xs">
+        <Card className="border-border shadow-sm">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-600 dark:text-amber-400 shrink-0">
+            <div className="rounded-xl bg-warning/10 p-2.5 text-warning shrink-0">
               <Clock className="size-5" />
             </div>
             <div>
@@ -506,11 +506,11 @@ export function AdminActivityAttendancePage() {
       {/* 4. Thanh Điều Khiển Phiên Điểm Danh Trực Tiếp (Live Session Banner) */}
       <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
         {overview?.activeSession && remainingSeconds > 0 ? (
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-gradient-to-r from-slate-900 via-primary/95 to-slate-900 rounded-xl p-4 text-white shadow-md">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-gradient-hero rounded-xl p-4 text-white shadow-md">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="flex size-2.5 rounded-full bg-rose-500 animate-ping" />
-                <Badge className="bg-rose-500 text-white font-bold text-xs px-2.5 py-0.5 tracking-wider">
+                <span className="flex size-2.5 rounded-full bg-destructive animate-ping" />
+                <Badge className="bg-destructive text-destructive-foreground font-bold text-xs px-2.5 py-0.5 tracking-wider">
                   🔴 PHIÊN ĐIỂM DANH ĐANG MỞ
                 </Badge>
                 <Badge
@@ -522,7 +522,7 @@ export function AdminActivityAttendancePage() {
                     : "Điểm danh RA (Check-out)"}
                 </Badge>
               </div>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-sidebar-foreground">
                 Tình nguyện viên tại hiện trường mở ứng dụng, chụp ảnh khuôn mặt
                 và đối soát GPS Geofence để điểm danh.
               </p>
@@ -530,10 +530,10 @@ export function AdminActivityAttendancePage() {
 
             <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/15">
               <div className="text-right pr-2">
-                <span className="text-[10px] text-slate-300 uppercase tracking-wider font-semibold block">
+                <span className="text-[10px] text-sidebar-foreground uppercase tracking-wider font-semibold block">
                   Thời gian còn lại
                 </span>
-                <span className="text-3xl font-extrabold tracking-widest font-mono text-emerald-300">
+                <span className="text-3xl font-extrabold tracking-widest font-mono text-faculty-gold">
                   {formatCountdown(remainingSeconds)}
                 </span>
               </div>
@@ -542,7 +542,7 @@ export function AdminActivityAttendancePage() {
                 size="sm"
                 onClick={handleQuickCloseSession}
                 disabled={actionInProgress}
-                className="bg-rose-600 hover:bg-rose-700 font-semibold text-xs h-9 cursor-pointer"
+                className="font-semibold text-xs h-9 cursor-pointer"
               >
                 <StopCircle className="size-4 mr-1.5" />
                 Đóng phiên sớm
@@ -578,7 +578,7 @@ export function AdminActivityAttendancePage() {
                 variant="outline"
                 onClick={() => handleOpenSession("CHECK_OUT", 5)}
                 disabled={actionInProgress}
-                className="gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400 text-xs font-semibold h-9 cursor-pointer"
+                className="gap-1.5 border-warning/40 text-warning hover:bg-warning/10 hover:text-warning text-xs font-semibold h-9 cursor-pointer"
               >
                 <Play className="size-3.5 fill-current" />
                 Mở Check-out Ra (5p)
@@ -795,7 +795,7 @@ export function AdminActivityAttendancePage() {
                         {hasCheckIn && vol.checkIn ? (
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5">
-                              <Badge className="bg-emerald-600 text-white text-[10px] gap-1 px-1.5 py-0">
+                              <Badge className="bg-success text-success-foreground text-[10px] gap-1 px-1.5 py-0">
                                 <Check className="size-2.5" />
                                 {formatDateTimeVN(vol.checkIn.attendedAt)}
                               </Badge>
@@ -820,11 +820,11 @@ export function AdminActivityAttendancePage() {
                             </div>
                             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                               {vol.checkIn.locationStatus === "VALID" ? (
-                                <span className="text-emerald-600 font-medium">
+                                <span className="text-success font-medium">
                                   ✓ GPS hợp lệ
                                 </span>
                               ) : (
-                                <span className="text-rose-600 font-medium">
+                                <span className="text-destructive font-medium">
                                   ✕ Ngoài vùng
                                 </span>
                               )}
@@ -854,7 +854,7 @@ export function AdminActivityAttendancePage() {
                         {hasCheckOut && vol.checkOut ? (
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5">
-                              <Badge className="bg-amber-600 text-white text-[10px] gap-1 px-1.5 py-0">
+                              <Badge className="bg-warning text-warning-foreground text-[10px] gap-1 px-1.5 py-0">
                                 <Check className="size-2.5" />
                                 {formatDateTimeVN(vol.checkOut.attendedAt)}
                               </Badge>
@@ -879,11 +879,11 @@ export function AdminActivityAttendancePage() {
                             </div>
                             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                               {vol.checkOut.locationStatus === "VALID" ? (
-                                <span className="text-emerald-600 font-medium">
+                                <span className="text-success font-medium">
                                   ✓ GPS hợp lệ
                                 </span>
                               ) : (
-                                <span className="text-rose-600 font-medium">
+                                <span className="text-destructive font-medium">
                                   ✕ Ngoài vùng
                                 </span>
                               )}
@@ -911,36 +911,30 @@ export function AdminActivityAttendancePage() {
                       {/* Đánh giá chung */}
                       <TableCell>
                         {isCheckInApproved && isCheckOutApproved ? (
-                          <Badge className="bg-emerald-600 text-white text-[10px]">
+                          <Badge className="bg-success text-success-foreground text-[10px]">
                             Đủ 2 buổi (Hoàn thành)
                           </Badge>
                         ) : hasCheckIn && hasCheckOut && hasSuspiciousSession ? (
-                          <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/30 text-[10px]">
+                          <Badge variant="warning" className="text-[10px]">
                             Cần kiểm tra (Nghi vấn)
                           </Badge>
                         ) : hasCheckIn ? (
                           isCheckInApproved ? (
-                            <Badge
-                              variant="secondary"
-                              className="bg-primary/10 text-primary text-[10px]"
-                            >
+                            <Badge variant="info" className="text-[10px]">
                               Có mặt vào
                             </Badge>
                           ) : (
-                            <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/30 text-[10px]">
+                            <Badge variant="warning" className="text-[10px]">
                               Có mặt vào (Nghi vấn)
                             </Badge>
                           )
                         ) : hasCheckOut ? (
                           isCheckOutApproved ? (
-                            <Badge
-                              variant="secondary"
-                              className="bg-primary/10 text-primary text-[10px]"
-                            >
+                            <Badge variant="info" className="text-[10px]">
                               Chỉ có mặt ra
                             </Badge>
                           ) : (
-                            <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/30 text-[10px]">
+                            <Badge variant="warning" className="text-[10px]">
                               Chỉ có mặt ra (Nghi vấn)
                             </Badge>
                           )
@@ -965,7 +959,7 @@ export function AdminActivityAttendancePage() {
                                 manualMarkingId ===
                                 `${vol.registrationId}-CHECK_IN`
                               }
-                              className="h-7 text-[11px] text-emerald-700 border-emerald-200 hover:bg-emerald-50 cursor-pointer"
+                              className="h-7 text-[11px] text-success border-success/30 hover:bg-success/10 hover:text-success cursor-pointer"
                             >
                               {manualMarkingId ===
                               `${vol.registrationId}-CHECK_IN`
@@ -988,7 +982,7 @@ export function AdminActivityAttendancePage() {
                                 manualMarkingId ===
                                 `${vol.registrationId}-CHECK_OUT`
                               }
-                              className="h-7 text-[11px] text-amber-700 border-amber-200 hover:bg-amber-50 cursor-pointer"
+                              className="h-7 text-[11px] text-warning border-warning/30 hover:bg-warning/10 hover:text-warning cursor-pointer"
                             >
                               {manualMarkingId ===
                               `${vol.registrationId}-CHECK_OUT`

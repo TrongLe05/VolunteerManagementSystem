@@ -229,7 +229,7 @@ export const DetailActivitiesPage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50/70 py-8">
+      <div className="min-h-screen bg-frame py-8">
         <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <Skeleton className="h-9 w-32" />
@@ -253,10 +253,10 @@ export const DetailActivitiesPage = () => {
   if (!activity) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center p-8 text-center">
-        <div className="rounded-full bg-slate-100 p-4 text-slate-500 mb-4">
+        <div className="rounded-full bg-secondary p-4 text-muted-foreground mb-4">
           <Flag className="size-8" />
         </div>
-        <h2 className="text-xl font-bold text-slate-900">
+        <h2 className="text-xl font-bold text-foreground">
           Không tìm thấy hoạt động
         </h2>
         <p className="mt-1 text-sm text-muted-foreground max-w-md">
@@ -328,50 +328,50 @@ export const DetailActivitiesPage = () => {
       case "PUBLISHED":
         return {
           label: "Đang mở đăng ký",
-          dotColor: "bg-emerald-400 animate-pulse",
-          pillClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+          dotColor: "bg-accent-cyan animate-pulse",
+          pillClass: "bg-success/25 text-white border-success/50",
         };
       case "UPCOMING":
         return {
           label: "Sắp diễn ra",
-          dotColor: "bg-sky-400",
-          pillClass: "bg-sky-500/20 text-sky-300 border-sky-400/40",
+          dotColor: "bg-accent-cyan",
+          pillClass: "bg-info/25 text-white border-info/50",
         };
       case "ONGOING":
         return {
           label: "Đang diễn ra",
-          dotColor: "bg-blue-400 animate-pulse",
-          pillClass: "bg-blue-500/25 text-blue-200 border-blue-400/40",
+          dotColor: "bg-faculty-gold animate-pulse",
+          pillClass: "bg-primary/40 text-white border-white/30",
         };
       case "COMPLETED":
         return {
           label: "Đã hoàn thành",
-          dotColor: "bg-slate-400",
-          pillClass: "bg-slate-700/60 text-slate-300 border-slate-600",
+          dotColor: "bg-sidebar-foreground",
+          pillClass: "bg-white/10 text-sidebar-foreground border-white/20",
         };
       case "CANCELLED":
         return {
           label: "Đã hủy",
-          dotColor: "bg-rose-400",
-          pillClass: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+          dotColor: "bg-destructive",
+          pillClass: "bg-destructive/25 text-white border-destructive/50",
         };
       case "DRAFT":
         return {
           label: "Bản nháp",
-          dotColor: "bg-amber-400",
-          pillClass: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+          dotColor: "bg-faculty-gold",
+          pillClass: "bg-warning/25 text-faculty-gold border-warning/50",
         };
       default:
         return {
           label: status,
-          dotColor: "bg-slate-400",
-          pillClass: "bg-slate-700/50 text-slate-300 border-slate-600",
+          dotColor: "bg-sidebar-foreground",
+          pillClass: "bg-white/10 text-sidebar-foreground border-white/20",
         };
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 py-6 sm:py-8">
+    <div className="min-h-screen bg-frame py-6 sm:py-8">
       <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
         {/* Thanh Điều Hướng Trên Cùng */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -380,14 +380,14 @@ export const DetailActivitiesPage = () => {
               asChild
               variant="ghost"
               size="sm"
-              className="-ml-2 gap-1.5 text-slate-600 hover:text-slate-900"
+              className="-ml-2 gap-1.5 text-muted-foreground hover:text-foreground"
             >
               <Link to="/activities">
                 <ArrowLeft className="size-4" /> Quay lại danh sách
               </Link>
             </Button>
-            <span className="hidden sm:inline text-slate-300">/</span>
-            <span className="hidden sm:inline truncate max-w-xs font-medium text-slate-800">
+            <span className="hidden sm:inline text-border-strong">/</span>
+            <span className="hidden sm:inline truncate max-w-xs font-medium text-foreground">
               {activity.name}
             </span>
           </div>
@@ -405,25 +405,25 @@ export const DetailActivitiesPage = () => {
         {/* Thông báo Trạng Thái Đăng Ký Của Người Dùng (nếu đã đăng ký) */}
         {registrationStatus && regBadge && (
           <div
-            className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border p-4 shadow-2xs ${
+            className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border p-4 shadow-sm ${
               registrationStatus === "APPROVED"
-                ? "border-emerald-200 bg-emerald-50/70 text-emerald-900"
+                ? "border-success/30 bg-success/10 text-foreground"
                 : registrationStatus === "REJECTED"
-                  ? "border-rose-200 bg-rose-50/70 text-rose-900"
+                  ? "border-destructive/30 bg-destructive/10 text-foreground"
                   : registrationStatus === "CANCELLED"
-                    ? "border-slate-200 bg-slate-100/70 text-slate-800"
-                    : "border-amber-200 bg-amber-50/70 text-amber-900"
+                    ? "border-border bg-secondary text-muted-foreground"
+                    : "border-warning/30 bg-warning/10 text-foreground"
             }`}
           >
             <div className="flex items-center gap-3">
               {registrationStatus === "APPROVED" ? (
-                <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="size-5 shrink-0 text-success" />
               ) : registrationStatus === "REJECTED" ? (
-                <XCircle className="size-5 shrink-0 text-rose-600" />
+                <XCircle className="size-5 shrink-0 text-destructive" />
               ) : registrationStatus === "CANCELLED" ? (
-                <Info className="size-5 shrink-0 text-slate-600" />
+                <Info className="size-5 shrink-0 text-muted-foreground" />
               ) : (
-                <Clock className="size-5 shrink-0 text-amber-600 animate-pulse" />
+                <Clock className="size-5 shrink-0 text-warning animate-pulse" />
               )}
               <div>
                 <div className="flex items-center gap-2">
@@ -450,7 +450,7 @@ export const DetailActivitiesPage = () => {
               <Button
                 variant="outline"
                 size="sm"
-                className="border-amber-300 bg-white text-rose-600 hover:bg-rose-50 hover:text-rose-700 shrink-0 text-xs"
+                className="border-destructive/30 bg-card text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0 text-xs"
                 onClick={() => setIsCancelConfirmOpen(true)}
                 disabled={isLoadingAction}
               >
@@ -461,10 +461,10 @@ export const DetailActivitiesPage = () => {
         )}
 
         {/* Hero Card Đầu Trang */}
-        <Card className="relative overflow-hidden rounded-2xl border border-blue-900/40 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-6 sm:p-8 text-white shadow-xl">
+        <Card className="relative overflow-hidden rounded-2xl border border-sidebar-border bg-gradient-hero p-6 sm:p-8 text-white shadow-lg">
           {/* Hiệu ứng ánh sáng nền & Huy hiệu chìm */}
-          <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-blue-500/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 size-80 rounded-full bg-indigo-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-accent-cyan/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 size-80 rounded-full bg-primary/25 blur-3xl" />
           <img
             src={huyHieuDoan}
             alt=""
@@ -494,9 +494,9 @@ export const DetailActivitiesPage = () => {
                 {activity.campaignName && (
                   <Link
                     to="/campaigns"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/20 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-200 backdrop-blur-md transition-colors hover:border-blue-400/40 hover:bg-blue-500/20 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-sidebar-foreground backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/20 hover:text-white"
                   >
-                    <Flag className="size-3 text-blue-400" />
+                    <Flag className="size-3 text-accent-cyan" />
                     <span>Chiến dịch:</span>
                     <strong className="text-white">
                       {activity.campaignName}
@@ -506,8 +506,8 @@ export const DetailActivitiesPage = () => {
               </div>
 
               {/* Huy hiệu quyền lợi nổi bật */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-amber-500/20 px-3.5 py-1 text-xs font-bold text-amber-200 backdrop-blur-md shadow-xs">
-                <Award className="size-4 text-amber-400 shrink-0" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-faculty-gold/40 bg-faculty-gold/15 px-3.5 py-1 text-xs font-bold text-faculty-gold backdrop-blur-md shadow-sm">
+                <Award className="size-4 text-faculty-gold shrink-0" />
                 <span>+{activity.creditDays} ngày CTXH</span>
               </div>
             </div>
@@ -531,12 +531,12 @@ export const DetailActivitiesPage = () => {
                   />
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-blue-300">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-sidebar-foreground">
                     Đơn vị tổ chức
                   </p>
                   <p className="flex items-center gap-1.5 font-bold text-white text-sm sm:text-base">
                     {activity.organizationName}
-                    <CheckCircle2 className="size-4 text-amber-400 fill-amber-400/20" />
+                    <CheckCircle2 className="size-4 text-faculty-gold fill-faculty-gold/20" />
                   </p>
                 </div>
               </div>
@@ -544,10 +544,10 @@ export const DetailActivitiesPage = () => {
               {/* 3 Thẻ thống kê nhanh */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto">
                 {/* Thời gian */}
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-blue-100 backdrop-blur-xs">
-                  <Calendar className="size-4 text-blue-300 shrink-0" />
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-sidebar-foreground backdrop-blur-xs">
+                  <Calendar className="size-4 text-accent-cyan shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[10px] text-blue-300 font-medium">
+                    <p className="text-[10px] text-sidebar-foreground font-medium">
                       Bắt đầu
                     </p>
                     <p className="font-semibold text-white truncate">
@@ -557,10 +557,10 @@ export const DetailActivitiesPage = () => {
                 </div>
 
                 {/* Địa điểm */}
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-blue-100 backdrop-blur-xs">
-                  <MapPin className="size-4 text-rose-400 shrink-0" />
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-sidebar-foreground backdrop-blur-xs">
+                  <MapPin className="size-4 text-faculty-gold shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[10px] text-blue-300 font-medium">
+                    <p className="text-[10px] text-sidebar-foreground font-medium">
                       Địa điểm
                     </p>
                     <p
@@ -573,10 +573,10 @@ export const DetailActivitiesPage = () => {
                 </div>
 
                 {/* Chỉ tiêu */}
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-blue-100 backdrop-blur-xs">
-                  <Users className="size-4 text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-sidebar-foreground backdrop-blur-xs">
+                  <Users className="size-4 text-accent-cyan shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[10px] text-blue-300 font-medium">
+                    <p className="text-[10px] text-sidebar-foreground font-medium">
                       Chỉ tiêu
                     </p>
                     <p className="font-semibold text-white truncate">
@@ -597,10 +597,10 @@ export const DetailActivitiesPage = () => {
           {/* CỘT TRÁI (2 Cột): Mô Tả, Quyền Lợi & Địa Điểm GPS */}
           <div className="space-y-6 lg:col-span-2">
             {/* 1. Mô tả chi tiết hoạt động */}
-            <Card className="border-slate-200 shadow-xs">
+            <Card className="border-border shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-900">
-                  <FileText className="size-5 text-blue-600" />
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-foreground">
+                  <FileText className="size-5 text-primary" />
                   Nội dung & Yêu cầu hoạt động
                 </CardTitle>
                 <CardDescription>
@@ -611,7 +611,7 @@ export const DetailActivitiesPage = () => {
               <Separator />
               <CardContent className="pt-4">
                 {activity.description ? (
-                  <div className="prose prose-slate max-w-none text-sm sm:text-base leading-relaxed text-slate-700 whitespace-pre-line">
+                  <div className="max-w-none text-sm sm:text-base leading-relaxed text-muted-foreground whitespace-pre-line">
                     {activity.description}
                   </div>
                 ) : (
@@ -623,10 +623,10 @@ export const DetailActivitiesPage = () => {
             </Card>
 
             {/* 2. Quyền lợi tình nguyện viên */}
-            <Card className="border-slate-200 shadow-xs">
+            <Card className="border-border shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-900">
-                  <Award className="size-5 text-amber-500" />
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-foreground">
+                  <Award className="size-5 text-warning" />
                   Quyền lợi Tình nguyện viên
                 </CardTitle>
                 <CardDescription>
@@ -637,11 +637,11 @@ export const DetailActivitiesPage = () => {
               <Separator />
               <CardContent className="pt-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="flex flex-col items-center justify-center rounded-xl border border-blue-100 bg-blue-50/50 p-4 text-center">
-                    <span className="text-2xl font-black text-blue-700">
+                  <div className="flex flex-col items-center justify-center rounded-xl border border-primary/20 bg-accent/60 p-4 text-center">
+                    <span className="text-2xl font-black text-primary">
                       +{activity.creditDays}
                     </span>
-                    <span className="text-xs font-semibold text-slate-700 mt-0.5">
+                    <span className="text-xs font-semibold text-foreground mt-0.5">
                       Ngày tình nguyện
                     </span>
                     <span className="text-[11px] text-muted-foreground mt-0.5">
@@ -649,9 +649,9 @@ export const DetailActivitiesPage = () => {
                     </span>
                   </div>
 
-                  <div className="flex flex-col items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 text-center">
-                    <ShieldCheck className="size-8 text-emerald-600 mb-1" />
-                    <span className="text-xs font-semibold text-slate-700">
+                  <div className="flex flex-col items-center justify-center rounded-xl border border-success/25 bg-success/10 p-4 text-center">
+                    <ShieldCheck className="size-8 text-success mb-1" />
+                    <span className="text-xs font-semibold text-foreground">
                       Chứng nhận điện tử
                     </span>
                     <span className="text-[11px] text-muted-foreground mt-0.5">
@@ -663,17 +663,17 @@ export const DetailActivitiesPage = () => {
             </Card>
 
             {/* 3. Vùng điểm danh GPS Geofencing */}
-            <Card className="border-slate-200 shadow-xs">
+            <Card className="border-border shadow-sm">
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-900">
-                    <MapPin className="size-5 text-rose-600" />
+                  <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-foreground">
+                    <MapPin className="size-5 text-destructive" />
                     Vùng điểm danh GPS thông minh
                   </CardTitle>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
-                    <Sparkles className="size-3 text-blue-600" />
+                  <Badge variant="info" className="gap-1.5">
+                    <Sparkles className="size-3" />
                     {activity.locations?.length || 0} Điểm tập kết
-                  </span>
+                  </Badge>
                 </div>
                 <CardDescription>
                   Tình nguyện viên phải có mặt trong bán kính cho phép tại các
@@ -688,7 +688,7 @@ export const DetailActivitiesPage = () => {
                   <>
                     {/* Bản đồ Google Maps nhúng */}
                     <div className="space-y-2">
-                      <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-inner">
+                      <div className="relative overflow-hidden rounded-xl border border-border bg-secondary shadow-inner">
                         <iframe
                           title={`Bản đồ ${activeLocation.name}`}
                           className="h-[280px] sm:h-[340px] w-full border-0"
@@ -697,13 +697,13 @@ export const DetailActivitiesPage = () => {
                           referrerPolicy="no-referrer-when-downgrade"
                           src={`https://maps.google.com/maps?q=${activeLocation.latitude},${activeLocation.longitude}&hl=vi&z=16&output=embed`}
                         />
-                        <div className="absolute top-3 right-3 flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-800 shadow-sm backdrop-blur-xs">
-                          <MapPin className="size-3.5 shrink-0 text-rose-600" />
+                        <div className="absolute top-3 right-3 flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-lg border border-border bg-card/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-xs">
+                          <MapPin className="size-3.5 shrink-0 text-destructive" />
                           <span className="truncate font-semibold">
                             {activeLocation.name}
                           </span>
-                          <span className="text-slate-300">•</span>
-                          <span className="shrink-0 font-medium text-blue-700">
+                          <span className="text-border-strong">•</span>
+                          <span className="shrink-0 font-medium text-primary">
                             Bán kính: {activeLocation.allowedRadiusMeters}m
                           </span>
                         </div>
@@ -727,8 +727,8 @@ export const DetailActivitiesPage = () => {
                             onClick={() => setSelectedLocationIndex(idx)}
                             className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-4 transition-all cursor-pointer ${
                               isSelected
-                                ? "border-blue-500 bg-blue-50/40 ring-1 ring-blue-500/20 shadow-xs"
-                                : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50 shadow-2xs"
+                                ? "border-primary bg-accent/60 ring-1 ring-primary/20 shadow-sm"
+                                : "border-border bg-card hover:border-border-strong hover:bg-secondary/50 shadow-sm"
                             }`}
                           >
                             <div className="space-y-1 min-w-0 flex-1">
@@ -736,30 +736,30 @@ export const DetailActivitiesPage = () => {
                                 <span
                                   className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                                     isSelected
-                                      ? "bg-blue-600 text-white"
-                                      : "bg-rose-100 text-rose-700"
+                                      ? "bg-primary text-primary-foreground"
+                                      : "bg-destructive/10 text-destructive"
                                   }`}
                                 >
                                   {idx + 1}
                                 </span>
-                                <h4 className="font-bold text-slate-900 truncate text-sm sm:text-base">
+                                <h4 className="font-bold text-foreground truncate text-sm sm:text-base">
                                   {loc.name}
                                 </h4>
                                 {isSelected && (
-                                  <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-700">
+                                  <Badge variant="info" className="text-[10px] uppercase tracking-wider">
                                     Đang xem
-                                  </span>
+                                  </Badge>
                                 )}
                               </div>
                               {loc.address && (
-                                <p className="text-xs text-slate-600 pl-8">
+                                <p className="text-xs text-muted-foreground pl-8">
                                   {loc.address}
                                 </p>
                               )}
-                              <p className="text-[11px] text-slate-500 font-mono pl-8">
+                              <p className="text-[11px] text-muted-foreground font-mono pl-8">
                                 Tọa độ: {loc.latitude.toFixed(6)},{" "}
                                 {loc.longitude.toFixed(6)} • Bán kính cho phép:{" "}
-                                <strong className="text-blue-700">
+                                <strong className="text-primary">
                                   {loc.allowedRadiusMeters}m
                                 </strong>
                               </p>
@@ -774,7 +774,7 @@ export const DetailActivitiesPage = () => {
                                 asChild
                                 variant="default"
                                 size="sm"
-                                className="h-8 gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs shadow-xs"
+                                className="h-8 gap-1.5 text-xs shadow-sm"
                               >
                                 <a
                                   href={`https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}`}
@@ -789,14 +789,14 @@ export const DetailActivitiesPage = () => {
                                 asChild
                                 variant="outline"
                                 size="sm"
-                                className="h-8 gap-1.5 text-xs text-slate-700 border-slate-200 hover:bg-slate-100"
+                                className="h-8 gap-1.5 text-xs text-foreground border-border hover:bg-secondary"
                               >
                                 <a
                                   href={`https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >
-                                  <ExternalLink className="size-3.5 text-slate-500" />
+                                  <ExternalLink className="size-3.5 text-muted-foreground" />
                                   Xem vị trí
                                 </a>
                               </Button>
@@ -817,9 +817,9 @@ export const DetailActivitiesPage = () => {
 
           {/* CỘT PHẢI (1 Cột): Sticky Panel Đăng Ký & Thông Tin Tiến Độ */}
           <div className="space-y-6">
-            <Card className="sticky top-20 border-slate-200 shadow-md">
+            <Card className="sticky top-20 border-border shadow-md">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base sm:text-lg font-bold text-slate-900">
+                <CardTitle className="text-base sm:text-lg font-bold text-foreground">
                   Thông tin tham gia
                 </CardTitle>
                 <CardDescription>
@@ -830,13 +830,13 @@ export const DetailActivitiesPage = () => {
 
               <CardContent className="space-y-4 pt-4 text-sm">
                 {/* Tiến độ tuyển quân */}
-                <div className="space-y-2 rounded-xl bg-slate-50 p-3.5 border border-slate-200">
+                <div className="space-y-2 rounded-xl bg-secondary p-3.5 border border-border">
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="flex items-center gap-1.5 text-slate-700">
-                      <Users className="size-4 text-blue-600" />
+                    <span className="flex items-center gap-1.5 text-foreground">
+                      <Users className="size-4 text-primary" />
                       Chỉ tiêu tuyển dụng
                     </span>
-                    <span className="text-slate-900">
+                    <span className="text-foreground">
                       <strong>{activity.registeredCount}</strong> /{" "}
                       {activity.capacity
                         ? `${activity.capacity} TNV`
@@ -865,36 +865,36 @@ export const DetailActivitiesPage = () => {
                 {/* Khung thời gian chi tiết */}
                 <div className="space-y-3">
                   <div className="flex items-start gap-2.5">
-                    <Calendar className="size-4 text-blue-600 mt-0.5 shrink-0" />
+                    <Calendar className="size-4 text-primary mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-xs font-semibold text-slate-800">
+                      <p className="text-xs font-semibold text-foreground">
                         Thời gian bắt đầu
                       </p>
-                      <p className="text-xs text-slate-600 font-medium">
+                      <p className="text-xs text-muted-foreground font-medium">
                         {formatDateTimeVN(activity.startTime)}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-2.5">
-                    <Clock className="size-4 text-indigo-600 mt-0.5 shrink-0" />
+                    <Clock className="size-4 text-info mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-xs font-semibold text-slate-800">
+                      <p className="text-xs font-semibold text-foreground">
                         Thời gian kết thúc
                       </p>
-                      <p className="text-xs text-slate-600 font-medium">
+                      <p className="text-xs text-muted-foreground font-medium">
                         {formatDateTimeVN(activity.endTime)}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-2.5">
-                    <Building2 className="size-4 text-emerald-600 mt-0.5 shrink-0" />
+                    <Building2 className="size-4 text-success mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-xs font-semibold text-slate-800">
+                      <p className="text-xs font-semibold text-foreground">
                         Đơn vị phụ trách
                       </p>
-                      <p className="text-xs text-slate-600 font-medium">
+                      <p className="text-xs text-muted-foreground font-medium">
                         {activity.organizationName}
                       </p>
                     </div>
@@ -911,7 +911,7 @@ export const DetailActivitiesPage = () => {
                       size="lg"
                       disabled={isLoadingAction}
                       onClick={handleRegister}
-                      className="w-full bg-blue-600 font-bold text-white hover:bg-blue-700 shadow-sm"
+                      className="w-full font-bold shadow-sm"
                     >
                       {isLoadingAction
                         ? "Đang xử lý..."
@@ -926,7 +926,7 @@ export const DetailActivitiesPage = () => {
                       size="lg"
                       disabled={isLoadingAction}
                       onClick={() => setIsCancelConfirmOpen(true)}
-                      className="w-full border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-semibold"
+                      className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive font-semibold"
                     >
                       {isLoadingAction ? "Đang xử lý..." : "Hủy đăng ký"}
                     </Button>
@@ -935,7 +935,7 @@ export const DetailActivitiesPage = () => {
                       type="button"
                       size="lg"
                       disabled
-                      className="w-full cursor-not-allowed bg-slate-200 text-slate-500 font-semibold"
+                      className="w-full cursor-not-allowed bg-muted text-muted-foreground font-semibold"
                     >
                       {isEnded
                         ? "Hoạt động đã kết thúc"
@@ -958,11 +958,11 @@ export const DetailActivitiesPage = () => {
                 </div>
 
                 {/* Lưu ý nhỏ */}
-                <div className="rounded-lg bg-blue-50/60 p-3 text-xs text-slate-700 space-y-1.5 border border-blue-100">
-                  <p className="font-semibold text-blue-900 flex items-center gap-1">
-                    <Info className="size-3.5" /> Lưu ý quan trọng:
+                <div className="rounded-lg bg-accent/60 p-3 text-xs text-foreground space-y-1.5 border border-primary/20">
+                  <p className="font-semibold text-accent-foreground flex items-center gap-1">
+                    <Info className="size-3.5 text-primary" /> Lưu ý quan trọng:
                   </p>
-                  <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-600">
+                  <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-muted-foreground">
                     <li>Có mặt trước 15 phút tại địa điểm tập kết.</li>
                     <li>Mặc trang phục chỉnh tề (áo Đoàn / áo đồng phục).</li>
                     <li>

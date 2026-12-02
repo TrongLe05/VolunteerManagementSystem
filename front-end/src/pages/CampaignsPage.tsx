@@ -98,13 +98,13 @@ export function CampaignsPage() {
   }, [fetchCampaigns]);
 
   return (
-    <div className="min-h-screen bg-slate-100/80 py-8">
+    <div className="min-h-screen bg-frame py-8">
       <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-              <Flag className="size-7 text-blue-600" />
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+              <Flag className="size-7 text-primary" />
               Các Chiến dịch Tình nguyện
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -124,7 +124,7 @@ export function CampaignsPage() {
         </div>
 
         {/* Thanh tìm kiếm & lọc bằng Combobox shadcn/ui */}
-        <Card className="border-slate-200 bg-white">
+        <Card className="border-border bg-card">
           <CardContent className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -190,9 +190,9 @@ export function CampaignsPage() {
 
         {/* Danh sách Chiến dịch */}
         {isLoading ? (
-          <Card className="border-slate-200 bg-white py-16">
+          <Card className="border-border bg-card py-16">
             <CardContent className="flex flex-col items-center justify-center gap-3">
-              <Loader2 className="size-8 animate-spin text-blue-600" />
+              <Loader2 className="size-8 animate-spin text-primary" />
               <p className="text-sm text-muted-foreground">
                 Đang tải danh sách chiến dịch...
               </p>
@@ -205,10 +205,10 @@ export function CampaignsPage() {
               return (
                 <Card
                   key={camp.id}
-                  className="flex flex-col justify-between overflow-hidden border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  className="flex flex-col justify-between overflow-hidden border-border bg-card transition-all hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div>
-                    <div className="h-2 bg-linear-to-r from-blue-600 via-sky-500 to-emerald-500" />
+                    <div className="h-2 bg-gradient-hero" />
                     <CardHeader className="space-y-2 pb-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
@@ -217,7 +217,7 @@ export function CampaignsPage() {
                             alt="Đoàn"
                             className="size-6 shrink-0 object-contain"
                           />
-                          <span className="truncate text-xs font-semibold text-blue-700">
+                          <span className="truncate text-xs font-semibold text-primary">
                             {camp.organizationName}
                           </span>
                         </div>
@@ -228,7 +228,7 @@ export function CampaignsPage() {
                           {statusCfg.label}
                         </Badge>
                       </div>
-                      <CardTitle className="text-base font-bold leading-snug text-slate-900">
+                      <CardTitle className="text-base font-bold leading-snug text-foreground">
                         {camp.name}
                       </CardTitle>
                       {camp.description && (
@@ -239,24 +239,24 @@ export function CampaignsPage() {
                     </CardHeader>
 
                     <CardContent className="pb-4">
-                      <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 border">
-                        <CalendarRange className="size-4 text-blue-600 shrink-0" />
+                      <div className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-xs text-muted-foreground border border-border">
+                        <CalendarRange className="size-4 text-primary shrink-0" />
                         <span>
-                          Thời gian: <strong>{camp.startDate}</strong> đến{" "}
-                          <strong>{camp.endDate}</strong>
+                          Thời gian: <strong className="text-foreground">{camp.startDate}</strong> đến{" "}
+                          <strong className="text-foreground">{camp.endDate}</strong>
                         </span>
                       </div>
                     </CardContent>
                   </div>
 
-                  <CardFooter className="border-t bg-slate-50/50 px-4 py-3">
+                  <CardFooter className="border-t border-border bg-secondary/50 px-4 py-3">
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() =>
                         navigate(`/activities?campaignId=${camp.id}`)
                       }
-                      className="w-full justify-between text-blue-700 hover:bg-blue-50"
+                      className="w-full justify-between text-primary hover:bg-accent hover:text-accent-foreground"
                     >
                       <span>Xem các hoạt động trực thuộc</span>
                       <ArrowRight className="size-4" />
@@ -267,9 +267,9 @@ export function CampaignsPage() {
             })}
           </div>
         ) : (
-          <Card className="border-slate-200 bg-white py-14 text-center">
+          <Card className="border-border bg-card py-14 text-center">
             <CardContent className="space-y-2">
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-foreground">
                 Chưa có chiến dịch nào khớp với bộ lọc
               </p>
               <p className="text-xs text-muted-foreground">

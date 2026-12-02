@@ -266,7 +266,7 @@ export function VolunteerCheckInModal({
             <div>
               <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
                 <span>{sessionTypeLabel}</span>
-                <Badge className="bg-emerald-600 text-white text-[10px]">
+                <Badge className="bg-success text-success-foreground text-[10px]">
                   Phiên đang mở
                 </Badge>
               </DialogTitle>
@@ -314,10 +314,10 @@ export function VolunteerCheckInModal({
                 <div className="flex items-center gap-2">
                   {isInsideGeofence ? (
                     <Badge
-                      variant="secondary"
-                      className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-[10px] font-semibold gap-1 px-1.5 py-0"
+                      variant="success"
+                      className="text-[10px] font-semibold gap-1 px-1.5 py-0"
                     >
-                      <CheckCircle2 className="size-3 text-emerald-600" />
+                      <CheckCircle2 className="size-3" />
                       Hợp lệ (Trong bán kính {targetLocation?.allowedRadiusMeters || 150}m)
                     </Badge>
                   ) : (
@@ -370,7 +370,7 @@ export function VolunteerCheckInModal({
                   />
                   {/* Khung căn chỉnh khuôn mặt hình Oval */}
                   <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                    <div className="w-48 h-60 border-2 border-dashed border-emerald-400/80 rounded-[50%] shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                    <div className="w-48 h-60 border-2 border-dashed border-accent-cyan/80 rounded-[50%] shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] flex items-center justify-center">
                       <span className="text-[11px] text-white/90 bg-black/50 px-2 py-0.5 rounded-full font-medium">
                         Căn khuôn mặt vào đây
                       </span>
@@ -381,7 +381,7 @@ export function VolunteerCheckInModal({
 
               {startingCamera && !capturedPhoto && (
                 <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-2 text-white">
-                  <RefreshCw className="size-6 animate-spin text-emerald-400" />
+                  <RefreshCw className="size-6 animate-spin text-accent-cyan" />
                   <span className="text-xs">Đang mở camera...</span>
                 </div>
               )}
@@ -419,7 +419,7 @@ export function VolunteerCheckInModal({
                   size="sm"
                   onClick={handleCapture}
                   disabled={Boolean(cameraError) || startingCamera}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs gap-1.5 px-4 shadow-md"
+                  className="bg-success hover:bg-success/90 text-success-foreground font-semibold text-xs gap-1.5 px-4 shadow-md"
                 >
                   <Camera className="size-4" />
                   Chụp ảnh xác nhận

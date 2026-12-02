@@ -52,37 +52,18 @@ const STATUS_TABS = [
 function getStatusBadge(status: string) {
   switch (status?.toUpperCase()) {
     case "APPROVED":
-      return (
-        <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-medium">
-          Đã duyệt
-        </Badge>
-      );
+      return <Badge variant="success">Đã duyệt</Badge>;
     case "REJECTED":
-      return (
-        <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/20 font-medium">
-          Đã từ chối
-        </Badge>
-      );
+      return <Badge variant="destructive">Đã từ chối</Badge>;
     default:
-      return (
-        <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 font-medium">
-          Chờ xử lý
-        </Badge>
-      );
+      return <Badge variant="warning">Chờ xử lý</Badge>;
   }
 }
 
 function getSessionBadge(type: string) {
   const isCheckIn = type?.toUpperCase() === "CHECK_IN";
   return (
-    <Badge
-      variant="outline"
-      className={
-        isCheckIn
-          ? "border-blue-200 bg-blue-50 text-blue-700"
-          : "border-purple-200 bg-purple-50 text-purple-700"
-      }
-    >
+    <Badge variant={isCheckIn ? "info" : "violet"}>
       {isCheckIn ? "Điểm danh vào" : "Điểm danh ra"}
     </Badge>
   );
@@ -194,16 +175,16 @@ export function AdminSuspiciousAttendancesTab() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-xl border shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-card p-4 rounded-xl border border-border shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
+          <div className="size-10 rounded-lg bg-warning/10 border border-warning/20 flex items-center justify-center text-warning">
             <ShieldAlert className="size-5" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-slate-900">
+            <h1 className="text-base font-bold text-foreground">
               Nghi vấn điểm danh
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Các lượt điểm danh ngoài bán kính GPS cho phép cần cán bộ đối chiếu
               ảnh selfie và vị trí để duyệt hoặc từ chối.
             </p>
@@ -237,8 +218,8 @@ export function AdminSuspiciousAttendancesTab() {
                 }}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                   statusFilter === tab.value
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -246,7 +227,7 @@ export function AdminSuspiciousAttendancesTab() {
             ))}
           </div>
           <div className="relative w-full lg:w-80">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-subtle-foreground" />
             <Input
               placeholder="Tìm tên TNV, MSSV, tên hoạt động..."
               value={searchTerm}
@@ -265,7 +246,7 @@ export function AdminSuspiciousAttendancesTab() {
         <CardContent className="p-0 overflow-hidden">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-slate-50/70 border-b">
+              <TableHeader className="bg-secondary border-b">
                 <TableRow>
                   <TableHead className="text-xs font-semibold">
                     Tình nguyện viên
@@ -288,7 +269,7 @@ export function AdminSuspiciousAttendancesTab() {
                 {isLoading ? (
                   <TableRow>
                     <TableCell colSpan={5} className="h-44 text-center">
-                      <div className="flex flex-col items-center justify-center gap-2 text-slate-500 text-xs">
+                      <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground text-xs">
                         <Loader2 className="size-5 animate-spin text-primary" />
                         <span>Đang tải danh sách nghi vấn...</span>
                       </div>
@@ -298,7 +279,7 @@ export function AdminSuspiciousAttendancesTab() {
                   <TableRow>
                     <TableCell colSpan={5} className="h-44">
                       <EmptyState
-                        icon={<ShieldAlert className="size-8 text-slate-400" />}
+                        icon={<ShieldAlert className="size-8 text-subtle-foreground" />}
                         title="Không có ca điểm danh nghi vấn nào"
                         description={
                           statusFilter === "PENDING"
@@ -314,7 +295,7 @@ export function AdminSuspiciousAttendancesTab() {
                     return (
                       <TableRow key={item.attendanceId}>
                         <TableCell>
-                          <div className="font-semibold text-slate-900 text-sm">
+                          <div className="font-semibold text-foreground text-sm">
                             {item.volunteerName}
                           </div>
                           <div className="text-xs text-muted-foreground">
@@ -324,7 +305,7 @@ export function AdminSuspiciousAttendancesTab() {
 
                         <TableCell className="max-w-64">
                           <div
-                            className="font-medium text-slate-800 text-sm truncate"
+                            className="font-medium text-foreground text-sm truncate"
                             title={item.activityName}
                           >
                             {item.activityName}
@@ -348,13 +329,13 @@ export function AdminSuspiciousAttendancesTab() {
                                 onClick={() => openReview(item)}
                               />
                             ) : (
-                              <div className="size-10 rounded-md border border-dashed bg-slate-50 flex items-center justify-center text-[10px] text-slate-400">
+                              <div className="size-10 rounded-md border border-dashed bg-secondary flex items-center justify-center text-[10px] text-subtle-foreground">
                                 No img
                               </div>
                             )}
                             <div className="text-xs space-y-0.5">
                               <div
-                                className="text-rose-600 font-medium max-w-56 truncate"
+                                className="text-destructive font-medium max-w-56 truncate"
                                 title={item.note || ""}
                               >
                                 {item.note || "Ngoài vùng điểm danh"}
@@ -364,7 +345,7 @@ export function AdminSuspiciousAttendancesTab() {
                                   href={mapsUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-blue-600 hover:underline"
+                                  className="inline-flex items-center gap-1 text-primary hover:underline"
                                 >
                                   <MapPin className="size-3" />
                                   Xem trên bản đồ
@@ -390,7 +371,7 @@ export function AdminSuspiciousAttendancesTab() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary hover:bg-primary/10"
+                            className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary hover:bg-accent"
                             onClick={() => openReview(item)}
                           >
                             <Eye className="size-3.5" />
@@ -408,18 +389,18 @@ export function AdminSuspiciousAttendancesTab() {
           </div>
 
           {!isLoading && items.length > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t bg-slate-50/40 text-xs text-slate-500">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-border bg-secondary/40 text-xs text-muted-foreground">
               <div>
                 Hiển thị{" "}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-foreground">
                   {Math.min((page - 1) * pageSize + 1, totalCount)}
                 </span>{" "}
                 đến{" "}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-foreground">
                   {Math.min(page * pageSize, totalCount)}
                 </span>{" "}
                 trong tổng số{" "}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-foreground">
                   {totalCount}
                 </span>{" "}
                 bản ghi
@@ -444,7 +425,7 @@ export function AdminSuspiciousAttendancesTab() {
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ShieldAlert className="size-5 text-amber-600" />
+              <ShieldAlert className="size-5 text-warning" />
               Xem xét điểm danh nghi vấn
             </DialogTitle>
             <DialogDescription>
@@ -465,11 +446,11 @@ export function AdminSuspiciousAttendancesTab() {
                     <img
                       src={selected.capturedImageUrl}
                       alt="Ảnh selfie điểm danh"
-                      className="w-full max-h-80 rounded-lg border object-contain bg-slate-50"
+                      className="w-full max-h-80 rounded-lg border object-contain bg-secondary"
                     />
                   </a>
                 ) : (
-                  <div className="flex h-48 items-center justify-center rounded-lg border border-dashed bg-slate-50 text-xs text-slate-400">
+                  <div className="flex h-48 items-center justify-center rounded-lg border border-dashed bg-secondary text-xs text-subtle-foreground">
                     Không có ảnh selfie bằng chứng
                   </div>
                 )}
@@ -477,7 +458,7 @@ export function AdminSuspiciousAttendancesTab() {
 
               <div className="space-y-2.5 text-sm">
                 <div>
-                  <div className="font-semibold text-slate-900">
+                  <div className="font-semibold text-foreground">
                     {selected.volunteerName}
                   </div>
                   <div className="text-xs text-muted-foreground">
@@ -514,14 +495,14 @@ export function AdminSuspiciousAttendancesTab() {
                       href={getMapsUrl(selected)!}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-blue-600 hover:underline"
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
                       <ExternalLink className="size-3" />
                       Mở vị trí trên Google Maps
                     </a>
                   )}
                 </div>
-                <div className="rounded-md bg-rose-50 border border-rose-100 px-3 py-2 text-xs text-rose-700">
+                <div className="rounded-md bg-destructive/10 border border-destructive/20 px-3 py-2 text-xs text-destructive">
                   {selected.note || "Ngoài vùng điểm danh"}
                 </div>
                 {!isPendingSelected && selected.reviewerEmail && (
@@ -538,7 +519,7 @@ export function AdminSuspiciousAttendancesTab() {
 
           {isPendingSelected && (
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-foreground">
                 Ghi chú của cán bộ{" "}
                 <span className="text-muted-foreground font-normal">
                   (bắt buộc khi từ chối)
@@ -566,7 +547,7 @@ export function AdminSuspiciousAttendancesTab() {
               <>
                 <Button
                   variant="outline"
-                  className="gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                  className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => handleReview("REJECTED")}
                   disabled={Boolean(processing)}
                 >
@@ -578,7 +559,7 @@ export function AdminSuspiciousAttendancesTab() {
                   Từ chối
                 </Button>
                 <Button
-                  className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+                  className="gap-1.5 bg-success text-success-foreground hover:bg-success/90"
                   onClick={() => handleReview("APPROVED")}
                   disabled={Boolean(processing)}
                 >

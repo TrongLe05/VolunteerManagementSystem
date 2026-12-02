@@ -38,7 +38,7 @@ export function FeedFilterBar({
 }: FeedFilterBarProps) {
   return (
     <div className="space-y-3">
-      <Card className="border-slate-200 bg-white">
+      <Card className="border-border bg-card">
         <CardContent className="space-y-3 p-4">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -68,10 +68,10 @@ export function FeedFilterBar({
                 key={tab.label}
                 type="button"
                 onClick={() => onStatusChange(tab.value)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                   selectedStatus === tab.value
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -82,7 +82,7 @@ export function FeedFilterBar({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="ml-auto text-xs font-medium text-rose-600 hover:underline"
+                className="ml-auto text-xs font-medium text-destructive hover:underline cursor-pointer"
               >
                 Xóa bộ lọc
               </button>
@@ -96,13 +96,13 @@ export function FeedFilterBar({
           <button
             type="button"
             onClick={() => onSelectCampaign(null)}
-            className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+            className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
               selectedCampaignId === null
-                ? "border-blue-600 bg-blue-50 text-blue-700 shadow-2xs"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-primary bg-accent text-accent-foreground shadow-sm"
+                : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
             }`}
           >
-            <Flame className="size-3.5 text-orange-500" />
+            <Flame className="size-3.5 text-warning" />
             Mọi chiến dịch
           </button>
           {campaigns.map((camp) => (
@@ -114,13 +114,13 @@ export function FeedFilterBar({
                   selectedCampaignId === camp.id ? null : camp.id,
                 )
               }
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
                 selectedCampaignId === camp.id
-                  ? "border-blue-600 bg-blue-50 text-blue-700 shadow-2xs"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-primary bg-accent text-accent-foreground shadow-sm"
+                  : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
-              <Flag className="size-3.5 text-blue-600" />
+              <Flag className="size-3.5 text-primary" />
               <span className="max-w-44 truncate">{camp.name}</span>
             </button>
           ))}

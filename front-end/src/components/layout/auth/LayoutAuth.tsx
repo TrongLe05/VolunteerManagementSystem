@@ -72,7 +72,7 @@ export const LayoutAuth = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         <div className="relative z-10 text-white space-y-2 max-w-lg">
-          <span className="inline-block rounded-full bg-blue-600/80 backdrop-blur-sm px-3 py-1 text-xs font-medium">
+          <span className="inline-block rounded-full bg-primary/85 backdrop-blur-sm px-3 py-1 text-xs font-medium text-primary-foreground">
             Đoàn TNCS Hồ Chí Minh - Trường ĐH Đồng Tháp
           </span>
           <h2 className="text-2xl font-bold leading-snug">

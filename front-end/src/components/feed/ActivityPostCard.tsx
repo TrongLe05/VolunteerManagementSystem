@@ -165,10 +165,10 @@ export function ActivityPostCard({
 
   return (
     <>
-      <Card className="overflow-hidden border-slate-200/90 bg-white shadow-xs transition-shadow ">
+      <Card className="overflow-hidden border-border bg-card shadow-sm transition-shadow">
         <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
           <div className="flex items-start gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50 p-1.5 shadow-2xs">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-accent p-1.5 shadow-sm">
               <img
                 src={huyHieuDoan}
                 alt={activity.organizationName}
@@ -177,13 +177,13 @@ export function ActivityPostCard({
             </div>
             <div className="flex flex-col">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-bold text-slate-900 text-sm sm:text-base">
+                <span className="font-bold text-foreground text-sm sm:text-base">
                   {activity.organizationName}
                 </span>
-                <CheckCircle2 className="size-4 text-blue-600 fill-blue-50" />
+                <CheckCircle2 className="size-4 text-primary fill-accent" />
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1 font-medium text-blue-700">
+                <span className="inline-flex items-center gap-1 font-medium text-primary">
                   <Flag className="size-3" />
                   {activity.campaignName}
                 </span>
@@ -210,22 +210,22 @@ export function ActivityPostCard({
             <Link to={`/activities/${activity.id}`}>
               <h3
                 // onClick={() => setIsDetailOpen(true)}
-                className="cursor-pointer text-base sm:text-lg font-bold leading-snug text-slate-900 hover:text-blue-600 transition-colors"
+                className="cursor-pointer text-base sm:text-lg font-bold leading-snug text-foreground hover:text-primary transition-colors"
               >
                 {activity.name}
               </h3>
             </Link>
             {activity.description && (
-              <p className="text-sm leading-relaxed text-slate-600 whitespace-pre-line">
+              <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
                 {activity.description}
               </p>
             )}
           </div>
 
           {/* Hình ảnh hoạt động (Banner / Cover) */}
-          <div className="relative overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 group">
+          <div className="relative overflow-hidden rounded-xl border border-border bg-secondary group">
             <Link to={`/activities/${activity.id}`} className="block">
-              <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-secondary">
                 <img
                   src={coverImage}
                   alt={activity.name}
@@ -235,11 +235,11 @@ export function ActivityPostCard({
               </div>
 
               {/* Lớp gradient overlay và huy hiệu trên ảnh */}
-              <div className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-transparent to-black/20 pointer-events-none" />
+              <div className="absolute inset-0 bg-linear-to-t from-navy-900/80 via-transparent to-black/20 pointer-events-none" />
 
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white pointer-events-none">
                 <div className="flex items-center gap-1.5 text-xs text-white/95">
-                  <MapPin className="size-3.5 text-rose-400 shrink-0" />
+                  <MapPin className="size-3.5 text-faculty-gold shrink-0" />
                   <span className="truncate max-w-[200px] sm:max-w-xs font-medium">
                     {primaryLocation
                       ? primaryLocation.name
@@ -248,7 +248,7 @@ export function ActivityPostCard({
                 </div>
 
                 {activity.creditDays > 0 && (
-                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-md px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
+                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-warning/95 backdrop-blur-md px-2.5 py-0.5 text-xs font-bold text-warning-foreground shadow-sm">
                     <Award className="size-3.5" />+{activity.creditDays} ngày
                   </span>
                 )}
@@ -257,42 +257,42 @@ export function ActivityPostCard({
           </div>
 
           {/* Khối thông tin thời gian & địa điểm điểm danh (nằm phía dưới ảnh) */}
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2.5">
+          <div className="rounded-xl border border-border bg-secondary/70 p-3 space-y-2.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div className="flex items-start gap-2.5 rounded-lg border border-slate-200/70 bg-white p-2.5 shadow-2xs">
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600 mt-0.5">
+              <div className="flex items-start gap-2.5 rounded-lg border border-border bg-card p-2.5 shadow-sm">
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-accent text-primary mt-0.5">
                   <Calendar className="size-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-slate-500">
+                  <p className="text-[11px] font-medium text-muted-foreground">
                     Thời gian diễn ra
                   </p>
-                  <p className="font-semibold text-slate-800 truncate">
+                  <p className="font-semibold text-foreground truncate">
                     {formatDateTimeVN(activity.startTime)}
                   </p>
-                  <p className="text-[11px] text-slate-500 truncate">
+                  <p className="text-[11px] text-muted-foreground truncate">
                     đến {formatDateTimeVN(activity.endTime)}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 rounded-lg border border-slate-200/70 bg-white p-2.5 shadow-2xs">
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 mt-0.5">
+              <div className="flex items-start gap-2.5 rounded-lg border border-border bg-card p-2.5 shadow-sm">
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-destructive/10 text-destructive mt-0.5">
                   <MapPin className="size-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-slate-500">
+                  <p className="text-[11px] font-medium text-muted-foreground">
                     Địa điểm tập kết (Geofence)
                   </p>
                   <p
-                    className="font-semibold text-slate-800 truncate"
+                    className="font-semibold text-foreground truncate"
                     title={primaryLocation?.name}
                   >
                     {primaryLocation
                       ? primaryLocation.name
                       : "Khuôn viên Trường ĐH Đồng Tháp"}
                   </p>
-                  <p className="text-[11px] text-blue-700 font-medium truncate">
+                  <p className="text-[11px] text-primary font-medium truncate">
                     {primaryLocation
                       ? `Bán kính: ${primaryLocation.allowedRadiusMeters}m`
                       : "Xem chi tiết vị trí"}
@@ -305,12 +305,12 @@ export function ActivityPostCard({
           {/* Chỉ tiêu & Tiến độ đăng ký */}
           <div className="space-y-2 pt-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                <Users className="size-3.5 text-slate-500" />
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <Users className="size-3.5 text-muted-foreground" />
                 Chỉ tiêu tuyển chọn:
               </span>
-              <span className="text-slate-900">
-                <strong className="text-blue-700">
+              <span className="text-foreground">
+                <strong className="text-primary">
                   {activity.registeredCount}
                 </strong>{" "}
                 /{" "}
@@ -327,12 +327,12 @@ export function ActivityPostCard({
                 activity.capacity,
               )}
               max={activity.capacity || 100}
-              className="h-2 bg-slate-100"
+              className="h-2 bg-muted"
             />
           </div>
         </CardContent>
 
-        <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t bg-slate-50/60 px-4 py-3">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/60 px-4 py-3">
           <Button
             type="button"
             variant="outline"
@@ -365,7 +365,7 @@ export function ActivityPostCard({
                 size="sm"
                 disabled={isLoadingAction}
                 onClick={handleRegister}
-                className="w-full sm:w-auto gap-1.5 bg-blue-600 text-white hover:bg-blue-700"
+                className="w-full sm:w-auto gap-1.5"
               >
                 <CheckCircle2 className="size-4" />
                 {isLoadingAction

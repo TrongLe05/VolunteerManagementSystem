@@ -180,13 +180,13 @@ export function MyRegistrationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/80 py-8">
+    <div className="min-h-screen bg-frame py-8">
       <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
         {/* Tiêu đề & Làm mới */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="flex items-center gap-2.5 text-2xl font-bold text-slate-900">
-              <ClipboardCheck className="size-7 text-blue-600" />
+            <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
+              <ClipboardCheck className="size-7 text-primary" />
               Hoạt động Tình nguyện của tôi
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -198,52 +198,52 @@ export function MyRegistrationsPage() {
             variant="outline"
             size="sm"
             onClick={fetchMyRegistrations}
-            className="gap-1.5 self-start sm:self-auto shadow-2xs hover:border-blue-300 cursor-pointer"
+            className="gap-1.5 self-start sm:self-auto shadow-sm hover:border-primary/40 cursor-pointer"
           >
-            <RefreshCw className="size-4 text-blue-600" />
+            <RefreshCw className="size-4 text-primary" />
             Làm mới
           </Button>
         </div>
 
         {/* Thẻ Thống kê nhanh */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Card className="border-slate-200/90 bg-white shadow-2xs">
+          <Card className="border-border bg-card shadow-sm">
             <CardContent className="p-4">
               <p className="text-xs font-medium text-muted-foreground">
                 Đã đăng ký
               </p>
-              <p className="mt-1 text-2xl font-black text-slate-900">
+              <p className="mt-1 text-2xl font-black text-foreground">
                 {stats.total}
               </p>
             </CardContent>
           </Card>
-          <Card className="border-slate-200/90 bg-white shadow-2xs">
+          <Card className="border-border bg-card shadow-sm">
             <CardContent className="p-4">
               <p className="text-xs font-medium text-muted-foreground">
                 Đã duyệt tham gia
               </p>
-              <p className="mt-1 text-2xl font-black text-emerald-600">
+              <p className="mt-1 text-2xl font-black text-success">
                 {stats.approvedCount}
               </p>
             </CardContent>
           </Card>
-          <Card className="border-slate-200/90 bg-white shadow-2xs">
+          <Card className="border-border bg-card shadow-sm">
             <CardContent className="p-4">
               <p className="text-xs font-medium text-muted-foreground">
                 Đã đạt đủ 2/2 lượt
               </p>
-              <p className="mt-1 text-2xl font-black text-indigo-600">
+              <p className="mt-1 text-2xl font-black text-info">
                 {stats.completedCount}
               </p>
             </CardContent>
           </Card>
-          <Card className="border-slate-200/90 bg-white shadow-2xs">
+          <Card className="border-border bg-card shadow-sm">
             <CardContent className="p-4">
               <p className="text-xs font-medium text-muted-foreground">
                 Ngày công chính thức
               </p>
               <div className="flex items-baseline gap-1.5 mt-1">
-                <span className="text-2xl font-black text-blue-600">
+                <span className="text-2xl font-black text-primary">
                   {stats.totalDays} ngày
                 </span>
                 {stats.expectedDays > stats.totalDays && (
@@ -271,8 +271,8 @@ export function MyRegistrationsPage() {
               onClick={() => setStatusFilter(tab.value)}
               className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                 statusFilter === tab.value
-                  ? "bg-blue-600 text-white shadow-xs font-semibold"
-                  : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                  ? "bg-primary text-primary-foreground shadow-sm font-semibold"
+                  : "bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground hover:border-border-strong"
               }`}
             >
               {tab.label}
@@ -322,28 +322,28 @@ export function MyRegistrationsPage() {
               return (
                 <Card
                   key={item.registrationId}
-                  className="overflow-hidden border-slate-200/90 bg-white shadow-xs hover:border-blue-200/90 transition-all"
+                  className="overflow-hidden border-border bg-card shadow-sm hover:border-primary/40 transition-all"
                 >
                   <CardHeader className="flex flex-col justify-between gap-3 pb-3 sm:flex-row sm:items-start">
                     <div className="space-y-1.5 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        <span className="font-semibold text-blue-700">
+                        <span className="font-semibold text-primary">
                           {item.organizationName}
                         </span>
                         <span>•</span>
-                        <span className="inline-flex items-center gap-1 text-slate-600 font-medium">
-                          <Flag className="size-3 text-amber-500" />
+                        <span className="inline-flex items-center gap-1 text-muted-foreground font-medium">
+                          <Flag className="size-3 text-warning" />
                           {item.campaignName}
                         </span>
                       </div>
 
-                      <CardTitle className="text-base sm:text-lg font-bold text-slate-900 hover:text-blue-600 transition-colors">
+                      <CardTitle className="text-base sm:text-lg font-bold text-foreground hover:text-primary transition-colors">
                         <Link to={`/activities/${item.activityId}`}>
                           {item.activityName}
                         </Link>
                       </CardTitle>
 
-                      <CardDescription className="text-xs text-slate-500">
+                      <CardDescription className="text-xs text-muted-foreground">
                         Đăng ký tham gia lúc:{" "}
                         {formatDateTimeVN(item.registeredAt)}
                       </CardDescription>
@@ -362,14 +362,14 @@ export function MyRegistrationsPage() {
                   </CardHeader>
 
                   {/* Thanh tiến trình & trạng thái điểm danh */}
-                  <div className="mx-6 mb-3 rounded-xl bg-slate-50 border border-slate-100 p-3">
+                  <div className="mx-6 mb-3 rounded-xl bg-secondary border border-border p-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="flex items-center gap-3">
                         {/* Ảnh đại diện selfie nhỏ nếu đã có ảnh điểm danh */}
                         {attendances[0]?.capturedImageUrl ? (
                           <div
                             onClick={() => setSelectedHistoryReg(item)}
-                            className="relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 border-indigo-400 shadow-2xs hover:opacity-90 transition-opacity"
+                            className="relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 border-primary shadow-sm hover:opacity-90 transition-opacity"
                             title="Bấm để xem ảnh selfie điểm danh"
                           >
                             <img
@@ -380,31 +380,31 @@ export function MyRegistrationsPage() {
                             <div className="absolute inset-0 bg-black/10" />
                           </div>
                         ) : (
-                          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700 shadow-2xs">
+                          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary shadow-sm">
                             <ScanFace className="size-5" />
                           </div>
                         )}
 
                         <div className="min-w-0 flex-1 text-xs">
-                          <p className="font-semibold text-slate-900 flex items-center gap-1.5">
+                          <p className="font-semibold text-foreground flex items-center gap-1.5">
                             Trạng thái điểm danh:
                             {isCompletedBoth ? (
-                              <span className="text-emerald-700 font-bold inline-flex items-center gap-1">
-                                <CheckCircle2 className="size-3.5 text-emerald-600" />
+                              <span className="text-success font-bold inline-flex items-center gap-1">
+                                <CheckCircle2 className="size-3.5 text-success" />
                                 Đã hoàn thành 2/2 lượt (Đạt ngày công)
                               </span>
                             ) : hasCheckIn ? (
-                              <span className="text-blue-700 font-bold inline-flex items-center gap-1">
-                                <Clock className="size-3.5 text-blue-600" />
+                              <span className="text-primary font-bold inline-flex items-center gap-1">
+                                <Clock className="size-3.5 text-primary" />
                                 Đã Check-in vào (Chưa Check-out)
                               </span>
                             ) : hasCheckOut ? (
-                              <span className="text-amber-700 font-bold inline-flex items-center gap-1">
-                                <Clock className="size-3.5 text-amber-600" />
+                              <span className="text-warning font-bold inline-flex items-center gap-1">
+                                <Clock className="size-3.5 text-warning" />
                                 Đã Check-out ra (Thiếu Check-in)
                               </span>
                             ) : (
-                              <span className="text-amber-700 font-medium">
+                              <span className="text-warning font-medium">
                                 Chưa thực hiện điểm danh
                               </span>
                             )}
@@ -424,33 +424,33 @@ export function MyRegistrationsPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => setSelectedHistoryReg(item)}
-                        className="gap-1.5 border-blue-200 bg-white text-xs font-semibold text-blue-700 shadow-2xs hover:bg-blue-50 hover:border-blue-300 cursor-pointer shrink-0"
+                        className="gap-1.5 border-primary/30 bg-card text-xs font-semibold text-primary shadow-sm hover:bg-accent hover:text-accent-foreground cursor-pointer shrink-0"
                       >
-                        <Camera className="size-3.5 text-blue-600" />
+                        <Camera className="size-3.5 text-primary" />
                         <span>Xem Lịch sử & Ảnh selfie</span>
                       </Button>
                     </div>
                   </div>
 
                   {/* Thanh chân thẻ: thời gian, điểm tích lũy & các nút thao tác */}
-                  <CardContent className="flex flex-col justify-between gap-4 border-t border-slate-100 bg-slate-50/40 py-3 sm:flex-row sm:items-center">
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
-                      <span className="inline-flex items-center gap-1.5 font-medium">
-                        <Calendar className="size-3.5 text-blue-600" />
+                  <CardContent className="flex flex-col justify-between gap-4 border-t border-border bg-secondary/40 py-3 sm:flex-row sm:items-center">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                        <Calendar className="size-3.5 text-primary" />
                         {formatDateTimeVN(item.startTime)} →{" "}
                         {formatDateTimeVN(item.endTime)}
                       </span>
                       {isCompletedBoth ? (
-                        <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-success">
                           <Award className="size-3.5" />+{item.creditDay} ngày
                           (Đã đạt)
                         </span>
                       ) : (
                         <span
-                          className="inline-flex items-center gap-1.5 font-medium text-slate-500"
+                          className="inline-flex items-center gap-1.5 font-medium text-muted-foreground"
                           title="Cần hoàn thành đủ 2 lượt Check-in và Check-out để được cộng ngày công"
                         >
-                          <Award className="size-3.5 text-slate-400" />+
+                          <Award className="size-3.5 text-subtle-foreground" />+
                           {item.creditDay} ngày (Cần đủ 2 lượt)
                         </span>
                       )}
@@ -459,8 +459,8 @@ export function MyRegistrationsPage() {
                     <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
                       {/* Nút điểm danh nhanh nếu đang diễn ra */}
                       {isCompletedBoth ? (
-                        <Badge className="bg-emerald-600/10 text-emerald-700 border-emerald-200 gap-1 text-xs h-8.5 px-3">
-                          <CheckCircle2 className="size-3.5 text-emerald-600" />
+                        <Badge variant="success" className="gap-1 text-xs h-8.5 px-3">
+                          <CheckCircle2 className="size-3.5" />
                           Đã hoàn thành điểm danh
                         </Badge>
                       ) : item.activityStatus === "ONGOING" &&
@@ -468,7 +468,7 @@ export function MyRegistrationsPage() {
                         <Button
                           size="sm"
                           onClick={() => handleOpenCheckIn(item.activityId)}
-                          className="gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-xs hover:from-blue-700 hover:to-indigo-700 text-xs h-8.5 rounded-lg cursor-pointer"
+                          className="gap-1.5 font-semibold shadow-sm text-xs h-8.5 rounded-lg cursor-pointer"
                         >
                           <ScanFace className="size-4" />
                           <span>Điểm danh ngay</span>
@@ -477,7 +477,7 @@ export function MyRegistrationsPage() {
                           item.registrationStatus === "PENDING") &&
                         item.activityStatus === "ONGOING" ? (
                         /* Chỉ hiện thông báo chờ duyệt khi đơn thực sự đang chờ duyệt */
-                        <span className="text-xs text-amber-700 font-medium">
+                        <span className="text-xs text-warning font-medium">
                           Đang chờ cán bộ xét duyệt đơn đăng ký của bạn.
                         </span>
                       ) : null}
@@ -487,10 +487,10 @@ export function MyRegistrationsPage() {
                         asChild
                         variant="outline"
                         size="sm"
-                        className="h-8.5 text-xs font-medium border-slate-200 gap-1 hover:border-blue-300"
+                        className="h-8.5 text-xs font-medium border-border gap-1 hover:border-primary/40"
                       >
                         <Link to={`/activities/${item.activityId}`}>
-                          <ExternalLink className="size-3.5 text-slate-500" />
+                          <ExternalLink className="size-3.5 text-muted-foreground" />
                           <span>Chi tiết</span>
                         </Link>
                       </Button>
@@ -501,7 +501,7 @@ export function MyRegistrationsPage() {
                           variant="destructive"
                           size="sm"
                           onClick={() => setCancellingActivity(item)}
-                          className="h-8.5 gap-1.5 text-xs font-medium shadow-2xs cursor-pointer"
+                          className="h-8.5 gap-1.5 text-xs font-medium shadow-sm cursor-pointer"
                         >
                           <XCircle className="size-3.5" />
                           Hủy đăng ký
@@ -523,21 +523,17 @@ export function MyRegistrationsPage() {
             })}
           </div>
         ) : (
-          <Card className="border-slate-200 bg-white py-14 text-center">
+          <Card className="border-border bg-card py-14 text-center">
             <CardContent className="space-y-3">
-              <CheckCircle2 className="mx-auto size-10 text-slate-300" />
-              <p className="font-semibold text-slate-900">
+              <CheckCircle2 className="mx-auto size-10 text-subtle-foreground" />
+              <p className="font-semibold text-foreground">
                 Bạn chưa đăng ký hoạt động nào ở mục này
               </p>
               <p className="text-xs text-muted-foreground">
                 Hãy khám phá Bảng tin Trang chủ hoặc danh mục Hoạt động để đăng
                 ký tham gia nhé!
               </p>
-              <Button
-                size="sm"
-                asChild
-                className="bg-blue-600 text-white hover:bg-blue-700 font-semibold"
-              >
+              <Button size="sm" asChild className="font-semibold">
                 <Link to="/activities">Khám phá Hoạt động ngay</Link>
               </Button>
             </CardContent>

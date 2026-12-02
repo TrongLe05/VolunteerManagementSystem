@@ -84,13 +84,13 @@ export function AdminResetPasswordDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <div className="flex items-center gap-2 text-blue-600">
+          <div className="flex items-center gap-2 text-primary">
             <KeyRound className="size-5" />
             <DialogTitle>Đặt lại mật khẩu tài khoản</DialogTitle>
           </div>
           <DialogDescription>
             Đặt lại mật khẩu cho tài khoản{" "}
-            <strong className="text-slate-900 font-bold">{user?.username}</strong> ({user?.email}).
+            <strong className="text-foreground font-bold">{user?.username}</strong> ({user?.email}).
           </DialogDescription>
         </DialogHeader>
 
@@ -103,7 +103,7 @@ export function AdminResetPasswordDialog({
                 variant="ghost"
                 size="sm"
                 onClick={handleGenerateRandom}
-                className="h-7 gap-1 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 px-2"
+                className="h-7 gap-1 text-xs text-primary hover:text-primary hover:bg-accent px-2"
               >
                 <Sparkles className="size-3" /> Tạo ngẫu nhiên
               </Button>
@@ -126,7 +126,7 @@ export function AdminResetPasswordDialog({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="size-7 text-slate-500 hover:text-slate-700"
+                    className="size-7 text-muted-foreground hover:text-foreground"
                     onClick={handleCopy}
                     title="Sao chép"
                   >
@@ -137,7 +137,7 @@ export function AdminResetPasswordDialog({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-7 text-slate-500 hover:text-slate-700"
+                  className="size-7 text-muted-foreground hover:text-foreground"
                   onClick={() => setShowPassword(!showPassword)}
                   title={showPassword ? "Ẩn" : "Hiện"}
                 >
@@ -165,7 +165,6 @@ export function AdminResetPasswordDialog({
             </Button>
             <Button
               type="submit"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
               disabled={isSubmitting}
             >
               {isSubmitting ? "Đang cập nhật..." : "Cập nhật mật khẩu"}

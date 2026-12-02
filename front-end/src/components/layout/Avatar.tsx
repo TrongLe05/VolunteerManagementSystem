@@ -39,7 +39,7 @@ export function AvatarDropdown({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full sm:rounded-xl border border-slate-200 bg-slate-50/80 p-1 sm:px-2.5 sm:py-1.5 text-sm transition-colors hover:bg-slate-100 focus:outline-none">
+      <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full sm:rounded-xl border border-border bg-secondary/80 p-1 sm:px-2.5 sm:py-1.5 text-sm transition-colors hover:bg-secondary focus:outline-none">
         <Avatar className="size-8 shrink-0">
           <AvatarImage
             src={avatarUrl || "https://github.com/shadcn.png"}
@@ -51,7 +51,7 @@ export function AvatarDropdown({
         </Avatar>
 
         <div className="hidden sm:flex flex-col text-left max-w-[120px] xl:max-w-[160px]">
-          <span className="truncate font-semibold leading-tight text-slate-900 text-xs">
+          <span className="truncate font-semibold leading-tight text-foreground text-xs">
             {username}
           </span>
           <span className="truncate text-[11px] text-muted-foreground leading-tight mt-0.5">
@@ -68,7 +68,7 @@ export function AvatarDropdown({
           </Badge>
         )}
 
-        <ChevronDown className="hidden sm:block size-3.5 text-slate-400 shrink-0" />
+        <ChevronDown className="hidden sm:block size-3.5 text-subtle-foreground shrink-0" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-52">

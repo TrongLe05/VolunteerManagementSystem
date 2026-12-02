@@ -51,7 +51,7 @@ export function ActivityDetailDialog({
           <DialogTitle className="text-lg font-bold leading-snug pt-1">
             {activity.name}
           </DialogTitle>
-          <DialogDescription className="flex items-center gap-1.5 text-xs font-medium text-blue-700">
+          <DialogDescription className="flex items-center gap-1.5 text-xs font-medium text-primary">
             <Building2 className="size-3.5" />
             Đơn vị tổ chức: {activity.organizationName}
           </DialogDescription>
@@ -59,37 +59,37 @@ export function ActivityDetailDialog({
 
         <div className="space-y-4 py-2 text-sm">
           {activity.description && (
-            <div className="rounded-lg bg-slate-50 p-3 text-slate-700 leading-relaxed whitespace-pre-line border">
+            <div className="rounded-lg bg-secondary p-3 text-foreground leading-relaxed whitespace-pre-line border border-border">
               {activity.description}
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg border p-3">
+            <div className="rounded-lg border border-border p-3">
               <p className="text-xs text-muted-foreground">Bắt đầu</p>
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-foreground">
                 {formatDateTimeVN(activity.startTime)}
               </p>
             </div>
-            <div className="rounded-lg border p-3">
+            <div className="rounded-lg border border-border p-3">
               <p className="text-xs text-muted-foreground">Kết thúc</p>
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-foreground">
                 {formatDateTimeVN(activity.endTime)}
               </p>
             </div>
-            <div className="rounded-lg border p-3">
+            <div className="rounded-lg border border-border p-3">
               <p className="text-xs text-muted-foreground">
                 Quyền lợi Tình nguyện viên
               </p>
-              <p className="font-semibold text-emerald-700">
+              <p className="font-semibold text-success">
                 +{activity.creditDays} ngày CTXH
               </p>
             </div>
-            <div className="rounded-lg border p-3">
+            <div className="rounded-lg border border-border p-3">
               <p className="text-xs text-muted-foreground">
                 Số lượng tuyển tối đa
               </p>
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-foreground">
                 {activity.capacity
                   ? `${activity.capacity} Tình nguyện viên`
                   : "Không giới hạn"}
@@ -98,8 +98,8 @@ export function ActivityDetailDialog({
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-semibold text-slate-900 flex items-center gap-1.5">
-              <MapPin className="size-4 text-rose-600" />
+            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+              <MapPin className="size-4 text-destructive" />
               Vùng điểm danh GPS Geofencing ({activity.locations?.length || 0})
             </h4>
             {activity.locations && activity.locations.length > 0 ? (
@@ -107,16 +107,16 @@ export function ActivityDetailDialog({
                 {activity.locations.map((loc) => (
                   <div
                     key={loc.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50/50 p-3"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-primary/20 bg-accent/60 p-3"
                   >
                     <div className="space-y-0.5">
-                      <p className="font-semibold text-slate-900">{loc.name}</p>
+                      <p className="font-semibold text-foreground">{loc.name}</p>
                       {loc.address && (
                         <p className="text-xs text-muted-foreground">
                           {loc.address}
                         </p>
                       )}
-                      <p className="text-[11px] font-mono text-slate-600">
+                      <p className="text-[11px] font-mono text-muted-foreground">
                         Tọa độ: {loc.latitude.toFixed(6)},{" "}
                         {loc.longitude.toFixed(6)} • Bán kính:{" "}
                         <strong>{loc.allowedRadiusMeters}m</strong>
@@ -126,7 +126,7 @@ export function ActivityDetailDialog({
                       href={`https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline shrink-0"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline shrink-0"
                     >
                       Mở bản đồ
                       <ExternalLink className="size-3" />
@@ -151,7 +151,6 @@ export function ActivityDetailDialog({
                 await onRegister();
                 onOpenChange(false);
               }}
-              className="bg-blue-600 text-white hover:bg-blue-700"
             >
               {isAuthenticated
                 ? "Đăng ký tham gia ngay"

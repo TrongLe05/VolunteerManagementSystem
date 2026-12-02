@@ -92,7 +92,7 @@ export function MobileNavSheet({
       </SheetTrigger>
 
       <SheetContent side="left" className="flex w-76 flex-col p-0 sm:max-w-xs">
-        <SheetHeader className="border-b bg-slate-50/70 p-4 text-left">
+        <SheetHeader className="border-b border-border bg-secondary/70 p-4 text-left">
           <div className="flex items-center gap-3 pr-6">
             <img
               src={dthuLogo}
@@ -100,7 +100,7 @@ export function MobileNavSheet({
               className="size-10 shrink-0 object-contain"
             />
             <div className="min-w-0">
-              <SheetTitle className="text-sm font-bold leading-snug text-slate-900">
+              <SheetTitle className="text-sm font-bold leading-snug text-foreground">
                 Tình nguyện DThU
               </SheetTitle>
               <SheetDescription className="truncate text-xs">
@@ -113,7 +113,7 @@ export function MobileNavSheet({
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
           {/* Thông tin tài khoản trên Mobile */}
           {isAuthenticated && user && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="rounded-xl border border-border bg-secondary p-3">
               <div className="flex items-center gap-3">
                 <Avatar className="size-10 shrink-0">
                   <AvatarImage
@@ -126,7 +126,7 @@ export function MobileNavSheet({
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-semibold text-slate-900">
+                    <p className="truncate text-sm font-semibold text-foreground">
                       {user.username}
                     </p>
                     {isAdmin && (
@@ -148,19 +148,19 @@ export function MobileNavSheet({
           {/* Ô tìm kiếm dành riêng cho Mobile Menu */}
           <div className="px-1">
             <form onSubmit={handleMobileSearch} className="relative">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle-foreground pointer-events-none" />
               <Input
                 value={mobileQuery}
                 onChange={(e) => setMobileQuery(e.target.value)}
                 placeholder="Tìm kiếm hoạt động tình nguyện..."
-                className="h-10 w-full rounded-xl bg-slate-100 pl-9.5 pr-8 text-xs border-slate-200 focus-visible:bg-white focus-visible:ring-1 focus-visible:ring-blue-600 shadow-2xs"
+                className="h-10 w-full rounded-xl bg-secondary pl-9.5 pr-8 text-xs border-border focus-visible:bg-card focus-visible:ring-1 focus-visible:ring-primary shadow-sm"
                 type="search"
               />
               {mobileQuery && (
                 <button
                   type="button"
                   onClick={() => setMobileQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-subtle-foreground hover:text-foreground p-1 cursor-pointer"
                   title="Xóa tìm kiếm"
                 >
                   <X className="size-3.5" />
@@ -187,8 +187,8 @@ export function MobileNavSheet({
                     className={cn(
                       "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                       active
-                        ? "bg-primary/10 text-primary font-semibold"
-                        : "text-slate-700 hover:bg-slate-100",
+                        ? "bg-accent text-primary font-semibold"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                     )}
                   >
                     <Icon className="size-4 shrink-0" />
@@ -209,7 +209,7 @@ export function MobileNavSheet({
                 <Link
                   to="/profile"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <CircleUser className="size-4 shrink-0" />
                   <span>Thông tin tài khoản</span>
@@ -218,7 +218,7 @@ export function MobileNavSheet({
                   <Link
                     to="/admin"
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
                     <LayoutDashboard className="size-4 shrink-0" />
                     <span>Quản trị (Admin)</span>
@@ -227,7 +227,7 @@ export function MobileNavSheet({
                 <Link
                   to="/settings"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <Settings className="size-4 shrink-0" />
                   <span>Cài đặt</span>
@@ -237,7 +237,7 @@ export function MobileNavSheet({
           )}
         </div>
 
-        <SheetFooter className="border-t bg-slate-50/60 p-4">
+        <SheetFooter className="border-t border-border bg-secondary/60 p-4">
           {!isAuthenticated ? (
             <div className="grid grid-cols-2 gap-2 w-full">
               <Button variant="outline" asChild onClick={() => setOpen(false)}>

@@ -140,29 +140,13 @@ export function AdminAuditLogsTab() {
   const getActionBadge = (action: string) => {
     switch (action?.toUpperCase()) {
       case "CREATE":
-        return (
-          <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-medium">
-            TẠO MỚI
-          </Badge>
-        );
+        return <Badge variant="success">TẠO MỚI</Badge>;
       case "UPDATE":
-        return (
-          <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 font-medium">
-            CẬP NHẬT
-          </Badge>
-        );
+        return <Badge variant="info">CẬP NHẬT</Badge>;
       case "DELETE":
-        return (
-          <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/20 font-medium">
-            XOÁ
-          </Badge>
-        );
+        return <Badge variant="destructive">XOÁ</Badge>;
       case "LOGIN":
-        return (
-          <Badge className="bg-violet-500/10 text-violet-600 hover:bg-violet-500/20 border-violet-500/20 font-semibold">
-            ĐĂNG NHẬP
-          </Badge>
-        );
+        return <Badge variant="violet">ĐĂNG NHẬP</Badge>;
       default:
         return <Badge variant="outline">{action}</Badge>;
     }
@@ -170,8 +154,8 @@ export function AdminAuditLogsTab() {
 
   const getEntityBadge = (entityType: string) => {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
-        <Layers className="size-3 text-slate-500" />
+      <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-secondary text-foreground border border-border">
+        <Layers className="size-3 text-muted-foreground" />
         {entityType}
       </span>
     );
@@ -188,8 +172,8 @@ export function AdminAuditLogsTab() {
 
     if (resolvedType === "USER" && (item.userEmail || item.userId)) {
       return (
-        <div className="flex items-center gap-1.5 font-medium text-slate-800">
-          <User className="size-3.5 text-blue-600 shrink-0" />
+        <div className="flex items-center gap-1.5 font-medium text-foreground">
+          <User className="size-3.5 text-primary shrink-0" />
           <span
             className="truncate max-w-[170px]"
             title={item.userEmail || item.userId || "Người dùng"}
@@ -203,10 +187,10 @@ export function AdminAuditLogsTab() {
     if (resolvedType === "ANONYMOUS") {
       return (
         <span
-          className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 border border-amber-200/80"
+          className="inline-flex items-center gap-1.5 rounded-md bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning border border-warning/20"
           title="Thao tác từ khách hoặc người dùng chưa xác thực qua HTTP Request"
         >
-          <UserX className="size-3.5 text-amber-600 shrink-0" />
+          <UserX className="size-3.5 text-warning shrink-0" />
           Anonymous
         </span>
       );
@@ -214,10 +198,10 @@ export function AdminAuditLogsTab() {
 
     return (
       <span
-        className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 border border-indigo-200/80"
+        className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground border border-primary/20"
         title="Tác vụ tự động của hệ thống (Background Worker / Hệ thống)"
       >
-        <Bot className="size-3.5 text-indigo-600 shrink-0" />
+        <Bot className="size-3.5 text-primary shrink-0" />
         Hệ thống
       </span>
     );
@@ -244,22 +228,19 @@ export function AdminAuditLogsTab() {
   return (
     <div className="space-y-4">
       {/* Header Giới thiệu & Thống kê */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-xl border shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-card p-4 rounded-xl border border-border shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+          <div className="size-10 rounded-lg bg-accent border border-primary/20 flex items-center justify-center text-primary">
             <FileClock className="size-5" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h1 className="text-base font-bold text-foreground flex items-center gap-2">
               Nhật ký hệ thống (Audit Trail)
-              <Badge
-                variant="outline"
-                className="text-indigo-600 border-indigo-200 bg-indigo-50/50 text-[11px]"
-              >
+              <Badge variant="violet" className="text-[11px]">
                 SUPER_ADMIN ONLY
               </Badge>
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Theo dõi lịch sử thêm, sửa, xoá và giám sát an ninh toàn bộ các
               thực thể trên hệ thống.
             </p>
@@ -288,7 +269,7 @@ export function AdminAuditLogsTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             {/* Search */}
             <div className="relative sm:col-span-2 lg:col-span-3">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-subtle-foreground" />
               <Input
                 placeholder="Tìm email, user, ID thực thể, thay đổi..."
                 value={searchTerm}
@@ -407,7 +388,7 @@ export function AdminAuditLogsTab() {
                   variant="ghost"
                   size="sm"
                   onClick={handleResetFilters}
-                  className="h-9 px-2 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 shrink-0"
+                  className="h-9 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
                   title="Xoá tất cả bộ lọc"
                 >
                   <X className="size-4" />
@@ -423,7 +404,7 @@ export function AdminAuditLogsTab() {
         <CardContent className="p-0 overflow-hidden">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-slate-50/70 border-b">
+              <TableHeader className="bg-secondary border-b">
                 <TableRow>
                   <TableHead className="w-[170px] text-xs font-semibold">
                     Thời gian
@@ -452,7 +433,7 @@ export function AdminAuditLogsTab() {
                 {isLoading ? (
                   <TableRow>
                     <TableCell colSpan={7} className="h-44 text-center">
-                      <div className="flex flex-col items-center justify-center gap-2 text-slate-500 text-xs">
+                      <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground text-xs">
                         <RefreshCw className="size-5 animate-spin text-primary" />
                         <span>Đang tải nhật ký kiểm toán...</span>
                       </div>
@@ -462,7 +443,7 @@ export function AdminAuditLogsTab() {
                   <TableRow>
                     <TableCell colSpan={7} className="h-44">
                       <EmptyState
-                        icon={<FileClock className="size-8 text-slate-400" />}
+                        icon={<FileClock className="size-8 text-subtle-foreground" />}
                         title="Chưa có bản ghi nhật ký nào"
                         description={
                           activeFilterCount > 0
@@ -488,14 +469,14 @@ export function AdminAuditLogsTab() {
                   logs.map((item) => (
                     <TableRow
                       key={item.id}
-                      className="hover:bg-slate-50/70 transition-colors cursor-pointer"
+                      className="hover:bg-secondary/60 transition-colors cursor-pointer"
                       onClick={() => {
                         setSelectedLog(item);
                         setIsDetailOpen(true);
                       }}
                     >
                       {/* Thời gian */}
-                      <TableCell className="text-xs font-mono text-slate-600">
+                      <TableCell className="text-xs font-mono text-muted-foreground">
                         {new Date(item.createdAt).toLocaleString("vi-VN", {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -522,23 +503,23 @@ export function AdminAuditLogsTab() {
                       </TableCell>
 
                       {/* Mã ID thực thể */}
-                      <TableCell className="text-xs font-mono text-slate-500">
+                      <TableCell className="text-xs font-mono text-muted-foreground">
                         {item.entityId ? (
                           <span
-                            className="bg-slate-100 px-1.5 py-0.5 rounded text-[11px]"
+                            className="bg-secondary px-1.5 py-0.5 rounded text-[11px]"
                             title={item.entityId}
                           >
                             {item.entityId.slice(0, 18)}...
                           </span>
                         ) : (
-                          <span className="text-slate-300">—</span>
+                          <span className="text-subtle-foreground">—</span>
                         )}
                       </TableCell>
 
                       {/* IP */}
-                      <TableCell className="text-xs font-mono text-slate-600">
+                      <TableCell className="text-xs font-mono text-muted-foreground">
                         <div className="flex items-center gap-1">
-                          <Globe className="size-3 text-slate-400 shrink-0" />
+                          <Globe className="size-3 text-subtle-foreground shrink-0" />
                           <span>{item.ipAddress || "—"}</span>
                         </div>
                       </TableCell>
@@ -548,7 +529,7 @@ export function AdminAuditLogsTab() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary hover:bg-primary/10"
+                          className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary hover:bg-accent"
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedLog(item);
@@ -568,18 +549,18 @@ export function AdminAuditLogsTab() {
 
           {/* Phân trang & Tổng số */}
           {!isLoading && logs.length > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t bg-slate-50/40 text-xs text-slate-500">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-border bg-secondary/40 text-xs text-muted-foreground">
               <div>
                 Hiển thị{" "}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-foreground">
                   {Math.min((page - 1) * pageSize + 1, totalCount)}
                 </span>{" "}
                 đến{" "}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-foreground">
                   {Math.min(page * pageSize, totalCount)}
                 </span>{" "}
                 trong tổng số{" "}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-foreground">
                   {totalCount}
                 </span>{" "}
                 sự kiện

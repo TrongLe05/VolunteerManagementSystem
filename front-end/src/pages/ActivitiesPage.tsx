@@ -161,13 +161,13 @@ export function ActivitiesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/80 py-8">
+    <div className="min-h-screen bg-frame py-8">
       <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
         {/* Header trang Hoạt động */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-              <CalendarHeart className="size-7 text-blue-600" />
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+              <CalendarHeart className="size-7 text-primary" />
               Khám phá Hoạt động Tình nguyện
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -189,8 +189,8 @@ export function ActivitiesPage() {
         {/* Thanh lọc nhanh theo Chiến dịch Đoàn - Hội */}
         {campaigns.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            <span className="text-xs font-semibold text-slate-500 shrink-0 flex items-center gap-1.5 mr-1">
-              <Flag className="size-3.5 text-blue-600" />
+            <span className="text-xs font-semibold text-muted-foreground shrink-0 flex items-center gap-1.5 mr-1">
+              <Flag className="size-3.5 text-primary" />
               Chiến dịch:
             </span>
             <button
@@ -206,8 +206,8 @@ export function ActivitiesPage() {
               }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                 !selectedCampaignId
-                  ? "bg-blue-600 text-white shadow-2xs"
-                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-card text-muted-foreground border border-border hover:bg-secondary hover:text-foreground hover:border-border-strong"
               }`}
             >
               Tất cả hoạt động
@@ -231,8 +231,8 @@ export function ActivitiesPage() {
                   }}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all shrink-0 cursor-pointer ${
                     isSelected
-                      ? "bg-blue-600 text-white shadow-2xs font-semibold ring-2 ring-blue-400/40"
-                      : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                      ? "bg-primary text-primary-foreground shadow-sm font-semibold ring-2 ring-primary/30"
+                      : "bg-card text-muted-foreground border border-border hover:bg-secondary hover:text-foreground hover:border-border-strong"
                   }`}
                 >
                   {camp.name}
@@ -243,7 +243,7 @@ export function ActivitiesPage() {
         )}
 
         {/* Bộ lọc đa tiêu chí bằng Combobox shadcn/ui */}
-        <Card className="border-slate-200 bg-white">
+        <Card className="border-border bg-card">
           <CardContent className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -353,7 +353,7 @@ export function ActivitiesPage() {
                   variant="ghost"
                   size="sm"
                   onClick={handleClearFilters}
-                  className="text-rose-600 shrink-0"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
                 >
                   Xóa lọc
                 </Button>
@@ -395,7 +395,7 @@ export function ActivitiesPage() {
                 >
                   Trang trước
                 </Button>
-                <span className="text-xs font-medium text-slate-700 px-3">
+                <span className="text-xs font-medium text-muted-foreground px-3">
                   Trang {pageNumber} / {totalPages}
                 </span>
                 <Button
@@ -410,9 +410,9 @@ export function ActivitiesPage() {
             )}
           </>
         ) : (
-          <Card className="border-slate-200 bg-white py-14 text-center">
+          <Card className="border-border bg-card py-14 text-center">
             <CardContent className="space-y-3">
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-foreground">
                 Không tìm thấy hoạt động tình nguyện nào
               </p>
               <p className="text-xs text-muted-foreground">

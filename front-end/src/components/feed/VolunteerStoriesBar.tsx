@@ -54,10 +54,10 @@ export function VolunteerStoriesBar({ activities }: VolunteerStoriesBarProps) {
               onClick={() =>
                 navigate(isAdmin ? "/admin/activities" : "/activities")
               }
-              className="relative h-44 sm:h-50 w-full rounded-2xl overflow-hidden cursor-pointer border border-slate-200 bg-white shadow-2xs group/card transition-all duration-300 hover:shadow-md hover:scale-[1.02]"
+              className="relative h-44 sm:h-50 w-full rounded-2xl overflow-hidden cursor-pointer border border-border bg-card shadow-sm group/card transition-all duration-300 hover:shadow-md hover:scale-[1.02]"
             >
               {/* Nửa trên: Avatar người dùng hoặc banner DThU */}
-              <div className="h-3/4 w-full overflow-hidden bg-gradient-to-tr from-blue-700 via-indigo-600 to-sky-500 relative">
+              <div className="h-3/4 w-full overflow-hidden bg-gradient-hero relative">
                 {isAuthenticated && user?.avatarUrl ? (
                   <img
                     src={user.avatarUrl}
@@ -76,7 +76,7 @@ export function VolunteerStoriesBar({ activities }: VolunteerStoriesBarProps) {
 
               {/* Nút tròn ở giữa cắt ngang */}
               <div className="absolute left-1/2 top-3/4 -translate-x-1/2 -translate-y-1/2 z-10">
-                <div className="flex size-8.5 items-center justify-center rounded-full border-3 border-white bg-blue-600 text-white shadow-sm transition-transform duration-300 group-hover/card:scale-110">
+                <div className="flex size-8.5 items-center justify-center rounded-full border-3 border-card bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover/card:scale-110">
                   {isAdmin ? (
                     <Plus className="size-4.5" />
                   ) : (
@@ -86,8 +86,8 @@ export function VolunteerStoriesBar({ activities }: VolunteerStoriesBarProps) {
               </div>
 
               {/* Nửa dưới: Tiêu đề hành động */}
-              <div className="h-1/4 w-full bg-white flex items-end justify-center pb-2 px-1 text-center">
-                <span className="text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">
+              <div className="h-1/4 w-full bg-card flex items-end justify-center pb-2 px-1 text-center">
+                <span className="text-[11px] sm:text-xs font-bold text-foreground leading-tight">
                   {isAdmin ? "Tạo hoạt động" : "Tất cả hoạt động"}
                 </span>
               </div>
@@ -101,7 +101,7 @@ export function VolunteerStoriesBar({ activities }: VolunteerStoriesBarProps) {
               <CarouselItem key={activity.id} className="pl-2 sm:pl-2.5">
                 <Link
                   to={`/activities/${activity.id}`}
-                  className="relative block h-44 sm:h-50 w-full rounded-2xl overflow-hidden cursor-pointer border border-slate-200/90 shadow-2xs group/story "
+                  className="relative block h-44 sm:h-50 w-full rounded-2xl overflow-hidden cursor-pointer border border-border shadow-sm group/story"
                 >
                   {/* Ảnh bìa hoạt động */}
                   <img
@@ -112,11 +112,11 @@ export function VolunteerStoriesBar({ activities }: VolunteerStoriesBarProps) {
                   />
 
                   {/* Gradient tối dần xuống đáy (chuẩn story Facebook) */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-black/25 transition-opacity group-hover/story:opacity-90" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-900/90 via-navy-900/30 to-black/25 transition-opacity group-hover/story:opacity-90" />
 
                   {/* Avatar tổ chức ở góc trên bên trái */}
                   <div className="absolute top-2 left-2 z-10">
-                    <div className="flex size-7.5 items-center justify-center rounded-full border-2 border-white bg-blue-600 p-0.5 shadow-md ring-2 ring-blue-500/80">
+                    <div className="flex size-7.5 items-center justify-center rounded-full border-2 border-white bg-primary p-0.5 shadow-md ring-2 ring-primary/80">
                       <img
                         src={huyHieuDoan}
                         alt={activity.organizationName}
@@ -128,7 +128,7 @@ export function VolunteerStoriesBar({ activities }: VolunteerStoriesBarProps) {
                   {/* Badge ngày CTXH ở góc trên bên phải */}
                   {activity.creditDays > 0 && (
                     <div className="absolute top-2 right-2 z-10">
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/95 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-bold text-white shadow-2xs">
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-warning/95 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-bold text-warning-foreground shadow-sm">
                         <Award className="size-2.5" />+{activity.creditDays}d
                       </span>
                     </div>
@@ -136,7 +136,7 @@ export function VolunteerStoriesBar({ activities }: VolunteerStoriesBarProps) {
 
                   {/* Tên và đơn vị hoạt động ở đáy Story */}
                   <div className="absolute inset-x-0 bottom-0 z-10 p-2 sm:p-2.5 text-white">
-                    <p className="text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 text-white drop-shadow-2xs group-hover/story:text-blue-200 transition-colors">
+                    <p className="text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 text-white drop-shadow-2xs group-hover/story:text-faculty-gold transition-colors">
                       {activity.name}
                     </p>
                     <p className="mt-0.5 text-[9px] text-white/75 truncate">
@@ -152,8 +152,8 @@ export function VolunteerStoriesBar({ activities }: VolunteerStoriesBarProps) {
           })}
         </CarouselContent>
 
-        <CarouselPrevious className="-left-2 sm:-left-3.5 z-20 size-8.5 rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-md backdrop-blur-xs hover:bg-white hover:text-blue-600 disabled:opacity-0 disabled:pointer-events-none transition-all cursor-pointer" />
-        <CarouselNext className="-right-2 sm:-right-3.5 z-20 size-8.5 rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-md backdrop-blur-xs hover:bg-white hover:text-blue-600 disabled:opacity-0 disabled:pointer-events-none transition-all cursor-pointer" />
+        <CarouselPrevious className="-left-2 sm:-left-3.5 z-20 size-8.5 rounded-full border border-border bg-card/95 text-foreground shadow-md backdrop-blur-xs hover:bg-card hover:text-primary disabled:opacity-0 disabled:pointer-events-none transition-all cursor-pointer" />
+        <CarouselNext className="-right-2 sm:-right-3.5 z-20 size-8.5 rounded-full border border-border bg-card/95 text-foreground shadow-md backdrop-blur-xs hover:bg-card hover:text-primary disabled:opacity-0 disabled:pointer-events-none transition-all cursor-pointer" />
       </Carousel>
     </div>
   );
