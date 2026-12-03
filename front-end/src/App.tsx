@@ -5,9 +5,11 @@ import Home from "./pages/Home";
 import { ActivitiesPage } from "./pages/ActivitiesPage";
 import { MyRegistrationsPage } from "./pages/MyRegistrationsPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { VolunteerCreditsPage } from "./pages/VolunteerCreditsPage";
 import { AdminLayout } from "./components/layout/admin/AdminLayout";
 import { AdminOverviewPage } from "./pages/admin/AdminOverviewPage";
 import { AdminActivitiesPage } from "./pages/admin/AdminActivitiesPage";
+import { AdminActivityDetailPage } from "./pages/admin/AdminActivityDetailPage";
 import { AdminActivityAttendancePage } from "./pages/admin/AdminActivityAttendancePage";
 import { AdminCampaignsPage } from "./pages/admin/AdminCampaignsPage";
 import { AdminOrganizationsPage } from "./pages/admin/AdminOrganizationsPage";
@@ -38,6 +40,7 @@ function App() {
         />
         <Route element={<ProtectedRoute />}>
           <Route path="/my-registrations" element={<MyRegistrationsPage />} />
+          <Route path="/my-credits" element={<VolunteerCreditsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/account" element={<ProfilePage />} />
         </Route>
@@ -54,6 +57,7 @@ function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminOverviewPage />} />
           <Route path="activities" element={<AdminActivitiesPage />} />
+          <Route path="activities/:id" element={<AdminActivityDetailPage />} />
           <Route
             path="activities/:id/attendance"
             element={<AdminActivityAttendancePage />}

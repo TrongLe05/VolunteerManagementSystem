@@ -37,12 +37,12 @@ interface NominatimResult {
   lon: string;
 }
 
-interface LeafletTileLayer {
+export interface LeafletTileLayer {
   addTo: (map: LeafletMapInstance) => LeafletTileLayer;
   remove: () => void;
 }
 
-interface LeafletMapInstance {
+export interface LeafletMapInstance {
   setView: (center: [number, number], zoom: number) => void;
   on: (
     event: string,
@@ -52,19 +52,22 @@ interface LeafletMapInstance {
   invalidateSize: () => void;
 }
 
-interface LeafletMarkerInstance {
+export interface LeafletMarkerInstance {
   setLatLng: (latlng: [number, number]) => void;
   getLatLng: () => { lat: number; lng: number };
   on: (event: string, handler: () => void) => void;
 }
 
-interface LeafletCircleInstance {
+export interface LeafletCircleInstance {
   setLatLng: (latlng: [number, number]) => void;
   setRadius: (radius: number) => void;
 }
 
-interface LeafletGlobal {
-  map: (el: HTMLElement) => {
+export interface LeafletGlobal {
+  map: (
+    el: HTMLElement,
+    opts?: Record<string, unknown>,
+  ) => {
     setView: (center: [number, number], zoom: number) => LeafletMapInstance;
   };
   tileLayer: (url: string, opts: Record<string, unknown>) => LeafletTileLayer;
@@ -87,7 +90,7 @@ declare global {
 
 let leafletPromise: Promise<LeafletGlobal> | null = null;
 
-function loadLeaflet(): Promise<LeafletGlobal> {
+export function loadLeaflet(): Promise<LeafletGlobal> {
   if (window.L) {
     return Promise.resolve(window.L);
   }

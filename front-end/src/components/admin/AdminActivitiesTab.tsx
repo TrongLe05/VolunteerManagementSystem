@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import axios from "axios";
-import { Pencil, Plus, ScanFace, Trash2, Users } from "lucide-react";
+import { CalendarHeart, Pencil, Plus, ScanFace, Search, Trash2, Users, X } from "lucide-react";
 
 import type {
   Activity,
@@ -18,7 +18,7 @@ import { LocationMapPicker } from "./LocationMapPicker";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Combobox,
   ComboboxContent,
@@ -38,6 +38,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -48,6 +55,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toaster";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import { AdminTableRowSkeleton } from "@/components/common/Skeletons";
 
 interface AdminActivitiesTabProps {
@@ -100,6 +108,41 @@ export function AdminActivitiesTab({
     null,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Bộ lọc danh sách hoạt động
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterCampaignId, setFilterCampaignId] = useState("ALL");
+  const [filterStatus, setFilterStatus] = useState("ALL");
+
+  const filteredActivities = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return activities.filter((act) => {
+      if (filterCampaignId !== "ALL" && act.campaignId !== filterCampaignId) {
+        return false;
+      }
+      if (
+        filterStatus !== "ALL" &&
+        act.status?.toUpperCase() !== filterStatus
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = `${act.name} ${act.campaignName} ${act.organizationName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [activities, searchTerm, filterCampaignId, filterStatus]);
+
+  const hasActiveFilters = Boolean(
+    searchTerm.trim() || filterCampaignId !== "ALL" || filterStatus !== "ALL",
+  );
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setFilterCampaignId("ALL");
+    setFilterStatus("ALL");
+  };
 
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(
     null,
@@ -355,159 +398,244 @@ export function AdminActivitiesTab({
   };
 
   return (
-    <>
-      <Card className="border-border bg-card">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-base font-bold text-foreground">
-              Danh sách Hoạt động Tình nguyện ({activities.length})
-            </CardTitle>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Quản lý thời gian, chỉ tiêu, điểm tọa độ GPS Geofence và xét duyệt
-              Tình nguyện viên đăng ký.
-            </p>
-          </div>
-          <Button
-            size="sm"
-            onClick={openCreateModal}
-            className="gap-1.5 self-start sm:self-auto"
-          >
-            <Plus className="size-4" />
-            Tạo Hoạt động mới
-          </Button>
-        </CardHeader>
+    <div className="space-y-4">
+      {/* Card Bộ lọc dữ liệu & Nút tạo hoạt động mới */}
+      <Card className="border-border bg-card shadow-sm">
+        <CardContent className="p-3.5">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+            {/* Tìm kiếm theo tên hoạt động / chiến dịch / đơn vị */}
+            <div className="relative flex-1 min-w-0">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle-foreground" />
+              <Input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Tìm tên hoạt động, chiến dịch, đơn vị..."
+                className="pl-9 h-9 text-xs sm:text-sm"
+              />
+            </div>
 
-        <CardContent>
-          <div className="rounded-xl border border-border overflow-hidden">
-            <Table>
-              <TableHeader className="bg-secondary">
-                <TableRow>
-                  <TableHead>Tên hoạt động & Chiến dịch</TableHead>
-                  <TableHead>Đơn vị</TableHead>
-                  <TableHead>Thời gian</TableHead>
-                  <TableHead>Chỉ tiêu & Tín chỉ</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <AdminTableRowSkeleton columns={6} />
-                ) : activities.length > 0 ? (
-                  activities.map((act) => {
-                    const statusCfg = getActivityStatusConfig(act.status);
-                    const isCompleted =
-                      act.status?.toUpperCase() === "COMPLETED";
-                    return (
-                      <TableRow key={act.id}>
-                        <TableCell className="max-w-64">
-                          <div className="font-semibold text-foreground truncate">
-                            {act.name}
-                          </div>
-                          <div className="text-xs text-primary truncate">
-                            {act.campaignName}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs max-w-44 truncate">
-                          {act.organizationName}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <div>{formatDateTimeVN(act.startTime)}</div>
-                          <div className="text-muted-foreground">
-                            → {formatDateTimeVN(act.endTime)}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <div>
-                            Chỉ tiêu:{" "}
-                            <strong>{act.capacity || "Không GH"}</strong>
-                          </div>
-                          <div className="text-success font-medium">
-                            +{act.creditDays} ngày
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={statusCfg.className}
-                          >
-                            {statusCfg.label}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <Button
-                              size="xs"
-                              variant="outline"
-                              disabled={isCompleted}
-                              onClick={() =>
-                                navigate(
-                                  `/admin/activities/${act.id}/attendance`,
-                                )
-                              }
-                              className="gap-1 text-success border-success/30 hover:bg-success/10 hover:text-success cursor-pointer disabled:cursor-not-allowed"
-                              title={
-                                isCompleted
-                                  ? "Hoạt động đã hoàn thành, không thể điểm danh"
-                                  : "Điểm danh và danh sách tình nguyện viên"
-                              }
-                            >
-                              <ScanFace className="size-3.5" />
-                              Điểm danh
-                            </Button>
-                            <Button
-                              size="xs"
-                              variant="outline"
-                              disabled={isCompleted}
-                              onClick={() => setReviewActivity(act)}
-                              className="gap-1 text-primary border-primary/30 hover:bg-accent hover:text-accent-foreground cursor-pointer disabled:cursor-not-allowed"
-                              title={
-                                isCompleted
-                                  ? "Hoạt động đã hoàn thành, không thể duyệt đăng ký"
-                                  : "Duyệt danh sách đăng ký"
-                              }
-                            >
-                              <Users className="size-3.5" />
-                              Duyệt ĐK
-                            </Button>
-                            <Button
-                              size="icon-xs"
-                              variant="ghost"
-                              onClick={() => openEditModal(act)}
-                              title="Chỉnh sửa hoạt động"
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <Button
-                              size="icon-xs"
-                              variant="ghost"
-                              onClick={() => handleDelete(act)}
-                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                              title="Xóa hoạt động"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="py-10 text-center text-muted-foreground"
-                    >
-                      Chưa có hoạt động nào. Hãy bấm &ldquo;Tạo Hoạt động
-                      mới&rdquo; để bắt đầu.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Lọc theo chiến dịch */}
+              <Select
+                value={filterCampaignId}
+                onValueChange={setFilterCampaignId}
+              >
+                <SelectTrigger className="w-full sm:w-52 h-9 text-xs">
+                  <SelectValue placeholder="Tất cả chiến dịch" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">Tất cả chiến dịch</SelectItem>
+                  {campaigns.map((camp) => (
+                    <SelectItem key={camp.id} value={camp.id}>
+                      {camp.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* Lọc theo trạng thái */}
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger className="w-full sm:w-44 h-9 text-xs">
+                  <SelectValue placeholder="Tất cả trạng thái" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
+                  <SelectItem value="DRAFT">Bản nháp</SelectItem>
+                  <SelectItem value="OPEN">Đang mở đăng ký</SelectItem>
+                  <SelectItem value="ONGOING">Đang diễn ra</SelectItem>
+                  <SelectItem value="COMPLETED">Đã hoàn thành</SelectItem>
+                  <SelectItem value="CANCELLED">Đã hủy</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {hasActiveFilters && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={resetFilters}
+                  className="h-9 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0 cursor-pointer"
+                  title="Xóa tất cả bộ lọc"
+                >
+                  <X className="size-4" />
+                </Button>
+              )}
+
+              <Button
+                size="sm"
+                onClick={openCreateModal}
+                className="h-9 gap-1.5 shrink-0 sm:ml-auto"
+              >
+                <Plus className="size-4" />
+                Tạo Hoạt động mới
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Bảng danh sách hoạt động nằm độc lập bên ngoài Card */}
+      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader className="bg-secondary">
+              <TableRow>
+                <TableHead>Tên hoạt động & Chiến dịch</TableHead>
+                <TableHead>Đơn vị</TableHead>
+                <TableHead>Thời gian</TableHead>
+                <TableHead>Chỉ tiêu & Tín chỉ</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <AdminTableRowSkeleton columns={6} />
+              ) : filteredActivities.length > 0 ? (
+                filteredActivities.map((act) => {
+                  const statusCfg = getActivityStatusConfig(act.status);
+                  const isCompleted =
+                    act.status?.toUpperCase() === "COMPLETED";
+                  return (
+                    <TableRow
+                      key={act.id}
+                      onClick={() => navigate(`/admin/activities/${act.id}`)}
+                      className="cursor-pointer group"
+                    >
+                      <TableCell className="max-w-64">
+                        <div className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+                          {act.name}
+                        </div>
+                        <div className="text-xs text-primary truncate">
+                          {act.campaignName}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-xs max-w-44 truncate">
+                        {act.organizationName}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        <div>{formatDateTimeVN(act.startTime)}</div>
+                        <div className="text-muted-foreground">
+                          → {formatDateTimeVN(act.endTime)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        <div>
+                          Chỉ tiêu:{" "}
+                          <strong>{act.capacity || "Không GH"}</strong>
+                        </div>
+                        <div className="text-success font-medium">
+                          +{act.creditDays} ngày
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className={statusCfg.className}
+                        >
+                          {statusCfg.label}
+                        </Badge>
+                      </TableCell>
+                      <TableCell
+                        className="text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            disabled={isCompleted}
+                            onClick={() =>
+                              navigate(
+                                `/admin/activities/${act.id}/attendance`,
+                              )
+                            }
+                            className="gap-1 text-success border-success/30 hover:bg-success/10 hover:text-success cursor-pointer disabled:cursor-not-allowed"
+                            title={
+                              isCompleted
+                                ? "Hoạt động đã hoàn thành, không thể điểm danh"
+                                : "Điểm danh và danh sách tình nguyện viên"
+                            }
+                          >
+                            <ScanFace className="size-3.5" />
+                            Điểm danh
+                          </Button>
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            disabled={isCompleted}
+                            onClick={() => setReviewActivity(act)}
+                            className="gap-1 text-primary border-primary/30 hover:bg-accent hover:text-accent-foreground cursor-pointer disabled:cursor-not-allowed"
+                            title={
+                              isCompleted
+                                ? "Hoạt động đã hoàn thành, không thể duyệt đăng ký"
+                                : "Duyệt danh sách đăng ký"
+                            }
+                          >
+                            <Users className="size-3.5" />
+                            Duyệt ĐK
+                          </Button>
+                          <Button
+                            size="icon-xs"
+                            variant="ghost"
+                            onClick={() => openEditModal(act)}
+                            title="Chỉnh sửa hoạt động"
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button
+                            size="icon-xs"
+                            variant="ghost"
+                            onClick={() => handleDelete(act)}
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            title="Xóa hoạt động"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} className="p-0">
+                    <EmptyState
+                      icon={<CalendarHeart />}
+                      title={
+                        hasActiveFilters
+                          ? "Không tìm thấy hoạt động phù hợp"
+                          : "Chưa có hoạt động tình nguyện nào"
+                      }
+                      description={
+                        hasActiveFilters
+                          ? "Hãy thử thay đổi từ khóa hoặc xóa bộ lọc hiện tại."
+                          : "Bấm nút bên dưới để tạo hoạt động tình nguyện đầu tiên cho đơn vị."
+                      }
+                      action={
+                        hasActiveFilters ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={resetFilters}
+                          >
+                            Xóa bộ lọc
+                          </Button>
+                        ) : (
+                          <Button size="sm" onClick={openCreateModal} className="gap-1.5">
+                            <Plus className="size-4" />
+                            Tạo Hoạt động mới
+                          </Button>
+                        )
+                      }
+                    />
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
 
       {/* Dialog Tạo / Cập nhật Hoạt động */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
@@ -716,6 +844,6 @@ export function AdminActivitiesTab({
         variant="destructive"
         onConfirm={handleConfirmDelete}
       />
-    </>
+    </div>
   );
 }
