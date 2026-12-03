@@ -16,25 +16,36 @@ public class GetCampaignsQueryHandler(
 {
     public async Task<PageResult<CampaignDto>> Handle(GetCampaignsQuery request, CancellationToken cancellationToken)
     {
-        var userId = currentUserService.UserId 
-            ?? throw new UnauthorizedAccessException("Không xác định được người dùng.");
-        var user = await userRepository.GetByIdWithDetailsAsync(userId, cancellationToken)
-            ?? throw new UnauthorizedAccessException("Người dùng không tồn tại.");
-
-        var roles = user.UserRoles.Select(ur => ur.Role.Code).ToList();
+        var userId = currentUserService.UserId;
         List<Guid>? allowedOrgs = null;
-        if (roles.Contains("SUPER_ADMIN") || roles.Contains("VOLUNTEER"))
+        var hideDraft = true;
+
+        if (userId.HasValue)
         {
-            allowedOrgs = null;
-        }
-        else if (roles.Contains("ORGANIZATION_ADMIN"))
-        {
-            // Cho phép xem cây con của đơn vị mình VÀ các đơn vị cấp trên (Root / Ancestors)
-            allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-        }
-        else
-        {
-           throw new UnauthorizedAccessException("Người dùng không có quyền truy cập.");
+            var user = await userRepository.GetByIdWithDetailsAsync(userId.Value, cancellationToken)
+                ?? throw new UnauthorizedAccessException("Người dùng không tồn tại.");
+
+            var roles = user.UserRoles.Select(ur => ur.Role.Code).ToList();
+            if (roles.Contains("SUPER_ADMIN"))
+            {
+                allowedOrgs = null;
+                hideDraft = false;
+            }
+            else if (roles.Contains("ORGANIZATION_ADMIN"))
+            {
+                // Cho phép xem cây con của đơn vị mình
+                allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
+                hideDraft = false;
+            }
+            else if (roles.Contains("VOLUNTEER"))
+            {
+                allowedOrgs = null;
+                hideDraft = true;
+            }
+            else
+            {
+                throw new UnauthorizedAccessException("Người dùng không có quyền truy cập.");
+            }
         }
 
         var query = context.Campaigns.Include(c => c.Organization).AsNoTracking();
@@ -43,7 +54,7 @@ public class GetCampaignsQueryHandler(
             query = query.Where(c => allowedOrgs.Contains(c.OrganizationId));
         }
 
-        if (roles.Contains("VOLUNTEER"))
+        if (hideDraft)
         {
             query = query.Where(c => c.Status != "DRAFT");
         }
