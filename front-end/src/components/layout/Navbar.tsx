@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
 import {
+  Award,
   CalendarHeart,
   Home,
   ClipboardCheck,
@@ -88,6 +89,12 @@ export default function Navbar() {
       to: "/my-registrations",
       label: "Hoạt động của tôi",
       icon: ClipboardCheck,
+      show: isAuthenticated && !isAdmin,
+    },
+    {
+      to: "/my-credits",
+      label: "Ngày công",
+      icon: Award,
       show: isAuthenticated && !isAdmin,
     },
     {

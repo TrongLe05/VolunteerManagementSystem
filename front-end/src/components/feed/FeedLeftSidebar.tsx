@@ -179,7 +179,11 @@ export function FeedLeftSidebar({
               {isVolunteer && (
                 <>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="group rounded-xl border border-success/25 bg-success/10 p-2.5 transition-all hover:shadow-sm">
+                    <Link
+                      to="/my-credits"
+                      className="group rounded-xl border border-success/25 bg-success/10 p-2.5 transition-all hover:shadow-sm hover:border-success/50"
+                      title="Xem thống kê chi tiết ngày công"
+                    >
                       <div className="flex items-center justify-between text-success mb-1">
                         <span className="text-[11px] font-medium text-success">
                           Ngày tích lũy
@@ -192,9 +196,13 @@ export function FeedLeftSidebar({
                           ngày
                         </span>
                       </p>
-                    </div>
+                    </Link>
 
-                    <div className="group rounded-xl border border-primary/20 bg-accent p-2.5 transition-all hover:shadow-sm">
+                    <Link
+                      to="/my-registrations"
+                      className="group rounded-xl border border-primary/20 bg-accent p-2.5 transition-all hover:shadow-sm hover:border-primary/40"
+                      title="Xem danh sách hoạt động đã đăng ký"
+                    >
                       <div className="flex items-center justify-between text-primary mb-1">
                         <span className="text-[11px] font-medium text-accent-foreground">
                           HĐ đăng ký
@@ -207,7 +215,7 @@ export function FeedLeftSidebar({
                           HĐ
                         </span>
                       </p>
-                    </div>
+                    </Link>
                   </div>
 
                   <Button
