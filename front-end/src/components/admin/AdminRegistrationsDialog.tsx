@@ -13,6 +13,7 @@ import {
 } from "@/lib/activity-helpers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Dialog,
   DialogContent,
@@ -253,8 +254,12 @@ export function AdminRegistrationsDialog({
             </Table>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">
-            Chưa có tình nguyện viên nào đăng ký hoạt động này.
+          <div className="rounded-xl border border-border bg-card">
+            <EmptyState
+              icon={<Users />}
+              title="Chưa có tình nguyện viên đăng ký"
+              description="Chưa có hồ sơ đăng ký nào khớp với bộ lọc hiện tại cho hoạt động này."
+            />
           </div>
         )}
       </DialogContent>

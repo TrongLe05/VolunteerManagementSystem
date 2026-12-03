@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
-import { PageHead } from "@/components/blocks/shell/page-chrome";
 import { useDashboardRealtime } from "@/hooks/useDashboardRealtime";
 import { toast } from "@/components/ui/toaster";
 import { AdminTableRowSkeleton } from "@/components/common/Skeletons";
@@ -54,7 +53,6 @@ export function AdminVolunteersTab({
   const [selectedOrgId, setSelectedOrgId] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
   const [isImporting, setIsImporting] = useState(false);
 
   const selectedOrgObj = useMemo(
@@ -73,7 +71,6 @@ export function AdminVolunteersTab({
       });
       setVolunteers(res.items || []);
       setTotalPages(res.totalPages || 1);
-      setTotalCount(res.totalCount || 0);
       onCountChanged?.(res.totalCount || 0);
     } catch {
       setVolunteers([]);
@@ -160,170 +157,171 @@ export function AdminVolunteersTab({
 
   return (
     <div className="space-y-4">
-      <PageHead
-        title={`Hồ sơ Tình nguyện viên (${totalCount})`}
-        description="Tra cứu đoàn viên, liên kết tài khoản qua MSSV, kiểm tra NĐ 13 và Import từ Excel."
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadTemplate}
-              className="gap-1.5"
-            >
-              <Download className="size-4" />
-              Tải file mẫu Excel
-            </Button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <Button
-              size="sm"
-              disabled={isImporting}
-              onClick={handleImportClick}
-              className="gap-1.5"
-            >
-              <FileSpreadsheet className="size-4" />
-              {isImporting ? "Đang Import..." : "Import từ Excel"}
-            </Button>
-          </div>
-        }
-      />
-
-      <Card>
-        <CardContent className="space-y-4 pt-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setPageNumber(1);
-              }}
-              placeholder="Tìm theo Họ tên, MSSV, Mã TNV, Lớp..."
-              className="h-9"
-            />
-
-            <Combobox<Organization>
-              items={organizations}
-              value={selectedOrgObj}
-              onValueChange={(org) => {
-                setSelectedOrgId(org ? org.id : "");
-                setPageNumber(1);
-              }}
-              itemToStringValue={(org) => String(org.id)}
-              itemToStringLabel={(org) => org.name}
-            >
-              <ComboboxInput
-                placeholder="Lọc theo Đơn vị Đoàn - Hội (đích khi Import)"
-                className="w-full"
-                showClear={Boolean(selectedOrgId)}
+      <Card className="border-border bg-card shadow-sm">
+        <CardContent className="p-3.5">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+            <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <Input
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setPageNumber(1);
+                }}
+                placeholder="Tìm theo Họ tên, MSSV, Mã TNV, Lớp..."
+                className="h-9"
               />
-              <ComboboxContent>
-                <ComboboxEmpty>Không tìm thấy đơn vị.</ComboboxEmpty>
-                <ComboboxList>
-                  {(org: Organization) => (
-                    <ComboboxItem key={org.id} value={org}>
-                      {org.name}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
-          </div>
 
-          {!isLoading && volunteers.length === 0 ? (
-            <EmptyState
-              title="Chưa có tình nguyện viên nào"
-              description="Không tìm thấy hồ sơ phù hợp với bộ lọc tìm kiếm. Bạn có thể Import danh sách sinh viên từ file Excel."
-              action={
-                <Button onClick={handleImportClick} size="sm">
-                  <FileSpreadsheet className="size-4 mr-1.5" />
-                  Import file Excel ngay
-                </Button>
-              }
-            />
-          ) : (
-            <div className="rounded-lg border border-border overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Mã TNV</TableHead>
-                    <TableHead>Họ và tên</TableHead>
-                    <TableHead>MSSV / Lớp</TableHead>
-                    <TableHead>Đơn vị Đoàn - Hội</TableHead>
-                    <TableHead>Liên kết TK</TableHead>
-                    <TableHead>Xác thực (NĐ13)</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {isLoading ? (
-                    <AdminTableRowSkeleton columns={6} rows={5} />
-                  ) : (
-                    volunteers.map((vol) => (
-                      <TableRow key={vol.id}>
-                        <TableCell className="font-mono text-xs font-semibold text-primary">
-                          {vol.volunteerCode}
-                        </TableCell>
-                        <TableCell className="font-semibold text-foreground">
-                          <div>{vol.fullName}</div>
-                          {vol.phone && (
-                            <div className="text-xs font-normal text-muted-foreground">
-                              {vol.phone}
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <div className="font-medium text-foreground">
-                            {vol.studentCode || (
-                              <span className="text-warning font-normal italic">
-                                Chưa có MSSV
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-muted-foreground">
-                            {vol.className || "—"}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs max-w-48 truncate">
-                          {vol.organizationName}
-                        </TableCell>
-                        <TableCell>
-                          {vol.userId ? (
-                            <Badge variant="success">Đã liên kết</Badge>
-                          ) : (
-                            <Badge variant="warning">Chờ SV cập nhật</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {vol.consentFaceAuth ? (
-                            <Badge variant="success" className="gap-1">
-                              <ShieldCheck className="size-3" />
-                              Đã đồng ý NĐ13
-                            </Badge>
-                          ) : (
-                            <Badge
-                              variant="secondary"
-                              className="gap-1 text-muted-foreground"
-                            >
-                              <ShieldAlert className="size-3" />
-                              Chưa đồng ý
-                            </Badge>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+              <Combobox<Organization>
+                items={organizations}
+                value={selectedOrgObj}
+                onValueChange={(org) => {
+                  setSelectedOrgId(org ? org.id : "");
+                  setPageNumber(1);
+                }}
+                itemToStringValue={(org) => String(org.id)}
+                itemToStringLabel={(org) => org.name}
+              >
+                <ComboboxInput
+                  placeholder="Lọc theo Đơn vị Đoàn - Hội (đích khi Import)"
+                  className="w-full"
+                  showClear={Boolean(selectedOrgId)}
+                />
+                <ComboboxContent>
+                  <ComboboxEmpty>Không tìm thấy đơn vị.</ComboboxEmpty>
+                  <ComboboxList>
+                    {(org: Organization) => (
+                      <ComboboxItem key={org.id} value={org}>
+                        {org.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
             </div>
-          )}
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadTemplate}
+                className="h-9 gap-1.5"
+              >
+                <Download className="size-4" />
+                Tải file mẫu Excel
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <Button
+                size="sm"
+                disabled={isImporting}
+                onClick={handleImportClick}
+                className="h-9 gap-1.5"
+              >
+                <FileSpreadsheet className="size-4" />
+                {isImporting ? "Đang Import..." : "Import từ Excel"}
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Bảng danh sách tình nguyện viên nằm độc lập bên ngoài Card */}
+      {!isLoading && volunteers.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <EmptyState
+            title="Chưa có tình nguyện viên nào"
+            description="Không tìm thấy hồ sơ phù hợp với bộ lọc tìm kiếm. Bạn có thể Import danh sách sinh viên từ file Excel."
+            action={
+              <Button onClick={handleImportClick} size="sm">
+                <FileSpreadsheet className="size-4 mr-1.5" />
+                Import file Excel ngay
+              </Button>
+            }
+          />
+        </div>
+      ) : (
+        <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-secondary">
+                <TableRow>
+                  <TableHead>Mã TNV</TableHead>
+                  <TableHead>Họ và tên</TableHead>
+                  <TableHead>MSSV / Lớp</TableHead>
+                  <TableHead>Đơn vị Đoàn - Hội</TableHead>
+                  <TableHead>Liên kết TK</TableHead>
+                  <TableHead>Xác thực (NĐ13)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <AdminTableRowSkeleton columns={6} rows={5} />
+                ) : (
+                  volunteers.map((vol) => (
+                    <TableRow key={vol.id}>
+                      <TableCell className="font-mono text-xs font-semibold text-primary">
+                        {vol.volunteerCode}
+                      </TableCell>
+                      <TableCell className="font-semibold text-foreground">
+                        <div>{vol.fullName}</div>
+                        {vol.phone && (
+                          <div className="text-xs font-normal text-muted-foreground">
+                            {vol.phone}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        <div className="font-medium text-foreground">
+                          {vol.studentCode || (
+                            <span className="text-warning font-normal italic">
+                              Chưa có MSSV
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-muted-foreground">
+                          {vol.className || "—"}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-xs max-w-48 truncate">
+                        {vol.organizationName}
+                      </TableCell>
+                      <TableCell>
+                        {vol.userId ? (
+                          <Badge variant="success">Đã liên kết</Badge>
+                        ) : (
+                          <Badge variant="warning">Chờ SV cập nhật</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {vol.consentFaceAuth ? (
+                          <Badge variant="success" className="gap-1">
+                            <ShieldCheck className="size-3" />
+                            Đã đồng ý NĐ13
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant="secondary"
+                            className="gap-1 text-muted-foreground"
+                          >
+                            <ShieldAlert className="size-3" />
+                            Chưa đồng ý
+                          </Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
 
           {totalPages > 1 && (
-            <div className="flex justify-center pt-3">
+            <div className="flex justify-center border-t border-border p-4">
               <Pagination
                 page={pageNumber}
                 pageCount={totalPages}
@@ -331,8 +329,8 @@ export function AdminVolunteersTab({
               />
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      )}
     </div>
   );
 }

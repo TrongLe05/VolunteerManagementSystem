@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import axios from "axios";
 import { format } from "date-fns";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Flag, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
 
 import type { Organization } from "@/types/auth.types";
@@ -11,7 +11,7 @@ import { campaignApi } from "@/api/campaignApi";
 import { getActivityStatusConfig } from "@/lib/activity-helpers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Combobox,
   ComboboxContent,
@@ -31,6 +31,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -41,6 +48,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toaster";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import { AdminTableRowSkeleton } from "@/components/common/Skeletons";
 
 interface AdminCampaignsTabProps {
@@ -90,6 +98,41 @@ export function AdminCampaignsTab({
     null,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Bộ lọc danh sách chiến dịch
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterOrgId, setFilterOrgId] = useState("ALL");
+  const [filterStatus, setFilterStatus] = useState("ALL");
+
+  const filteredCampaigns = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return campaigns.filter((camp) => {
+      if (filterOrgId !== "ALL" && camp.organizationId !== filterOrgId) {
+        return false;
+      }
+      if (
+        filterStatus !== "ALL" &&
+        camp.status?.toUpperCase() !== filterStatus
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = `${camp.name} ${camp.description || ""} ${camp.organizationName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [campaigns, searchTerm, filterOrgId, filterStatus]);
+
+  const hasActiveFilters = Boolean(
+    searchTerm.trim() || filterOrgId !== "ALL" || filterStatus !== "ALL",
+  );
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setFilterOrgId("ALL");
+    setFilterStatus("ALL");
+  };
 
   const [selectedOrg, setSelectedOrg] = useState<Organization | null>(null);
   const [name, setName] = useState("");
@@ -252,111 +295,184 @@ export function AdminCampaignsTab({
   };
 
   return (
-    <>
-      <Card className="border-border bg-card">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-base font-bold text-foreground">
-              Quản lý Chiến dịch Tình nguyện ({campaigns.length})
-            </CardTitle>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Tạo mới, công bố trạng thái (`UPCOMING`, `ONGOING`, `COMPLETED`)
-              cho các chiến dịch của đơn vị.
-            </p>
-          </div>
-          <Button
-            size="sm"
-            onClick={openCreateModal}
-            className="gap-1.5 self-start sm:self-auto"
-          >
-            <Plus className="size-4" />
-            Tạo Chiến dịch mới
-          </Button>
-        </CardHeader>
+    <div className="space-y-4">
+      {/* Card Bộ lọc dữ liệu & Nút tạo chiến dịch mới */}
+      <Card className="border-border bg-card shadow-sm">
+        <CardContent className="p-3.5">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+            <div className="relative flex-1 min-w-0">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle-foreground" />
+              <Input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Tìm tên chiến dịch, mô tả, đơn vị..."
+                className="pl-9 h-9 text-xs sm:text-sm"
+              />
+            </div>
 
-        <CardContent>
-          <div className="rounded-xl border border-border overflow-hidden">
-            <Table>
-              <TableHeader className="bg-secondary">
-                <TableRow>
-                  <TableHead>Tên chiến dịch</TableHead>
-                  <TableHead>Đơn vị tổ chức</TableHead>
-                  <TableHead>Thời gian</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <AdminTableRowSkeleton columns={5} />
-                ) : campaigns.length > 0 ? (
-                  campaigns.map((camp) => {
-                    const statusCfg = getActivityStatusConfig(camp.status);
-                    return (
-                      <TableRow key={camp.id}>
-                        <TableCell className="max-w-64">
-                          <div className="font-semibold text-foreground truncate">
-                            {camp.name}
-                          </div>
-                          {camp.description && (
-                            <div className="text-xs text-muted-foreground truncate">
-                              {camp.description}
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          {camp.organizationName}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          {camp.startDate} → {camp.endDate}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={statusCfg.className}
-                          >
-                            {statusCfg.label}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              size="icon-xs"
-                              variant="ghost"
-                              onClick={() => openEditModal(camp)}
-                              title="Chỉnh sửa chiến dịch"
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <Button
-                              size="icon-xs"
-                              variant="ghost"
-                              onClick={() => handleDelete(camp)}
-                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                              title="Xóa chiến dịch"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={5}
-                      className="py-10 text-center text-muted-foreground"
-                    >
-                      Chưa có chiến dịch nào.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select value={filterOrgId} onValueChange={setFilterOrgId}>
+                <SelectTrigger className="w-full sm:w-52 h-9 text-xs">
+                  <SelectValue placeholder="Tất cả đơn vị" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">Tất cả đơn vị</SelectItem>
+                  {organizations.map((org) => (
+                    <SelectItem key={org.id} value={org.id}>
+                      {org.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger className="w-full sm:w-44 h-9 text-xs">
+                  <SelectValue placeholder="Tất cả trạng thái" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
+                  <SelectItem value="DRAFT">Bản nháp</SelectItem>
+                  <SelectItem value="UPCOMING">Sắp diễn ra</SelectItem>
+                  <SelectItem value="ONGOING">Đang diễn ra</SelectItem>
+                  <SelectItem value="COMPLETED">Đã hoàn thành</SelectItem>
+                  <SelectItem value="CANCELLED">Đã hủy</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {hasActiveFilters && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={resetFilters}
+                  className="h-9 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0 cursor-pointer"
+                  title="Xóa tất cả bộ lọc"
+                >
+                  <X className="size-4" />
+                </Button>
+              )}
+
+              <Button
+                size="sm"
+                onClick={openCreateModal}
+                className="h-9 gap-1.5 shrink-0 sm:ml-auto"
+              >
+                <Plus className="size-4" />
+                Tạo Chiến dịch mới
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Bảng danh sách chiến dịch nằm độc lập bên ngoài Card */}
+      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader className="bg-secondary">
+              <TableRow>
+                <TableHead>Tên chiến dịch</TableHead>
+                <TableHead>Đơn vị tổ chức</TableHead>
+                <TableHead>Thời gian</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <AdminTableRowSkeleton columns={5} />
+              ) : filteredCampaigns.length > 0 ? (
+                filteredCampaigns.map((camp) => {
+                  const statusCfg = getActivityStatusConfig(camp.status);
+                  return (
+                    <TableRow key={camp.id}>
+                      <TableCell className="max-w-64">
+                        <div className="font-semibold text-foreground truncate">
+                          {camp.name}
+                        </div>
+                        {camp.description && (
+                          <div className="text-xs text-muted-foreground truncate">
+                            {camp.description}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {camp.organizationName}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {camp.startDate} → {camp.endDate}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className={statusCfg.className}
+                        >
+                          {statusCfg.label}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            size="icon-xs"
+                            variant="ghost"
+                            onClick={() => openEditModal(camp)}
+                            title="Chỉnh sửa chiến dịch"
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button
+                            size="icon-xs"
+                            variant="ghost"
+                            onClick={() => handleDelete(camp)}
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            title="Xóa chiến dịch"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} className="p-0">
+                    <EmptyState
+                      icon={<Flag />}
+                      title={
+                        hasActiveFilters
+                          ? "Không tìm thấy chiến dịch phù hợp"
+                          : "Chưa có chiến dịch nào"
+                      }
+                      description={
+                        hasActiveFilters
+                          ? "Hãy thử thay đổi từ khóa hoặc xóa bộ lọc hiện tại."
+                          : "Tạo chiến dịch tình nguyện mới để bắt đầu tổ chức các hoạt động cho đơn vị."
+                      }
+                      action={
+                        hasActiveFilters ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={resetFilters}
+                          >
+                            Xóa bộ lọc
+                          </Button>
+                        ) : (
+                          <Button size="sm" onClick={openCreateModal} className="gap-1.5">
+                            <Plus className="size-4" />
+                            Tạo Chiến dịch mới
+                          </Button>
+                        )
+                      }
+                    />
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
 
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="sm:max-w-lg">
@@ -500,6 +616,6 @@ export function AdminCampaignsTab({
         variant="destructive"
         onConfirm={handleConfirmDelete}
       />
-    </>
+    </div>
   );
 }

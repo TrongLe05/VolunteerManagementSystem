@@ -34,7 +34,7 @@ export interface DashboardWidgetProps {
 /** Menu of the reference widgets: reload, options, hide. */
 export const defaultWidgetMenu: DashboardWidgetMenuItem[] = [
   { id: "reload", label: "Tải lại", icon: <RefreshCw /> },
-  { id: "options", label: "Tùy chọn…", icon: <SlidersHorizontal /> },
+  { id: "options", label: "Tùy chỉnh bố cục", icon: <SlidersHorizontal /> },
   { id: "hide", label: "Ẩn widget này", icon: <EyeOff />, destructive: true, separatorBefore: true },
 ]
 

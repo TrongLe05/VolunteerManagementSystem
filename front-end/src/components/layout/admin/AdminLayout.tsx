@@ -18,7 +18,6 @@ import {
 
 import { useAuth } from "@/context/AuthContext";
 import { dashboardSignalR } from "@/services/dashboardSignalR";
-import { Badge } from "@/components/ui/badge";
 import {
   AppShell,
   ShellIconButton,
@@ -90,17 +89,10 @@ export function AdminLayout() {
 
   const isSuperAdmin = hasRole(["SUPER_ADMIN"]);
   const [menuExpanded, setMenuExpanded] = useState(true);
-  const [isRealtimeConnected, setIsRealtimeConnected] = useState(dashboardSignalR.isConnected());
 
-  // Khởi động kết nối SignalR thời gian thực và theo dõi trạng thái
+  // Khởi động kết nối SignalR thời gian thực
   useEffect(() => {
-    dashboardSignalR.start().then(() => {
-      setIsRealtimeConnected(dashboardSignalR.isConnected());
-    });
-    const interval = setInterval(() => {
-      setIsRealtimeConnected(dashboardSignalR.isConnected());
-    }, 3000);
-    return () => clearInterval(interval);
+    dashboardSignalR.start();
   }, []);
 
   const handleLogout = async () => {
@@ -270,35 +262,6 @@ export function AdminLayout() {
   // Toolbar góc phải trên cùng
   const toolbar = (
     <div className="flex items-center gap-1.5 mr-1">
-      <span
-        className={`hidden md:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold border ${
-          isRealtimeConnected
-            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-            : "bg-amber-50 text-amber-700 border-amber-200"
-        }`}
-        title={
-          isRealtimeConnected
-            ? "Đang đồng bộ dữ liệu thời gian thực qua SignalR"
-            : "Chưa kết nối SignalR (Đang kết nối lại...)"
-        }
-      >
-        <span
-          className={`size-2 rounded-full ${
-            isRealtimeConnected
-              ? "bg-emerald-500 animate-pulse"
-              : "bg-amber-500"
-          }`}
-        />
-        {isRealtimeConnected ? "Real-time" : "Đang kết nối..."}
-      </span>
-
-      <Badge
-        variant="outline"
-        className="hidden lg:inline-flex text-[11px] font-semibold text-blue-700 bg-blue-50 border-blue-200 mr-1"
-      >
-        {isSuperAdmin ? "SUPER_ADMIN" : "ORGANIZATION_ADMIN"}
-      </Badge>
-
       <ShellIconButton
         label="Về Bảng tin sinh viên"
         onClick={() => navigate("/")}

@@ -38,6 +38,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { toast } from "@/components/ui/toaster";
 import { AdminAuditLogDetailDialog } from "@/components/admin/AdminAuditLogDetailDialog";
+import { AdminTableRowSkeleton } from "@/components/common/Skeletons";
 
 const ENTITY_OPTIONS = [
   { value: "ALL", label: "Tất cả thực thể" },
@@ -227,46 +228,10 @@ export function AdminAuditLogsTab() {
 
   return (
     <div className="space-y-4">
-      {/* Header Giới thiệu & Thống kê */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-card p-4 rounded-xl border border-border shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="size-10 rounded-lg bg-accent border border-primary/20 flex items-center justify-center text-primary">
-            <FileClock className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-base font-bold text-foreground flex items-center gap-2">
-              Nhật ký hệ thống (Audit Trail)
-              <Badge variant="violet" className="text-[11px]">
-                SUPER_ADMIN ONLY
-              </Badge>
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Theo dõi lịch sử thêm, sửa, xoá và giám sát an ninh toàn bộ các
-              thực thể trên hệ thống.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 self-end sm:self-auto">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchLogs}
-            disabled={isLoading}
-            className="h-8 gap-1.5 text-xs"
-          >
-            <RefreshCw
-              className={`size-3.5 ${isLoading ? "animate-spin text-primary" : ""}`}
-            />
-            Làm mới
-          </Button>
-        </div>
-      </div>
-
       {/* Card Bộ lọc */}
-      <Card>
-        <CardContent className="p-4 space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+      <Card className="border-border bg-card shadow-sm">
+        <CardContent className="p-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
             {/* Search */}
             <div className="relative sm:col-span-2 lg:col-span-3">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-subtle-foreground" />
@@ -394,15 +359,26 @@ export function AdminAuditLogsTab() {
                   <X className="size-4" />
                 </Button>
               )}
+              <Button
+                variant="outline"
+                size="icon-sm"
+                onClick={fetchLogs}
+                disabled={isLoading}
+                className="h-9 w-9 shrink-0 text-muted-foreground"
+                title="Làm mới"
+              >
+                <RefreshCw
+                  className={`size-4 ${isLoading ? "animate-spin text-primary" : ""}`}
+                />
+              </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Danh sách dữ liệu bảng */}
-      <Card>
-        <CardContent className="p-0 overflow-hidden">
-          <div className="overflow-x-auto">
+      {/* Danh sách dữ liệu bảng nằm độc lập bên ngoài Card */}
+      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
             <Table>
               <TableHeader className="bg-secondary border-b">
                 <TableRow>
@@ -431,14 +407,7 @@ export function AdminAuditLogsTab() {
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="h-44 text-center">
-                      <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground text-xs">
-                        <RefreshCw className="size-5 animate-spin text-primary" />
-                        <span>Đang tải nhật ký kiểm toán...</span>
-                      </div>
-                    </TableCell>
-                  </TableRow>
+                  <AdminTableRowSkeleton columns={7} rows={6} />
                 ) : logs.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} className="h-44">
@@ -572,8 +541,7 @@ export function AdminAuditLogsTab() {
               />
             </div>
           )}
-        </CardContent>
-      </Card>
+      </div>
 
       {/* Dialog chi tiết thay đổi */}
       <AdminAuditLogDetailDialog

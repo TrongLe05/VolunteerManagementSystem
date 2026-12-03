@@ -31,6 +31,13 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Table,
@@ -41,6 +48,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "@/components/ui/toaster";
+import { AdminTableRowSkeleton } from "@/components/common/Skeletons";
 
 const STATUS_TABS = [
   { value: "PENDING", label: "Chờ xử lý" },
@@ -174,108 +182,87 @@ export function AdminSuspiciousAttendancesTab() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-card p-4 rounded-xl border border-border shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="size-10 rounded-lg bg-warning/10 border border-warning/20 flex items-center justify-center text-warning">
-            <ShieldAlert className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-base font-bold text-foreground">
-              Nghi vấn điểm danh
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Các lượt điểm danh ngoài bán kính GPS cho phép cần cán bộ đối chiếu
-              ảnh selfie và vị trí để duyệt hoặc từ chối.
-            </p>
-          </div>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={fetchData}
-          disabled={isLoading}
-          className="h-8 gap-1.5 text-xs self-end sm:self-auto"
-        >
-          <RefreshCw
-            className={`size-3.5 ${isLoading ? "animate-spin text-primary" : ""}`}
-          />
-          Làm mới
-        </Button>
-      </div>
-
-      {/* Bộ lọc */}
-      <Card>
-        <CardContent className="p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-1.5">
-            {STATUS_TABS.map((tab) => (
-              <button
-                key={tab.value}
-                type="button"
-                onClick={() => {
-                  setStatusFilter(tab.value);
+      {/* Card Bộ lọc */}
+      <Card className="border-border bg-card shadow-sm">
+        <CardContent className="p-3.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="relative flex-1 min-w-0">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-subtle-foreground" />
+              <Input
+                placeholder="Tìm tên TNV, MSSV, tên hoạt động..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
                   setPage(1);
                 }}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  statusFilter === tab.value
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
+                className="pl-9 h-9 text-xs sm:text-sm"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <Select
+                value={statusFilter}
+                onValueChange={(val) => {
+                  setStatusFilter(val);
+                  setPage(1);
+                }}
               >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-          <div className="relative w-full lg:w-80">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-subtle-foreground" />
-            <Input
-              placeholder="Tìm tên TNV, MSSV, tên hoạt động..."
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setPage(1);
-              }}
-              className="pl-9 h-9 text-xs"
-            />
+                <SelectTrigger className="w-full sm:w-48 h-9 text-xs">
+                  <SelectValue placeholder="Trạng thái xử lý" />
+                </SelectTrigger>
+                <SelectContent>
+                  {STATUS_TABS.map((tab) => (
+                    <SelectItem key={tab.value} value={tab.value}>
+                      {tab.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={fetchData}
+                disabled={isLoading}
+                className="h-9 gap-1.5 text-xs shrink-0"
+              >
+                <RefreshCw
+                  className={`size-3.5 ${isLoading ? "animate-spin text-primary" : ""}`}
+                />
+                Làm mới
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Bảng */}
-      <Card>
-        <CardContent className="p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader className="bg-secondary border-b">
-                <TableRow>
-                  <TableHead className="text-xs font-semibold">
-                    Tình nguyện viên
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold">
-                    Hoạt động & Phiên
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold">
-                    Bằng chứng
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold">
-                    Trạng thái
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold text-right">
-                    Thao tác
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="h-44 text-center">
-                      <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground text-xs">
-                        <Loader2 className="size-5 animate-spin text-primary" />
-                        <span>Đang tải danh sách nghi vấn...</span>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : items.length === 0 ? (
+      {/* Bảng nằm độc lập bên ngoài Card */}
+      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader className="bg-secondary border-b">
+              <TableRow>
+                <TableHead className="text-xs font-semibold">
+                  Tình nguyện viên
+                </TableHead>
+                <TableHead className="text-xs font-semibold">
+                  Hoạt động & Phiên
+                </TableHead>
+                <TableHead className="text-xs font-semibold">
+                  Bằng chứng
+                </TableHead>
+                <TableHead className="text-xs font-semibold">
+                  Trạng thái
+                </TableHead>
+                <TableHead className="text-xs font-semibold text-right">
+                  Thao tác
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <AdminTableRowSkeleton columns={5} rows={5} />
+              ) : items.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="h-44">
                       <EmptyState
@@ -412,8 +399,7 @@ export function AdminSuspiciousAttendancesTab() {
               />
             </div>
           )}
-        </CardContent>
-      </Card>
+      </div>
 
       {/* Dialog xem bằng chứng & duyệt */}
       <Dialog

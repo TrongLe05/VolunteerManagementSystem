@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 
 import { dashboardApi } from "@/api/dashboardApi";
 import type {
@@ -12,7 +13,6 @@ import type {
 import { formatDateTimeVN } from "@/lib/activity-helpers";
 import { useDashboardRealtime } from "@/hooks/useDashboardRealtime";
 import { AdminRegistrationsDialog } from "@/components/admin/AdminRegistrationsDialog";
-import { PageHead } from "@/components/blocks/shell/page-chrome";
 import { Button } from "@/components/ui/button";
 import { AdminDashboardSkeleton } from "@/components/common/Skeletons";
 import {
@@ -20,8 +20,19 @@ import {
   type DashboardNotification,
   type DashboardScheduleEvent,
   type DashboardWeekLeader,
+  type DashboardWidgetId,
   type StatCardProps,
 } from "@/components/blocks/dashboard";
+
+function getDateParamForWeekOffset(offsetWeeks: number): string | undefined {
+  if (offsetWeeks === 0) return undefined;
+  const target = new Date();
+  target.setDate(target.getDate() + offsetWeeks * 7);
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, "0");
+  const d = String(target.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export function AdminOverviewPage() {
   const navigate = useNavigate();
@@ -32,6 +43,12 @@ export function AdminOverviewPage() {
     [],
   );
   const [schedule, setSchedule] = useState<DashboardSchedule | null>(null);
+  const [todaySchedule, setTodaySchedule] = useState<DashboardSchedule | null>(
+    null,
+  );
+  const [weekOffset, setWeekOffset] = useState(0);
+  const weekOffsetRef = useRef(0);
+  const [isWeekLoading, setIsWeekLoading] = useState(false);
 
   const [reviewActivity, setReviewActivity] = useState<{
     id: string;
@@ -40,22 +57,57 @@ export function AdminOverviewPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
 
+  const fetchWeekSchedule = useCallback(async (offset: number) => {
+    setIsWeekLoading(true);
+    try {
+      const data = await dashboardApi.getSchedule(
+        getDateParamForWeekOffset(offset),
+      );
+      setSchedule(data);
+      if (offset === 0) {
+        setTodaySchedule(data);
+      }
+      return data;
+    } catch {
+      toast.error("Không thể tải lịch hoạt động tuần");
+      return null;
+    } finally {
+      setIsWeekLoading(false);
+    }
+  }, []);
+
   const fetchOverview = useCallback(async () => {
     setIsLoading(true);
     try {
+      const currentOffset = weekOffsetRef.current;
+      const dateParam = getDateParamForWeekOffset(currentOffset);
+      const requests = [
+        dashboardApi.getSummary(),
+        dashboardApi.getTrends(6),
+        dashboardApi.getPendingApprovals(5),
+        dashboardApi.getSchedule(dateParam),
+      ] as const;
+
       const [summaryRes, trendsRes, pendingRes, scheduleRes] =
-        await Promise.allSettled([
-          dashboardApi.getSummary(),
-          dashboardApi.getTrends(6),
-          dashboardApi.getPendingApprovals(5),
-          dashboardApi.getSchedule(),
-        ]);
+        await Promise.allSettled(requests);
 
       if (summaryRes.status === "fulfilled") setSummary(summaryRes.value);
       if (trendsRes.status === "fulfilled") setTrends(trendsRes.value);
       if (pendingRes.status === "fulfilled")
         setPendingItems(pendingRes.value || []);
-      if (scheduleRes.status === "fulfilled") setSchedule(scheduleRes.value);
+      if (scheduleRes.status === "fulfilled") {
+        setSchedule(scheduleRes.value);
+        if (currentOffset === 0) {
+          setTodaySchedule(scheduleRes.value);
+        }
+      }
+
+      if (currentOffset !== 0) {
+        dashboardApi
+          .getSchedule()
+          .then((todayRes) => setTodaySchedule(todayRes))
+          .catch(() => {});
+      }
     } catch {
       // Ignore
     } finally {
@@ -67,6 +119,67 @@ export function AdminOverviewPage() {
   useEffect(() => {
     fetchOverview();
   }, [fetchOverview]);
+
+  const handleWeekChange = useCallback(
+    (nextOffset: number) => {
+      weekOffsetRef.current = nextOffset;
+      setWeekOffset(nextOffset);
+      void fetchWeekSchedule(nextOffset);
+    },
+    [fetchWeekSchedule],
+  );
+
+  const handleReloadWidget = useCallback(
+    async (id: DashboardWidgetId) => {
+      try {
+        switch (id) {
+          case "stats": {
+            const data = await dashboardApi.getSummary();
+            setSummary(data);
+            toast.success("Đã tải lại chỉ số tổng quan");
+            break;
+          }
+          case "chart": {
+            const data = await dashboardApi.getTrends(6);
+            setTrends(data);
+            toast.success("Đã tải lại biểu đồ xu hướng");
+            break;
+          }
+          case "pending": {
+            const data = await dashboardApi.getPendingApprovals(5);
+            setPendingItems(data || []);
+            toast.success("Đã tải lại danh sách chờ xử lý");
+            break;
+          }
+          case "week": {
+            const data = await fetchWeekSchedule(weekOffset);
+            if (data) toast.success("Đã tải lại lịch hoạt động tuần");
+            break;
+          }
+          case "today": {
+            const data = await dashboardApi.getSchedule();
+            setTodaySchedule(data);
+            if (weekOffset === 0) setSchedule(data);
+            toast.success("Đã tải lại lịch hôm nay");
+            break;
+          }
+          case "notifications": {
+            const [pendingData, todayDataRes] = await Promise.all([
+              dashboardApi.getPendingApprovals(5),
+              dashboardApi.getSchedule(),
+            ]);
+            setPendingItems(pendingData || []);
+            setTodaySchedule(todayDataRes);
+            toast.success("Đã tải lại thông báo");
+            break;
+          }
+        }
+      } catch {
+        toast.error("Không thể tải lại dữ liệu widget");
+      }
+    },
+    [fetchWeekSchedule, weekOffset],
+  );
 
   useDashboardRealtime({
     onActivityChanged: fetchOverview,
@@ -183,17 +296,27 @@ export function AdminOverviewPage() {
     };
   }, [schedule]);
 
-  // 5. Lịch hôm nay từ ngày today trong weekData
+  // 5. Lịch hôm nay từ ngày today trong todaySchedule (luôn giữ đúng hôm nay kể cả khi xem tuần khác)
   const todayData = useMemo(() => {
-    const todayObj = weekData.days.find((d) => d.today);
+    const source = todaySchedule ?? schedule;
+    const todayObj = source?.days.find((d) => d.today);
     const dateLabel = todayObj ? todayObj.date : "Hôm nay";
-    const events: DashboardScheduleEvent[] = todayObj ? todayObj.events : [];
+    const events: DashboardScheduleEvent[] = (todayObj?.events ?? []).map(
+      (ev) => ({
+        id: ev.id,
+        time: ev.time,
+        title: ev.title,
+        place: ev.place,
+        leaderId: "all",
+        session: ev.session,
+      }),
+    );
 
     return {
       dateLabel,
       events,
     };
-  }, [weekData]);
+  }, [todaySchedule, schedule]);
 
   // 6. Thông báo nhanh từ danh sách đơn chờ duyệt & lịch tuần
   const notifications: DashboardNotification[] = useMemo(() => {
@@ -237,25 +360,21 @@ export function AdminOverviewPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <PageHead
-        title="Báo cáo Tổng quan Quản trị Đoàn - Hội"
-        description="Đại học Đồng Tháp (DThU) • Bảng điều khiển Quản trị viên & Cán bộ Đoàn"
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchOverview}
-            disabled={isLoading}
-            className="gap-1.5"
-          >
-            <RefreshCw
-              className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
-            />
-            Làm mới số liệu
-          </Button>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={fetchOverview}
+          disabled={isLoading}
+          className="gap-1.5"
+        >
+          <RefreshCw
+            className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
+          />
+          Làm mới số liệu
+        </Button>
+      </div>
 
       {isInitialLoading ? (
         <AdminDashboardSkeleton />
@@ -273,7 +392,11 @@ export function AdminOverviewPage() {
           week={weekData}
           today={todayData}
           notifications={notifications}
-          onReloadWidget={() => fetchOverview()}
+          onWeekPrev={() => handleWeekChange(weekOffset - 1)}
+          onWeekNext={() => handleWeekChange(weekOffset + 1)}
+          onWeekToday={weekOffset !== 0 ? () => handleWeekChange(0) : undefined}
+          weekLoading={isWeekLoading}
+          onReloadWidget={handleReloadWidget}
           onViewAllNotifications={() => navigate("/admin/activities")}
         />
       )}

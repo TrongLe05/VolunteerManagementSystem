@@ -2,16 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import {
   Building2,
-  CheckCircle2,
   KeyRound,
   Lock,
   Pencil,
   Plus,
   RefreshCw,
   Search,
-  ShieldCheck,
   Unlock,
-  UserCog,
   Users,
 } from "lucide-react";
 
@@ -52,6 +49,7 @@ import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { toast } from "@/components/ui/toaster";
 import { AdminUserFormDialog } from "@/components/admin/AdminUserFormDialog";
 import { AdminResetPasswordDialog } from "@/components/admin/AdminResetPasswordDialog";
+import { AdminTableRowSkeleton } from "@/components/common/Skeletons";
 
 interface AdminUsersTabProps {
   organizations: Organization[];
@@ -76,7 +74,6 @@ export function AdminUsersTab({
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
 
   // Dialog states
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -123,7 +120,6 @@ export function AdminUsersTab({
 
       setUsers(res.items || []);
       setTotalPages(res.totalPages || 1);
-      setTotalCount(res.totalCount || 0);
       onCountChanged?.(res.totalCount || 0);
     } catch (err) {
       console.error("Lỗi khi tải danh sách người dùng:", err);
@@ -193,128 +189,14 @@ export function AdminUsersTab({
     }
   };
 
-  // Helper stats
-  const activeCount = useMemo(
-    () => users.filter((u) => u.isActive).length,
-    [users],
-  );
-  const lockedCount = useMemo(
-    () => users.filter((u) => !u.isActive).length,
-    [users],
-  );
-
   return (
-    <div className="space-y-6">
-      {/* 1. Tiêu đề tab & Nút thao tác */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-            <UserCog className="size-6 text-primary" />
-            Quản lý Tài khoản & Phân quyền
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Quản lý tài khoản cán bộ Đoàn - Hội, quản trị viên và tình nguyện
-            viên trong hệ thống
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchUsers}
-            disabled={isLoading}
-            className="gap-1.5 text-xs text-muted-foreground"
-          >
-            <RefreshCw
-              className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
-            />
-            Làm mới
-          </Button>
-
-          <Button
-            size="sm"
-            onClick={handleOpenCreate}
-            className="gap-1.5 shadow-sm text-xs font-semibold"
-          >
-            <Plus className="size-4" />
-            Thêm tài khoản mới
-          </Button>
-        </div>
-      </div>
-
-      {/* 2. Thẻ thống kê nhanh */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-accent p-2.5 text-primary shrink-0">
-              <Users className="size-5" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">
-                Tổng tài khoản
-              </p>
-              <p className="text-xl font-bold text-foreground">{totalCount}</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-chart-4/10 p-2.5 text-chart-4 shrink-0">
-              <ShieldCheck className="size-5" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">
-                Cán bộ / Quản trị
-              </p>
-              <p className="text-xl font-bold text-chart-4">
-                {
-                  users.filter((u) => u.roles.some((r) => r.includes("ADMIN")))
-                    .length
-                }
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-success/10 p-2.5 text-success shrink-0">
-              <CheckCircle2 className="size-5" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">
-                Đang hoạt động
-              </p>
-              <p className="text-xl font-bold text-success">
-                {activeCount}{" "}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="rounded-xl bg-destructive/10 p-2.5 text-destructive shrink-0">
-              <Lock className="size-5" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">
-                Đã bị khóa
-              </p>
-              <p className="text-xl font-bold text-destructive">{lockedCount}</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* 3. Bộ lọc tìm kiếm */}
-      <Card className="border-border shadow-sm">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="space-y-4">
+      {/* Card Bộ lọc tìm kiếm & Nút thao tác */}
+      <Card className="border-border bg-card shadow-sm">
+        <CardContent className="p-3.5 space-y-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
             {/* Tìm kiếm theo tên / email / MSSV */}
-            <div className="relative">
+            <div className="relative sm:col-span-2 lg:col-span-3">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-subtle-foreground" />
               <Input
                 placeholder="Tìm username, họ tên, email, MSSV..."
@@ -323,12 +205,12 @@ export function AdminUsersTab({
                   setSearchTerm(e.target.value);
                   setPageNumber(1);
                 }}
-                className="pl-9 text-xs sm:text-sm"
+                className="pl-9 h-9 text-xs sm:text-sm"
               />
             </div>
 
             {/* Lọc theo đơn vị tổ chức */}
-            <div>
+            <div className="lg:col-span-3">
               <Combobox
                 value={selectedOrgObj}
                 onValueChange={(val) => {
@@ -354,7 +236,7 @@ export function AdminUsersTab({
             </div>
 
             {/* Lọc theo vai trò */}
-            <div>
+            <div className="lg:col-span-2">
               <Select
                 value={selectedRole}
                 onValueChange={(val) => {
@@ -362,7 +244,7 @@ export function AdminUsersTab({
                   setPageNumber(1);
                 }}
               >
-                <SelectTrigger className="w-full text-xs sm:text-sm">
+                <SelectTrigger className="w-full h-9 text-xs">
                   <SelectValue placeholder="Vai trò" />
                 </SelectTrigger>
                 <SelectContent>
@@ -383,7 +265,7 @@ export function AdminUsersTab({
             </div>
 
             {/* Lọc theo trạng thái */}
-            <div>
+            <div className="lg:col-span-2">
               <Select
                 value={selectedStatus}
                 onValueChange={(val) => {
@@ -391,7 +273,7 @@ export function AdminUsersTab({
                   setPageNumber(1);
                 }}
               >
-                <SelectTrigger className="w-full text-xs sm:text-sm">
+                <SelectTrigger className="w-full h-9 text-xs">
                   <SelectValue placeholder="Trạng thái" />
                 </SelectTrigger>
                 <SelectContent>
@@ -401,12 +283,37 @@ export function AdminUsersTab({
                 </SelectContent>
               </Select>
             </div>
+
+            {/* Nút hành động */}
+            <div className="sm:col-span-2 lg:col-span-2 flex items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                size="icon-sm"
+                onClick={fetchUsers}
+                disabled={isLoading}
+                className="h-9 w-9 shrink-0 text-muted-foreground"
+                title="Làm mới"
+              >
+                <RefreshCw
+                  className={`size-4 ${isLoading ? "animate-spin" : ""}`}
+                />
+              </Button>
+
+              <Button
+                size="sm"
+                onClick={handleOpenCreate}
+                className="h-9 gap-1.5 shadow-sm text-xs font-semibold shrink-0"
+              >
+                <Plus className="size-4" />
+                Thêm tài khoản
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* 4. Bảng danh sách tài khoản */}
-      <Card className="border-border shadow-sm overflow-hidden">
+      {/* 4. Bảng danh sách tài khoản nằm độc lập bên ngoài Card */}
+      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader className="bg-secondary">
@@ -421,16 +328,7 @@ export function AdminUsersTab({
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell colSpan={6} className="h-14 text-center">
-                      <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                        <RefreshCw className="size-4 animate-spin text-primary" />
-                        Đang tải danh sách tài khoản...
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
+                <AdminTableRowSkeleton columns={6} rows={5} />
               ) : users.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-44 text-center">
@@ -619,7 +517,7 @@ export function AdminUsersTab({
             />
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Modal Tạo/Sửa tài khoản */}
       <AdminUserFormDialog

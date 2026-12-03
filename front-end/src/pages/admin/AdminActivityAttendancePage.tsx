@@ -27,6 +27,7 @@ import type {
 import { formatDateTimeVN } from "@/lib/activity-helpers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -738,18 +739,16 @@ export function AdminActivityAttendancePage() {
                 </TableRow>
               ) : filteredVolunteers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-12">
-                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                      <Users className="size-8 text-muted-foreground/40" />
-                      <p className="text-sm font-semibold">
-                        Không tìm thấy tình nguyện viên nào
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {searchTerm
+                  <TableCell colSpan={6} className="p-0">
+                    <EmptyState
+                      icon={<Users />}
+                      title="Không tìm thấy tình nguyện viên nào"
+                      description={
+                        searchTerm
                           ? "Không có sinh viên nào phù hợp với từ khóa tìm kiếm."
-                          : "Hoạt động này chưa có sinh viên nào đăng ký."}
-                      </p>
-                    </div>
+                          : "Hoạt động này chưa có sinh viên nào đăng ký."
+                      }
+                    />
                   </TableCell>
                 </TableRow>
               ) : (
