@@ -24,6 +24,7 @@ import {
 import { FeedLeftSidebar } from "@/components/feed/FeedLeftSidebar";
 import { FeedRightSidebar } from "@/components/feed/FeedRightSidebar";
 import { GuestHeroBanner } from "@/components/feed/GuestHeroBanner";
+import { GuestLandingSections } from "@/components/feed/GuestLandingSections";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { isCompletedBothAttendanceSessions } from "@/lib/activity-helpers";
@@ -164,112 +165,119 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-frame pb-12">
-      {!isAuthenticated && (
-        <GuestHeroBanner
-          campaignCount={campaigns.length}
-          activityCount={activities.length}
-          organizationCount={organizations.length}
-        />
-      )}
-
-      <div className="mx-auto max-w-8xl px-4 pt-6 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-x-10">
-          <FeedLeftSidebar
-            isAuthenticated={isAuthenticated}
-            isVolunteer={isVolunteer}
-            user={user}
-            profile={profile}
-            totalDays={volunteerStats.totalDays}
-            totalRegistered={volunteerStats.totalRegistered}
-            organizations={organizations}
-            selectedOrgId={selectedOrgId}
-            onSelectOrg={setSelectedOrgId}
+      {!isAuthenticated ? (
+        <>
+          <GuestHeroBanner
+            campaignCount={campaigns.length}
+            activityCount={activities.length}
+            organizationCount={organizations.length}
           />
-
-          <section className="space-y-4 lg:col-span-6">
-            {/* Thanh Story hoạt động tình nguyện phong cách Facebook */}
-            {!searchTerm &&
-              (isLoading ? (
-                <VolunteerStoriesSkeleton />
-              ) : activities.length > 0 ? (
-                <VolunteerStoriesBar activities={activities} />
-              ) : null)}
-
-            {searchTerm && (
-              <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-accent px-4 py-2.5 text-xs text-accent-foreground shadow-sm">
-                <span>
-                  Kết quả tìm kiếm cho từ khóa:{" "}
-                  <strong className="font-semibold text-foreground">
-                    "{searchTerm}"
-                  </strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = new URLSearchParams(searchParams);
-                    next.delete("q");
-                    setSearchParams(next, { replace: true });
-                  }}
-                  className="font-medium text-primary hover:underline cursor-pointer"
-                >
-                  Xóa bộ lọc tìm kiếm
-                </button>
-              </div>
-            )}
-
-            {isLoading ? (
-              <div className="space-y-4">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <ActivityPostCardSkeleton key={i} />
-                ))}
-              </div>
-            ) : activities.length > 0 ? (
-              <div className="space-y-4">
-                {activities.map((activity) => (
-                  <ActivityPostCard
-                    key={activity.id}
-                    activity={activity}
-                    registrationStatus={registrationMap.get(activity.id)}
-                    onRegistrationChanged={() => {
-                      fetchFeedData();
-                      fetchVolunteerContext();
-                    }}
-                  />
-                ))}
-              </div>
-            ) : (
-              <Card className="border-border bg-card py-12">
-                <CardContent className="flex flex-col items-center justify-center gap-3 text-center">
-                  <div className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
-                    <Compass className="size-6" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="font-bold text-foreground">
-                      Chưa có bài viết hoạt động nào phù hợp
-                    </h3>
-                    <p className="text-xs text-muted-foreground max-w-sm">
-                      Hiện chưa có hoạt động nào khớp với bộ lọc hoặc cơ sở Đoàn
-                      chưa đăng tải hoạt động mới.
-                    </p>
-                  </div>
-                  {hasActiveFilters && (
-                    <Button variant="outline" size="sm" onClick={resetFilters}>
-                      Xem lại tất cả hoạt động
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-          </section>
-
-          <FeedRightSidebar
+          <GuestLandingSections
             campaigns={campaigns}
-            selectedCampaignId={selectedCampaignId}
-            onSelectCampaign={setSelectedCampaignId}
+            activities={activities}
             isLoading={isLoading}
           />
+        </>
+      ) : (
+        <div className="mx-auto max-w-8xl px-4 pt-6 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-x-10">
+            <FeedLeftSidebar
+              isAuthenticated={isAuthenticated}
+              isVolunteer={isVolunteer}
+              user={user}
+              profile={profile}
+              totalDays={volunteerStats.totalDays}
+              totalRegistered={volunteerStats.totalRegistered}
+              organizations={organizations}
+              selectedOrgId={selectedOrgId}
+              onSelectOrg={setSelectedOrgId}
+            />
+
+            <section className="space-y-4 lg:col-span-6">
+              {/* Thanh Story hoạt động tình nguyện phong cách Facebook */}
+              {!searchTerm &&
+                (isLoading ? (
+                  <VolunteerStoriesSkeleton />
+                ) : activities.length > 0 ? (
+                  <VolunteerStoriesBar activities={activities} />
+                ) : null)}
+
+              {searchTerm && (
+                <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-accent px-4 py-2.5 text-xs text-accent-foreground shadow-sm">
+                  <span>
+                    Kết quả tìm kiếm cho từ khóa:{" "}
+                    <strong className="font-semibold text-foreground">
+                      "{searchTerm}"
+                    </strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = new URLSearchParams(searchParams);
+                      next.delete("q");
+                      setSearchParams(next, { replace: true });
+                    }}
+                    className="font-medium text-primary hover:underline cursor-pointer"
+                  >
+                    Xóa bộ lọc tìm kiếm
+                  </button>
+                </div>
+              )}
+
+              {isLoading ? (
+                <div className="space-y-4">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <ActivityPostCardSkeleton key={i} />
+                  ))}
+                </div>
+              ) : activities.length > 0 ? (
+                <div className="space-y-4">
+                  {activities.map((activity) => (
+                    <ActivityPostCard
+                      key={activity.id}
+                      activity={activity}
+                      registrationStatus={registrationMap.get(activity.id)}
+                      onRegistrationChanged={() => {
+                        fetchFeedData();
+                        fetchVolunteerContext();
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Card className="border-border bg-card py-12">
+                  <CardContent className="flex flex-col items-center justify-center gap-3 text-center">
+                    <div className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
+                      <Compass className="size-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="font-bold text-foreground">
+                        Chưa có bài viết hoạt động nào phù hợp
+                      </h3>
+                      <p className="text-xs text-muted-foreground max-w-sm">
+                        Hiện chưa có hoạt động nào khớp với bộ lọc hoặc cơ sở Đoàn
+                        chưa đăng tải hoạt động mới.
+                      </p>
+                    </div>
+                    {hasActiveFilters && (
+                      <Button variant="outline" size="sm" onClick={resetFilters}>
+                        Xem lại tất cả hoạt động
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+            </section>
+
+            <FeedRightSidebar
+              campaigns={campaigns}
+              selectedCampaignId={selectedCampaignId}
+              onSelectCampaign={setSelectedCampaignId}
+              isLoading={isLoading}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
