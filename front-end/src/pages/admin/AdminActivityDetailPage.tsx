@@ -29,7 +29,6 @@ import {
   Square,
   Trash2,
   UserCheck,
-  Users,
   X,
 } from "lucide-react";
 
@@ -547,7 +546,7 @@ export function AdminActivityDetailPage() {
               <span className="text-border">•</span>
               <span className="inline-flex items-center gap-1 text-primary font-medium">
                 <Flag className="size-3.5 shrink-0" />
-                {activity.campaignName}
+                {activity.campaignName || "Hoạt động độc lập"}
               </span>
             </div>
           </div>
@@ -692,7 +691,7 @@ export function AdminActivityDetailPage() {
                         <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                           <Flag className="size-3.5 shrink-0 text-muted-foreground" />
                           <span className="truncate">
-                            {activity.campaignName}
+                            {activity.campaignName || "Hoạt động độc lập"}
                           </span>
                         </div>
                       </div>
@@ -729,25 +728,33 @@ export function AdminActivityDetailPage() {
 
                       <div className="space-y-1">
                         <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Chỉ tiêu TNV
+                          Đăng ký tham gia
                         </div>
                         <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                          <Users className="size-3.5 shrink-0 text-muted-foreground" />
+                          <UserCheck className="size-3.5 shrink-0 text-muted-foreground" />
                           <span>
-                            {activity.capacity
-                              ? `${activity.capacity} sinh viên`
-                              : "Không giới hạn"}
+                            {activity.requiresRegistration === false
+                              ? "Không cần đăng ký"
+                              : "Bắt buộc"}
                           </span>
                         </div>
                       </div>
 
                       <div className="space-y-1">
                         <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Ngày công tích lũy
+                          Chỉ tiêu & Ngày công
                         </div>
-                        <div className="flex items-center gap-1.5 text-sm font-semibold text-success">
-                          <Award className="size-3.5 shrink-0" />
-                          <span>+{activity.creditDays} ngày công</span>
+                        <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                          <Award className="size-3.5 shrink-0 text-success" />
+                          <span>
+                            {activity.capacity
+                              ? `${activity.capacity} TNV`
+                              : "Không GH"}{" "}
+                            •{" "}
+                            <strong className="text-success">
+                              +{activity.creditDays} ngày
+                            </strong>
+                          </span>
                         </div>
                       </div>
 

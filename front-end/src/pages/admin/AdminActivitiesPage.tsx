@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { activityApi } from "@/api/activityApi";
 import { campaignApi } from "@/api/campaignApi";
+import { organizationApi } from "@/api/organizationApi";
+import type { Organization } from "@/types/auth.types";
 import type { Activity, Campaign } from "@/types/volunteer.types";
 import { useDashboardRealtime } from "@/hooks/useDashboardRealtime";
 import { AdminActivitiesTab } from "@/components/admin/AdminActivitiesTab";
@@ -8,17 +10,20 @@ import { AdminActivitiesTab } from "@/components/admin/AdminActivitiesTab";
 export function AdminActivitiesPage() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [actRes, campRes] = await Promise.all([
+      const [actRes, campRes, orgRes] = await Promise.all([
         activityApi.getManage({ pageNumber: 1, pageSize: 100 }),
         campaignApi.getAll({ pageNumber: 1, pageSize: 100 }),
+        organizationApi.getAll(),
       ]);
       setActivities(actRes.items || []);
       setCampaigns(campRes.items || []);
+      setOrganizations(orgRes || []);
     } catch {
       // Ignore
     } finally {
@@ -39,6 +44,7 @@ export function AdminActivitiesPage() {
     <AdminActivitiesTab
       activities={activities}
       campaigns={campaigns}
+      organizations={organizations}
       onRefresh={fetchData}
       isLoading={isLoading}
     />

@@ -275,6 +275,7 @@ export const DetailActivitiesPage = () => {
     );
   }
 
+  const isWalkIn = activity.requiresRegistration === false;
   const isStarted = new Date() >= new Date(activity.startTime);
   const isEnded = new Date() >= new Date(activity.endTime);
   const isFull =
@@ -283,6 +284,7 @@ export const DetailActivitiesPage = () => {
       : false;
 
   const canRegister =
+    !isWalkIn &&
     (activity.status === "OPEN" || activity.status === "PUBLISHED") &&
     !isStarted &&
     !isFull &&
@@ -502,6 +504,13 @@ export const DetailActivitiesPage = () => {
                       {activity.campaignName}
                     </strong>
                   </Link>
+                )}
+
+                {isWalkIn && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-cyan/40 bg-accent-cyan/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                    <Sparkles className="size-3 text-accent-cyan" />
+                    Không cần đăng ký • Tham gia tự do
+                  </span>
                 )}
               </div>
 
@@ -903,9 +912,55 @@ export const DetailActivitiesPage = () => {
 
                 <Separator />
 
-                {/* Nút Hành Động Đăng Ký */}
+                {/* Nút Hành Động Đăng Ký / Điểm danh tự do */}
                 <div className="space-y-2 pt-1">
-                  {canRegister ? (
+                  {isWalkIn ? (
+                    !isAuthenticated ? (
+                      <Button
+                        type="button"
+                        size="lg"
+                        onClick={() => navigate("/login")}
+                        className="w-full font-bold shadow-sm"
+                      >
+                        Đăng nhập để điểm danh
+                      </Button>
+                    ) : activeSession && sessionRemainingSeconds > 0 ? (
+                      activeSession.hasAttended ? (
+                        <Button
+                          type="button"
+                          size="lg"
+                          disabled
+                          className="w-full bg-success/15 text-success font-semibold"
+                        >
+                          <CheckCircle2 className="size-4 mr-1.5" />
+                          Đã điểm danh phiên{" "}
+                          {activeSession.type === "CHECK_IN" ? "Vào" : "Ra"}
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="lg"
+                          onClick={() => setIsCheckInModalOpen(true)}
+                          className="w-full bg-success hover:bg-success/90 text-white font-bold shadow-sm"
+                        >
+                          Điểm danh{" "}
+                          {activeSession.type === "CHECK_IN" ? "Vào" : "Ra"}{" "}
+                          ngay
+                        </Button>
+                      )
+                    ) : (
+                      <div className="rounded-lg border border-info/30 bg-info/10 p-3 text-xs text-foreground leading-relaxed">
+                        <p className="font-semibold text-info">
+                          Tham gia tự do — Không cần đăng ký trước
+                        </p>
+                        <p className="mt-0.5 text-muted-foreground">
+                          {isEnded
+                            ? "Hoạt động đã kết thúc."
+                            : "Bạn chỉ cần đến địa điểm tổ chức và điểm danh khi cán bộ mở phiên QR/GPS."}
+                        </p>
+                      </div>
+                    )
+                  ) : canRegister ? (
                     <Button
                       type="button"
                       size="lg"

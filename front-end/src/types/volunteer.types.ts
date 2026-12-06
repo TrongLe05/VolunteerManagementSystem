@@ -73,8 +73,8 @@ export type ActivityStatus =
 
 export interface Activity {
   id: string;
-  campaignId: string;
-  campaignName: string;
+  campaignId: string | null;
+  campaignName: string | null;
   organizationId: string;
   organizationName: string;
   name: string;
@@ -87,17 +87,20 @@ export interface Activity {
   createdBy: string;
   registeredCount: number;
   locations: ActivityLocation[];
+  requiresRegistration?: boolean;
   imageUrl?: string | null;
 }
 
 export interface CreateActivityRequest {
-  campaignId: string;
+  campaignId?: string | null;
+  organizationId?: string | null;
   name: string;
   description?: string | null;
   startTime: string;
   endTime: string;
   capacity: number | null;
   creditDays: number;
+  requiresRegistration?: boolean;
   locations: ActivityLocationInput[];
 }
 
@@ -110,6 +113,7 @@ export interface UpdateActivityRequest {
   capacity: number | null;
   creditDays: number;
   status: string;
+  requiresRegistration?: boolean;
   locations: ActivityLocationInput[];
 }
 

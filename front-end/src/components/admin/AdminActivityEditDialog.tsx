@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toaster";
 
@@ -54,6 +55,7 @@ export function AdminActivityEditDialog({
   const [capacity, setCapacity] = useState("50");
   const [creditDays, setCreditDays] = useState("1");
   const [status, setStatus] = useState("OPEN");
+  const [requiresRegistration, setRequiresRegistration] = useState(true);
   const [locations, setLocations] = useState<ActivityLocationInput[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -66,6 +68,7 @@ export function AdminActivityEditDialog({
     setCapacity(activity.capacity ? String(activity.capacity) : "");
     setCreditDays(String(activity.creditDays));
     setStatus(activity.status?.toUpperCase() || "OPEN");
+    setRequiresRegistration(activity.requiresRegistration ?? true);
     setLocations(
       activity.locations && activity.locations.length > 0
         ? activity.locations.map((loc) => ({
@@ -112,9 +115,10 @@ export function AdminActivityEditDialog({
           description: description.trim() || null,
           startTime: startDate.toISOString(),
           endTime: endDate.toISOString(),
-          capacity: capacity ? Number(capacity) : 50,
+          capacity: capacity ? Number(capacity) : null,
           creditDays: Number(creditDays),
           status,
+          requiresRegistration,
           locations,
         }),
         {
@@ -182,6 +186,7 @@ export function AdminActivityEditDialog({
                 id="edit-act-capacity"
                 type="number"
                 min={1}
+                placeholder="Để trống = Không giới hạn"
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
               />
@@ -193,12 +198,33 @@ export function AdminActivityEditDialog({
                 id="edit-act-credits"
                 type="number"
                 step="0.5"
-                min={0.5}
+                min={0}
                 value={creditDays}
                 onChange={(e) => setCreditDays(e.target.value)}
                 required
               />
             </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-secondary/40 px-3.5 py-3">
+            <div className="space-y-0.5">
+              <Label
+                htmlFor="edit-act-requires-registration"
+                className="text-sm font-medium text-foreground cursor-pointer"
+              >
+                Bắt buộc đăng ký trước &amp; chờ duyệt
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                {requiresRegistration
+                  ? "Tình nguyện viên phải gửi đơn đăng ký và được cán bộ duyệt trước khi điểm danh."
+                  : "Tham gia tự do — tình nguyện viên không cần đăng ký trước, chỉ cần đến quét QR điểm danh trực tiếp."}
+              </p>
+            </div>
+            <Switch
+              id="edit-act-requires-registration"
+              checked={requiresRegistration}
+              onCheckedChange={setRequiresRegistration}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-3">

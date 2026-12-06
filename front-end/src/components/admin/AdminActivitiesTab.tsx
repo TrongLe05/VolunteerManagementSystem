@@ -3,11 +3,13 @@ import { useNavigate } from "react-router";
 import axios from "axios";
 import { CalendarHeart, Pencil, Plus, ScanFace, Search, Trash2, Users, X } from "lucide-react";
 
+import type { Organization } from "@/types/auth.types";
 import type {
   Activity,
   ActivityLocationInput,
   Campaign,
 } from "@/types/volunteer.types";
+import { useAuth } from "@/context/AuthContext";
 import { activityApi } from "@/api/activityApi";
 import {
   formatDateTimeVN,
@@ -22,7 +24,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Combobox,
   ComboboxContent,
-  ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
@@ -52,6 +53,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toaster";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
@@ -61,6 +63,7 @@ import { AdminTableRowSkeleton } from "@/components/common/Skeletons";
 interface AdminActivitiesTabProps {
   activities: Activity[];
   campaigns: Campaign[];
+  organizations?: Organization[];
   onRefresh: () => void;
   isLoading?: boolean;
 }
@@ -97,9 +100,11 @@ function getDefaultActivityTimesForCampaign(camp?: Campaign | null) {
 export function AdminActivitiesTab({
   activities,
   campaigns,
+  organizations = [],
   onRefresh,
   isLoading = false,
 }: AdminActivitiesTabProps) {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
@@ -117,7 +122,12 @@ export function AdminActivitiesTab({
   const filteredActivities = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return activities.filter((act) => {
-      if (filterCampaignId !== "ALL" && act.campaignId !== filterCampaignId) {
+      if (filterCampaignId === "STANDALONE") {
+        if (act.campaignId !== null) return false;
+      } else if (
+        filterCampaignId !== "ALL" &&
+        act.campaignId !== filterCampaignId
+      ) {
         return false;
       }
       if (
@@ -127,7 +137,7 @@ export function AdminActivitiesTab({
         return false;
       }
       if (q) {
-        const hay = `${act.name} ${act.campaignName} ${act.organizationName}`.toLowerCase();
+        const hay = `${act.name} ${act.campaignName ?? "Hoạt động độc lập"} ${act.organizationName}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -147,6 +157,9 @@ export function AdminActivitiesTab({
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(
     null,
   );
+  const [selectedOrgId, setSelectedOrgId] = useState<string>("");
+  const [requiresRegistration, setRequiresRegistration] =
+    useState<boolean>(true);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
@@ -168,14 +181,15 @@ export function AdminActivitiesTab({
 
   const openCreateModal = () => {
     setEditingActivity(null);
-    const defaultCampaign = campaigns[0] || null;
-    setSelectedCampaign(defaultCampaign);
+    setSelectedCampaign(null);
+    setSelectedOrgId(user?.organizationId || organizations[0]?.id || "");
+    setRequiresRegistration(true);
     setName("");
     setDescription("");
-    const defaultTimes = getDefaultActivityTimesForCampaign(defaultCampaign);
+    const defaultTimes = getDefaultActivityTimesForCampaign(null);
     setStartDate(new Date(defaultTimes.start));
     setEndDate(new Date(defaultTimes.end));
-    setCapacity("50");
+    setCapacity("");
     setCreditDays("1");
     setSelectedStatus(ACTIVITY_STATUS_LIST[1]);
     setLocations([
@@ -192,14 +206,18 @@ export function AdminActivitiesTab({
 
   const openEditModal = (act: Activity) => {
     setEditingActivity(act);
-    setSelectedCampaign(campaigns.find((c) => c.id === act.campaignId) || null);
+    setSelectedCampaign(
+      act.campaignId ? campaigns.find((c) => c.id === act.campaignId) || null : null,
+    );
+    setSelectedOrgId(act.organizationId || "");
+    setRequiresRegistration(act.requiresRegistration ?? true);
     setName(act.name);
     setDescription(act.description || "");
     const start = act.startTime ? new Date(act.startTime) : undefined;
     const end = act.endTime ? new Date(act.endTime) : undefined;
     setStartDate(start);
     setEndDate(end);
-    setCapacity(act.capacity ? String(act.capacity) : "50");
+    setCapacity(act.capacity ? String(act.capacity) : "");
     setCreditDays(String(act.creditDays));
 
     // Tự động suy luận trạng thái chuẩn xác theo thời gian nếu không phải DRAFT hoặc CANCELLED
@@ -297,10 +315,6 @@ export function AdminActivitiesTab({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingActivity && !selectedCampaign) {
-      toast.error("Vui lòng chọn chiến dịch trực thuộc.");
-      return;
-    }
     if (!startDate || !endDate) {
       toast.error("Vui lòng chọn thời gian bắt đầu và kết thúc.");
       return;
@@ -314,6 +328,7 @@ export function AdminActivitiesTab({
     try {
       const startIso = startDate.toISOString();
       const endIso = endDate.toISOString();
+      const parsedCapacity = capacity.trim() ? Number(capacity) : null;
 
       if (editingActivity) {
         await toast.promise(
@@ -323,9 +338,10 @@ export function AdminActivitiesTab({
             description: description || null,
             startTime: startIso,
             endTime: endIso,
-            capacity: capacity ? Number(capacity) : 50,
+            capacity: parsedCapacity,
             creditDays: Number(creditDays),
             status: selectedStatus.value,
+            requiresRegistration,
             locations,
           }),
           {
@@ -342,13 +358,15 @@ export function AdminActivitiesTab({
       } else {
         await toast.promise(
           activityApi.create({
-            campaignId: selectedCampaign!.id,
+            campaignId: selectedCampaign?.id ?? null,
+            organizationId: selectedCampaign ? null : selectedOrgId || null,
             name,
             description: description || null,
             startTime: startIso,
             endTime: endIso,
-            capacity: capacity ? Number(capacity) : 50,
+            capacity: parsedCapacity,
             creditDays: Number(creditDays),
+            requiresRegistration,
             locations,
           }),
           {
@@ -425,6 +443,7 @@ export function AdminActivitiesTab({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">Tất cả chiến dịch</SelectItem>
+                  <SelectItem value="STANDALONE">Hoạt động độc lập</SelectItem>
                   {campaigns.map((camp) => (
                     <SelectItem key={camp.id} value={camp.id}>
                       {camp.name}
@@ -506,8 +525,15 @@ export function AdminActivitiesTab({
                         <div className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                           {act.name}
                         </div>
-                        <div className="text-xs text-primary truncate">
-                          {act.campaignName}
+                        <div className="flex items-center gap-1.5 text-xs truncate">
+                          <span className={act.campaignName ? "text-primary truncate" : "text-muted-foreground italic truncate"}>
+                            {act.campaignName || "Hoạt động độc lập"}
+                          </span>
+                          {act.requiresRegistration === false && (
+                            <Badge variant="outline" className="px-1.5 py-0 text-[10px] bg-info/10 text-info border-info/25 shrink-0">
+                              Không cần ĐK
+                            </Badge>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className="text-xs max-w-44 truncate">
@@ -654,42 +680,66 @@ export function AdminActivitiesTab({
 
           <form onSubmit={handleSubmit} className="space-y-4 py-2">
             {!editingActivity && (
-              <div className="space-y-1.5">
-                <Label>Chiến dịch trực thuộc</Label>
-                <Combobox<Campaign>
-                  items={campaigns}
-                  value={selectedCampaign}
-                  onValueChange={(c) => {
-                    setSelectedCampaign(c);
-                    if (c) {
-                      const nextTimes = getDefaultActivityTimesForCampaign(c);
-                      setStartDate(new Date(nextTimes.start));
-                      setEndDate(new Date(nextTimes.end));
-                    }
-                  }}
-                  itemToStringValue={(c) => String(c.id)}
-                  itemToStringLabel={(c) => c.name}
-                >
-                  <ComboboxInput
-                    placeholder="Chọn chiến dịch..."
-                    className="w-full"
-                  />
-                  <ComboboxContent>
-                    <ComboboxEmpty>Chưa có chiến dịch nào.</ComboboxEmpty>
-                    <ComboboxList>
-                      {(c: Campaign) => (
-                        <ComboboxItem key={c.id} value={c}>
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label>Chiến dịch trực thuộc (Tùy chọn)</Label>
+                  <Select
+                    value={selectedCampaign ? selectedCampaign.id : "NONE"}
+                    onValueChange={(val) => {
+                      if (val === "NONE") {
+                        setSelectedCampaign(null);
+                      } else {
+                        const c = campaigns.find((item) => item.id === val) || null;
+                        setSelectedCampaign(c);
+                        if (c) {
+                          const nextTimes = getDefaultActivityTimesForCampaign(c);
+                          setStartDate(new Date(nextTimes.start));
+                          setEndDate(new Date(nextTimes.end));
+                        }
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Không thuộc chiến dịch (Hoạt động độc lập)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="NONE">
+                        Không thuộc chiến dịch (Hoạt động độc lập)
+                      </SelectItem>
+                      {campaigns.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
                           {c.name} ({c.organizationName})
-                        </ComboboxItem>
-                      )}
-                    </ComboboxList>
-                  </ComboboxContent>
-                </Combobox>
-                {selectedCampaign && (
-                  <p className="text-xs text-primary font-medium">
-                    Khung thời gian chiến dịch: {selectedCampaign.startDate} →{" "}
-                    {selectedCampaign.endDate}
-                  </p>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {selectedCampaign && (
+                    <p className="text-xs text-primary font-medium">
+                      Khung thời gian chiến dịch: {selectedCampaign.startDate} →{" "}
+                      {selectedCampaign.endDate}
+                    </p>
+                  )}
+                </div>
+
+                {!selectedCampaign && organizations.length > 0 && (
+                  <div className="space-y-1.5">
+                    <Label>Đơn vị tổ chức *</Label>
+                    <Select
+                      value={selectedOrgId}
+                      onValueChange={setSelectedOrgId}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Chọn đơn vị tổ chức..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {organizations.map((org) => (
+                          <SelectItem key={org.id} value={org.id}>
+                            {org.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 )}
               </div>
             )}
@@ -733,13 +783,13 @@ export function AdminActivitiesTab({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Chỉ tiêu (TNV)</Label>
+                <Label>Chỉ tiêu TNV (Để trống = Không giới hạn)</Label>
                 <Input
                   type="number"
                   min={1}
+                  placeholder="VD: 50 hoặc để trống"
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value)}
-                  required
                 />
               </div>
               <div className="space-y-1.5">
@@ -753,6 +803,27 @@ export function AdminActivitiesTab({
                   required
                 />
               </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-secondary/40 px-3.5 py-3">
+              <div className="space-y-0.5">
+                <Label
+                  htmlFor="activity-requires-registration"
+                  className="text-sm font-medium text-foreground cursor-pointer"
+                >
+                  Bắt buộc đăng ký trước &amp; chờ duyệt
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {requiresRegistration
+                    ? "Tình nguyện viên phải gửi đơn đăng ký và được cán bộ duyệt trước khi điểm danh."
+                    : "Tham gia tự do — tình nguyện viên không cần đăng ký trước, chỉ cần đến quét QR điểm danh trực tiếp."}
+                </p>
+              </div>
+              <Switch
+                id="activity-requires-registration"
+                checked={requiresRegistration}
+                onCheckedChange={setRequiresRegistration}
+              />
             </div>
 
             {editingActivity && (
