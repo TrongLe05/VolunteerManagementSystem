@@ -32,7 +32,7 @@ public class DeleteActivityCommandHandler(
         else if (roles.Contains("ORGANIZATION_ADMIN"))
         {
             var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(activity.Campaign.OrganizationId))
+            if (!allowedOrgs.Contains(activity.OrganizationId))
             {
                 throw new InvalidOperationException("Bạn không có quyền xóa hoạt động này.");
             }

@@ -144,7 +144,8 @@ CREATE TABLE campaigns (
 -- ==============================================================================
 CREATE TABLE activities (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    campaign_id UUID NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    campaign_id UUID REFERENCES campaigns(id) ON DELETE SET NULL,
+    organization_id UUID NOT NULL REFERENCES organizations(id),
     name VARCHAR(255) NOT NULL,
     description TEXT,
     start_time TIMESTAMPTZ NOT NULL,
@@ -152,6 +153,7 @@ CREATE TABLE activities (
     capacity INTEGER,
     credit_hours NUMERIC(4,2) NOT NULL DEFAULT 0.0 CHECK (credit_hours >= 0),
     credit_days NUMERIC(3,1) NOT NULL DEFAULT 0.0 CHECK (credit_days >= 0),
+    requires_registration BOOLEAN NOT NULL DEFAULT TRUE,
     status VARCHAR(30) NOT NULL DEFAULT 'DRAFT'
         CHECK (status IN ('DRAFT', 'OPEN', 'ONGOING', 'COMPLETED', 'CANCELLED')),
     created_by UUID NOT NULL REFERENCES users(id),

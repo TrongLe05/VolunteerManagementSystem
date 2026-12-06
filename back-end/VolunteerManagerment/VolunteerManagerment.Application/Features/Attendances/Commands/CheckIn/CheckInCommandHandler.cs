@@ -22,17 +22,51 @@ public class CheckInCommandHandler(
             .FirstOrDefaultAsync(v => v.UserId == userId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy thông tin tình nguyện viên cho tài khoản này.");
 
-        // 2. Tìm bản ghi đăng ký hoạt động & kiểm tra quy tắc Domain
+        // 2. Tìm hoạt động & bản ghi đăng ký (tự động ghi nhận tham gia nếu hoạt động không yêu cầu đăng ký trước)
+        var activity = await context.Activities
+            .Include(a => a.Locations)
+            .FirstOrDefaultAsync(a => a.Id == request.ActivityId, cancellationToken)
+            ?? throw new KeyNotFoundException("Hoạt động không tồn tại.");
+
         var registration = await context.ActivityRegistrations
             .Include(ar => ar.Activity)
                 .ThenInclude(a => a.Locations)
-            .FirstOrDefaultAsync(ar => ar.ActivityId == request.ActivityId && ar.VolunteerId == volunteer.Id, cancellationToken)
-            ?? throw new InvalidOperationException("Bạn chưa đăng ký tham gia hoạt động này.");
+            .FirstOrDefaultAsync(ar => ar.ActivityId == request.ActivityId && ar.VolunteerId == volunteer.Id, cancellationToken);
 
-        registration.EnsureEligibleForCheckIn();
+        var now = DateTimeOffset.UtcNow;
+
+        if (registration == null)
+        {
+            if (activity.RequiresRegistration)
+            {
+                throw new InvalidOperationException("Bạn chưa đăng ký tham gia hoạt động này.");
+            }
+
+            if (activity.Capacity.HasValue)
+            {
+                var currentCount = await context.ActivityRegistrations
+                    .CountAsync(ar => ar.ActivityId == activity.Id && (ar.Status == "REGISTERED" || ar.Status == "APPROVED"), cancellationToken);
+                activity.EnsureCapacityAvailable(currentCount);
+            }
+
+            registration = new ActivityRegistration
+            {
+                Id = Guid.NewGuid(),
+                ActivityId = activity.Id,
+                VolunteerId = volunteer.Id,
+                Status = "APPROVED",
+                RegisteredAt = now,
+                ApprovedAt = now,
+                Activity = activity,
+            };
+            context.ActivityRegistrations.Add(registration);
+        }
+        else
+        {
+            registration.EnsureEligibleForCheckIn();
+        }
 
         // 3. Kiểm tra xem hoạt động có phiên điểm danh nào đang mở không
-        var now = DateTimeOffset.UtcNow;
         var activeSession = await context.AttendanceSessions
             .Where(s => s.ActivityId == request.ActivityId && (s.EndedAt == null || s.EndedAt > now))
             .OrderByDescending(s => s.StartedAt)

@@ -57,7 +57,7 @@ public sealed class GetDashboardTrendsQueryHandler(
         if (allowedOrg is not null)
         {
             activitiesQuery = activitiesQuery
-                .Where(a => allowedOrg.Contains(a.Campaign.OrganizationId));
+                .Where(a => allowedOrg.Contains(a.OrganizationId));
         }
 
         var activityDates = await activitiesQuery
@@ -74,7 +74,7 @@ public sealed class GetDashboardTrendsQueryHandler(
         if (allowedOrg is not null)
         {
             registrationsQuery = registrationsQuery
-                .Where(ar => allowedOrg.Contains(ar.Activity.Campaign.OrganizationId));
+                .Where(ar => allowedOrg.Contains(ar.Activity.OrganizationId));
         }
 
         var registrationDates = await registrationsQuery

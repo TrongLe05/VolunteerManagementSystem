@@ -79,7 +79,7 @@ public sealed class GetDashboardScheduleQueryHandler(
         if (allowedOrgIds is not null)
         {
             activitiesQuery = activitiesQuery
-                .Where(a => allowedOrgIds.Contains(a.Campaign.OrganizationId));
+                .Where(a => allowedOrgIds.Contains(a.OrganizationId));
         }
 
         var activities = await activitiesQuery
@@ -91,8 +91,8 @@ public sealed class GetDashboardScheduleQueryHandler(
                 a.Status,
                 a.StartTime,
                 a.EndTime,
-                CampaignName = a.Campaign.Name,
-                OrganizationName = a.Campaign.Organization.Name,
+                CampaignName = a.Campaign != null ? a.Campaign.Name : "Hoạt động độc lập",
+                OrganizationName = a.Organization.Name,
                 PrimaryLocationName = a.Locations
                     .Select(l => l.Name)
                     .FirstOrDefault(),

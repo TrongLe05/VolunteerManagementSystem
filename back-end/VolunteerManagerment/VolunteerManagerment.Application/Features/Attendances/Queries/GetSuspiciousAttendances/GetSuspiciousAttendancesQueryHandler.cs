@@ -44,7 +44,7 @@ public sealed class GetSuspiciousAttendancesQueryHandler(
 
         if (allowedOrgs != null)
         {
-            query = query.Where(a => allowedOrgs.Contains(a.ActivityRegistration.Activity.Campaign.OrganizationId));
+            query = query.Where(a => allowedOrgs.Contains(a.ActivityRegistration.Activity.OrganizationId));
         }
 
         var statusUpper = request.Status?.ToUpperInvariant();
@@ -83,7 +83,7 @@ public sealed class GetSuspiciousAttendancesQueryHandler(
                 a.Id,
                 a.ActivityRegistration.ActivityId,
                 a.ActivityRegistration.Activity.Name,
-                a.ActivityRegistration.Activity.Campaign.Organization.Name,
+                a.ActivityRegistration.Activity.Organization.Name,
                 a.ActivityRegistration.VolunteerId,
                 a.ActivityRegistration.Volunteer.FullName,
                 a.ActivityRegistration.Volunteer.StudentCode,

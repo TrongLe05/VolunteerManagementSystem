@@ -100,10 +100,16 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             entity.Property(a => a.Name).HasMaxLength(255).IsRequired();
             entity.Property(a => a.Status).HasMaxLength(30).IsRequired().HasDefaultValue("DRAFT");
             entity.Property(a => a.CreditDays).HasPrecision(3, 1);
+            entity.Property(a => a.RequiresRegistration).IsRequired().HasDefaultValue(true);
             entity.HasOne(a => a.Campaign)
                 .WithMany(c => c.Activities)
                 .HasForeignKey(a => a.CampaignId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(a => a.Organization)
+                .WithMany()
+                .HasForeignKey(a => a.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(a => a.Creator)
                 .WithMany()
                 .HasForeignKey(a => a.CreatedBy)

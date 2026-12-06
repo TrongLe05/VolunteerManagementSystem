@@ -60,7 +60,7 @@ public class GetDashboardSummaryQueryHandler(
         var activityQuery = context.Activities.AsNoTracking();
         if (allowedOrgs is not null)
         {
-            activityQuery = activityQuery.Where(a => allowedOrgs.Contains(a.Campaign.OrganizationId));
+            activityQuery = activityQuery.Where(a => allowedOrgs.Contains(a.OrganizationId));
         }
         var totalActivities = await activityQuery.CountAsync(cancellationToken);
         var openOrOngoingActivities = await activityQuery.CountAsync(a => a.Status == "OPEN" || a.Status == "ONGOING", cancellationToken);
@@ -78,7 +78,7 @@ public class GetDashboardSummaryQueryHandler(
             .Where(ar => ar.Status == "REGISTERED" && (ar.Activity.Status == "OPEN" || ar.Activity.Status == "ONGOING"));
         if (allowedOrgs is not null)
         {
-            pendingRegQuery = pendingRegQuery.Where(ar => allowedOrgs.Contains(ar.Activity.Campaign.OrganizationId));
+            pendingRegQuery = pendingRegQuery.Where(ar => allowedOrgs.Contains(ar.Activity.OrganizationId));
         }
         var totalPendingRegistrations = await pendingRegQuery.CountAsync(cancellationToken);
 

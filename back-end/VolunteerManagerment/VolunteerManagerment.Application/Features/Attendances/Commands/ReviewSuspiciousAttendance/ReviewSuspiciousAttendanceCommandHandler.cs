@@ -53,7 +53,7 @@ public sealed class ReviewSuspiciousAttendanceCommandHandler(
             .FirstOrDefaultAsync(a => a.Id == request.AttendanceId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy bản ghi điểm danh.");
 
-        if (allowedOrgs != null && !allowedOrgs.Contains(attendance.ActivityRegistration.Activity.Campaign.OrganizationId))
+        if (allowedOrgs != null && !allowedOrgs.Contains(attendance.ActivityRegistration.Activity.OrganizationId))
             throw new UnauthorizedAccessException("");
 
         var now = DateTimeOffset.UtcNow;

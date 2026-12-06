@@ -18,6 +18,13 @@ public class ActivityRegistrationRepository(ApplicationDbContext context) : Repo
 
     public Task<ActivityRegistration?> GetByIdWithDetailsAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _dbSet.Include(ar => ar.Activity.Campaign).Include(ar => ar.Volunteer).Include(ar => ar.Approved).FirstOrDefaultAsync(ar => ar.Id == id, cancellationToken);               
+        return _dbSet
+            .Include(ar => ar.Activity)
+                .ThenInclude(a => a.Organization)
+            .Include(ar => ar.Activity)
+                .ThenInclude(a => a.Campaign)
+            .Include(ar => ar.Volunteer)
+            .Include(ar => ar.Approved)
+            .FirstOrDefaultAsync(ar => ar.Id == id, cancellationToken);
     }
 }

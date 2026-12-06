@@ -41,9 +41,9 @@ public class GetAdminActivitiesQueryHandlerTests
 
         context.Campaigns.AddRange(campA, campB, campC);
 
-        var actA = new Activity { Id = Guid.NewGuid(), CampaignId = campA.Id, Name = "Hoạt động Khoa CNTT", StartTime = DateTimeOffset.UtcNow.AddDays(1), EndTime = DateTimeOffset.UtcNow.AddDays(2), Status = "OPEN" };
-        var actB = new Activity { Id = Guid.NewGuid(), CampaignId = campB.Id, Name = "Hoạt động CLB Tin học (Draft)", StartTime = DateTimeOffset.UtcNow.AddDays(3), EndTime = DateTimeOffset.UtcNow.AddDays(4), Status = "DRAFT" };
-        var actC = new Activity { Id = Guid.NewGuid(), CampaignId = campC.Id, Name = "Hoạt động Khoa Kinh Tế", StartTime = DateTimeOffset.UtcNow.AddDays(1), EndTime = DateTimeOffset.UtcNow.AddDays(2), Status = "OPEN" };
+        var actA = new Activity { Id = Guid.NewGuid(), CampaignId = campA.Id, OrganizationId = orgA.Id, Name = "Hoạt động Khoa CNTT", StartTime = DateTimeOffset.UtcNow.AddDays(1), EndTime = DateTimeOffset.UtcNow.AddDays(2), Status = "OPEN" };
+        var actB = new Activity { Id = Guid.NewGuid(), CampaignId = campB.Id, OrganizationId = orgB.Id, Name = "Hoạt động CLB Tin học (Draft)", StartTime = DateTimeOffset.UtcNow.AddDays(3), EndTime = DateTimeOffset.UtcNow.AddDays(4), Status = "DRAFT" };
+        var actC = new Activity { Id = Guid.NewGuid(), CampaignId = campC.Id, OrganizationId = orgC.Id, Name = "Hoạt động Khoa Kinh Tế", StartTime = DateTimeOffset.UtcNow.AddDays(1), EndTime = DateTimeOffset.UtcNow.AddDays(2), Status = "OPEN" };
 
         context.Activities.AddRange(actA, actB, actC);
         await context.SaveChangesAsync();
@@ -85,8 +85,8 @@ public class GetAdminActivitiesQueryHandlerTests
         var campC = new Campaign { Id = Guid.NewGuid(), OrganizationId = orgC.Id, Name = "Chiến dịch C", StartDate = new DateOnly(2026, 1, 1), EndDate = new DateOnly(2026, 12, 31), Status = "ACTIVE" };
         context.Campaigns.AddRange(campA, campC);
 
-        var actA = new Activity { Id = Guid.NewGuid(), CampaignId = campA.Id, Name = "Hoạt động CNTT", StartTime = DateTimeOffset.UtcNow.AddDays(1), EndTime = DateTimeOffset.UtcNow.AddDays(2), Status = "OPEN" };
-        var actC = new Activity { Id = Guid.NewGuid(), CampaignId = campC.Id, Name = "Hoạt động Kinh Tế", StartTime = DateTimeOffset.UtcNow.AddDays(1), EndTime = DateTimeOffset.UtcNow.AddDays(2), Status = "OPEN" };
+        var actA = new Activity { Id = Guid.NewGuid(), CampaignId = campA.Id, OrganizationId = orgA.Id, Name = "Hoạt động CNTT", StartTime = DateTimeOffset.UtcNow.AddDays(1), EndTime = DateTimeOffset.UtcNow.AddDays(2), Status = "OPEN" };
+        var actC = new Activity { Id = Guid.NewGuid(), CampaignId = campC.Id, OrganizationId = orgC.Id, Name = "Hoạt động Kinh Tế", StartTime = DateTimeOffset.UtcNow.AddDays(1), EndTime = DateTimeOffset.UtcNow.AddDays(2), Status = "OPEN" };
         context.Activities.AddRange(actA, actC);
         await context.SaveChangesAsync();
 

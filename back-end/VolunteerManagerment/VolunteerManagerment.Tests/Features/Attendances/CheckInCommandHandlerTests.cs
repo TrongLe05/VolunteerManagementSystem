@@ -212,6 +212,73 @@ public class CheckInCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WhenWalkInActivityRequiresNoRegistration_ShouldAutoCreateApprovedRegistrationAndCheckIn()
+    {
+        var context = CreateInMemoryDbContext();
+        var userId = Guid.NewGuid();
+        _currentUserServiceMock.Setup(s => s.UserId).Returns(userId);
+
+        var volunteer = new Volunteer { Id = Guid.NewGuid(), UserId = userId, FullName = "Nguyễn Văn Tự Do" };
+        var activity = new Activity
+        {
+            Id = Guid.NewGuid(),
+            CampaignId = null,
+            OrganizationId = Guid.NewGuid(),
+            Name = "Cổ vũ giải bóng đá sinh viên",
+            CreditDays = 0.5m,
+            RequiresRegistration = false,
+            StartTime = DateTimeOffset.UtcNow.AddHours(-1),
+            EndTime = DateTimeOffset.UtcNow.AddHours(2),
+            Status = "ONGOING",
+            Locations = new List<ActivityLocation>
+            {
+                new()
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Sân vận động DThU",
+                    Latitude = 10.4550000m,
+                    Longitude = 105.6320000m,
+                    AllowedRadiusMeters = 150m
+                }
+            }
+        };
+        var checkInSession = new AttendanceSession
+        {
+            Id = Guid.NewGuid(),
+            ActivityId = activity.Id,
+            Type = "CHECK_IN",
+            StartedAt = DateTimeOffset.UtcNow.AddMinutes(-5),
+            EndedAt = DateTimeOffset.UtcNow.AddMinutes(15)
+        };
+
+        context.Volunteers.Add(volunteer);
+        context.Activities.Add(activity);
+        context.AttendanceSessions.Add(checkInSession);
+        await context.SaveChangesAsync();
+
+        var handler = new CheckInCommandHandler(context, _currentUserServiceMock.Object, _storageServiceMock.Object);
+
+        var result = await handler.Handle(new CheckInCommand(
+            ActivityId: activity.Id,
+            Latitude: 10.4550500m,
+            Longitude: 105.6320500m,
+            LocationAccuracyMeters: 10m,
+            CapturedImageBase64: null
+        ), CancellationToken.None);
+
+        result.Success.Should().BeTrue();
+        var autoReg = await context.ActivityRegistrations
+            .FirstOrDefaultAsync(r => r.ActivityId == activity.Id && r.VolunteerId == volunteer.Id);
+        autoReg.Should().NotBeNull();
+        autoReg!.Status.Should().Be("APPROVED");
+
+        var attendance = await context.Attendances
+            .FirstOrDefaultAsync(a => a.ActivityRegistrationId == autoReg.Id);
+        attendance.Should().NotBeNull();
+        attendance!.Status.Should().Be("APPROVED");
+    }
+
+    [Fact]
     public async Task Handle_WhenVolunteerOutsideGeofence_ShouldSucceedWithPendingAndInvalidLocationStatus()
     {
         // Arrange

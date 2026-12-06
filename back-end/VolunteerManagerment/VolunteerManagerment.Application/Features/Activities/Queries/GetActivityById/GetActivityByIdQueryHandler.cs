@@ -36,7 +36,7 @@ public class GetActivityByIdQueryHandler(
             else if (roles.Contains("ORGANIZATION_ADMIN"))
             {
                 var allowedOrgs = await organizationRepository.GetVisibleOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-                if (!allowedOrgs.Contains(activity.Campaign.OrganizationId))
+                if (!allowedOrgs.Contains(activity.OrganizationId))
                     throw new KeyNotFoundException("Bạn không thể xem hoạt động ngoài tổ chức của mình quản lý.");
             }
             else if (roles.Contains("VOLUNTEER"))
@@ -55,9 +55,9 @@ public class GetActivityByIdQueryHandler(
         return new ActivityDto(
             activity.Id,
             activity.CampaignId,
-            activity.Campaign.Name,
-            activity.Campaign.OrganizationId,
-            activity.Campaign.Organization.Name,
+            activity.Campaign?.Name,
+            activity.OrganizationId,
+            activity.Organization.Name,
             activity.Name,
             activity.Description,
             activity.StartTime,
@@ -77,7 +77,8 @@ public class GetActivityByIdQueryHandler(
                     l.Longitude,
                     l.AllowedRadiusMeters
                 ))
-            ]
+            ],
+            activity.RequiresRegistration
         );
     }
 }

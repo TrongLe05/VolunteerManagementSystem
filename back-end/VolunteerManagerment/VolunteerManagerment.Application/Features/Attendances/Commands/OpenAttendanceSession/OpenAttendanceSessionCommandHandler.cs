@@ -34,7 +34,7 @@ public class OpenAttendanceSessionCommandHandler(
         else if (roles.Contains("ORGANIZATION_ADMIN"))
         {
             var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(activity.Campaign.OrganizationId))
+            if (!allowedOrgs.Contains(activity.OrganizationId))
                 throw new UnauthorizedAccessException("Bạn không có quyền mở phiên điểm danh cho hoạt động này.");
         }
         else

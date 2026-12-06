@@ -33,7 +33,7 @@ public class CloseAttendanceSessionCommandHandler(
             if (roles.Contains("ORGANIZATION_ADMIN"))
             {
                 var allowedOrgIds = await organizationRepository.GetSubOrganizationIdsAsync(currentUser.OrganizationId, cancellationToken);
-                if (!allowedOrgIds.Contains(session.Activity.Campaign.OrganizationId))
+                if (!allowedOrgIds.Contains(session.Activity.OrganizationId))
                 {
                     throw new UnauthorizedAccessException("Bạn không có quyền quản lý phiên điểm danh này.");
                 }

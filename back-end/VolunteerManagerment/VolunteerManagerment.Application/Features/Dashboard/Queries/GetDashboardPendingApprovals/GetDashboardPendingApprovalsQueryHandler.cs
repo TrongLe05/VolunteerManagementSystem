@@ -49,7 +49,7 @@ public sealed class GetDashboardPendingApprovalsQueryHandler(
         if (allowedOrgIds != null)
         {
             activitiesQuery = activitiesQuery
-                .Where(a => allowedOrgIds.Contains(a.Campaign.OrganizationId));
+                .Where(a => allowedOrgIds.Contains(a.OrganizationId));
         }
 
         var items = await activitiesQuery
@@ -57,8 +57,8 @@ public sealed class GetDashboardPendingApprovalsQueryHandler(
             {
                 ActivityId = a.Id,
                 ActivityName = a.Name,
-                CampaignName = a.Campaign.Name,
-                OrganizationName = a.Campaign.Organization.Name,
+                CampaignName = a.Campaign != null ? a.Campaign.Name : "Hoạt động độc lập",
+                OrganizationName = a.Organization.Name,
                 a.StartTime,
                 a.Status,
                 PendingCount = a.Registrations.Count(r => r.Status == "REGISTERED"),

@@ -367,6 +367,8 @@ public class ControllersEndToEndIntegrationTests : IDisposable
             Id = activityId,
             CampaignId = campaign.Id,
             Campaign = campaign,
+            OrganizationId = org.Id,
+            Organization = org,
             Name = "Hiến máu tình nguyện",
             StartTime = DateTimeOffset.UtcNow.AddHours(-1),
             EndTime = DateTimeOffset.UtcNow.AddHours(3),

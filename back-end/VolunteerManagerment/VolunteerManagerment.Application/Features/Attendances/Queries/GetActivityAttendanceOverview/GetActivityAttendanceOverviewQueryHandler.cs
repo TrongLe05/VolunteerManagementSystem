@@ -17,8 +17,8 @@ public class GetActivityAttendanceOverviewQueryHandler(
     {
         var activity = await context.Activities
             .AsNoTracking()
+            .Include(a => a.Organization)
             .Include(a => a.Campaign)
-                .ThenInclude(c => c.Organization)
             .FirstOrDefaultAsync(a => a.Id == request.ActivityId, cancellationToken)
             ?? throw new KeyNotFoundException("Hoạt động không tồn tại.");
 
@@ -32,7 +32,7 @@ public class GetActivityAttendanceOverviewQueryHandler(
         if (!roles.Contains("SUPER_ADMIN"))
         {
             var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(activity.Campaign.OrganizationId))
+            if (!allowedOrgs.Contains(activity.OrganizationId))
             {
                 throw new UnauthorizedAccessException("Bạn không có quyền xem thông tin điểm danh của hoạt động này.");
             }
@@ -133,8 +133,8 @@ public class GetActivityAttendanceOverviewQueryHandler(
         return new ActivityAttendanceOverviewDto(
             activity.Id,
             activity.Name,
-            activity.Campaign.Name,
-            activity.Campaign.Organization.Name,
+            activity.Campaign?.Name ?? "Hoạt động độc lập",
+            activity.Organization.Name,
             activity.StartTime,
             activity.EndTime,
             totalRegistered,

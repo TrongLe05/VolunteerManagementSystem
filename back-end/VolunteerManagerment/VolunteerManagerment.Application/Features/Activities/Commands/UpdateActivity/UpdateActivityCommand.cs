@@ -11,7 +11,8 @@ public record UpdateActivityCommand(
     int? Capacity,
     decimal CreditDays,
     string? Status = null,
-    List<UpdateActivityLocationRequest>? Locations = null
+    List<UpdateActivityLocationRequest>? Locations = null,
+    bool? RequiresRegistration = null
 ) : IRequest<bool>;
 
 public record UpdateActivityLocationRequest(

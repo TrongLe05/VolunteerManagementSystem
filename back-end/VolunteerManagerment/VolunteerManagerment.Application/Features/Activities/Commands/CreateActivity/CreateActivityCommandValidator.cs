@@ -6,8 +6,6 @@ public class CreateActivityCommandValidator : AbstractValidator<CreateActivityCo
 {
     public CreateActivityCommandValidator()
     {
-        RuleFor(x => x.CampaignId)
-            .NotEmpty().WithMessage("Id chiến dịch không được trống.");
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Tên hoạt động không được trống.");
         RuleFor(x => x.EndTime)

@@ -2,8 +2,8 @@
 
 public record ActivityDto(
     Guid Id,
-    Guid CampaignId,
-    string CampaignName,
+    Guid? CampaignId,
+    string? CampaignName,
     Guid OrganizationId,
     string OrganizationName,
     string Name,
@@ -15,5 +15,6 @@ public record ActivityDto(
     string Status,
     Guid CreatedBy,
     int RegisteredCount,
-    List<ActivityLocationDto> Locations
+    List<ActivityLocationDto> Locations,
+    bool RequiresRegistration = true
 );

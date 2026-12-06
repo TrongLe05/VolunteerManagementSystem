@@ -34,6 +34,8 @@ public class ActivityAndAttendanceRepositoryIntegrationTests
             Id = Guid.NewGuid(),
             CampaignId = campaign.Id,
             Campaign = campaign,
+            OrganizationId = org.Id,
+            Organization = org,
             CreatedBy = creator.Id,
             Creator = creator,
             Name = "Trồng cây xanh",
@@ -63,7 +65,7 @@ public class ActivityAndAttendanceRepositoryIntegrationTests
         // 1. Kiểm tra GetByIdWithDetailsAsync của ActivityRepository
         var loadedActivity = await activityRepo.GetByIdWithDetailsAsync(activity.Id);
         loadedActivity.Should().NotBeNull();
-        loadedActivity!.Campaign.Name.Should().Be("Mùa Hè Xanh");
+        loadedActivity!.Campaign!.Name.Should().Be("Mùa Hè Xanh");
         loadedActivity.Locations.Should().ContainSingle().Which.Name.Should().Be("Công viên Văn Miếu");
 
         // 2. Kiểm tra CountActivityRegistrationsAsync: chỉ đếm REGISTERED và APPROVED (không đếm CANCELLED)
@@ -78,7 +80,7 @@ public class ActivityAndAttendanceRepositoryIntegrationTests
         var regDetails = await regRepo.GetByIdWithDetailsAsync(regApproved.Id);
         regDetails.Should().NotBeNull();
         regDetails!.Volunteer.FullName.Should().Be("TNV 2");
-        regDetails.Activity.Campaign.Name.Should().Be("Mùa Hè Xanh");
+        regDetails.Activity.Campaign!.Name.Should().Be("Mùa Hè Xanh");
     }
 
     [Fact]

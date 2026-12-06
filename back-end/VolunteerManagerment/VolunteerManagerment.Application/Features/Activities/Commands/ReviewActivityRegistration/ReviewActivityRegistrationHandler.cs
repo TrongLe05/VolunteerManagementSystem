@@ -32,7 +32,7 @@ public class ReviewActivityRegistrationHandler(
         else if (roles.Contains("ORGANIZATION_ADMIN"))
         {
             var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(registration.Activity.Campaign.OrganizationId))
+            if (!allowedOrgs.Contains(registration.Activity.OrganizationId))
                 throw new UnauthorizedAccessException("Bạn không có quyền duyệt đơn đăng ký này.");
         }
         else

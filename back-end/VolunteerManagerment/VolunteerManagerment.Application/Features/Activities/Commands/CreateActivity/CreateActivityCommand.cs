@@ -4,14 +4,16 @@ using VolunteerManagerment.Application.Features.Activities.DTOs;
 namespace VolunteerManagerment.Application.Features.Activities.Commands.CreateActivity;
 
 public record CreateActivityCommand(
-    Guid CampaignId,
+    Guid? CampaignId,
     string Name,
     string? Description,
     DateTimeOffset StartTime,
     DateTimeOffset EndTime,
     int? Capacity,
     decimal CreditDays,
-    List<CreateActivityLocationRequest>? Locations = null
+    List<CreateActivityLocationRequest>? Locations = null,
+    Guid? OrganizationId = null,
+    bool RequiresRegistration = true
 ) : IRequest<Guid>;
 
 public record CreateActivityLocationRequest(

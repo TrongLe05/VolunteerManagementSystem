@@ -51,14 +51,14 @@ public class GetActivitiesQueryHandler(
         }
 
         var query = context.Activities
+            .Include(a => a.Organization)
             .Include(a => a.Campaign)
-                .ThenInclude(c => c.Organization)
             .Include(a => a.Locations)
             .AsNoTracking();
 
         if (allowOrgs != null)
         {
-            query = query.Where(a => allowOrgs.Contains(a.Campaign.OrganizationId));
+            query = query.Where(a => allowOrgs.Contains(a.OrganizationId));
         }
 
         if (hideDraft)
@@ -73,7 +73,7 @@ public class GetActivitiesQueryHandler(
 
         if (request.OrganizationId.HasValue)
         {
-            query = query.Where(a => a.Campaign.OrganizationId == request.OrganizationId.Value);
+            query = query.Where(a => a.OrganizationId == request.OrganizationId.Value);
         }
 
         if (request.Status is not null)
@@ -98,9 +98,9 @@ public class GetActivitiesQueryHandler(
             .Select(a => new ActivityDto(
                 a.Id,
                 a.CampaignId,
-                a.Campaign.Name,
-                a.Campaign.OrganizationId,
-                a.Campaign.Organization.Name,
+                a.Campaign != null ? a.Campaign.Name : null,
+                a.OrganizationId,
+                a.Organization.Name,
                 a.Name,
                 a.Description,
                 a.StartTime,
@@ -118,7 +118,8 @@ public class GetActivitiesQueryHandler(
                     l.Latitude,
                     l.Longitude,
                     l.AllowedRadiusMeters
-                )).ToList()
+                )).ToList(),
+                a.RequiresRegistration
             )).ToListAsync(cancellationToken);
 
         return new PageResult<ActivityDto>(items, totalCount, request.PageNumber, request.PageSize);

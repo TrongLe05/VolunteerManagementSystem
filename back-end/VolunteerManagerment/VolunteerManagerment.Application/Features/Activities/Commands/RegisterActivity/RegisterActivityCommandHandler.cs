@@ -30,7 +30,7 @@ public class RegisterActivityCommandHandler(
         var now = DateTimeOffset.UtcNow;
         activity.EnsureOpenForRegistration(now);
 
-        var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(activity.Campaign.OrganizationId, cancellationToken);
+        var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(activity.OrganizationId, cancellationToken);
         if (!allowedOrgs.Contains(volunteer.OrganizationId))
             throw new UnauthorizedAccessException("Bạn không có quyền đăng ký hoạt động này.");
 

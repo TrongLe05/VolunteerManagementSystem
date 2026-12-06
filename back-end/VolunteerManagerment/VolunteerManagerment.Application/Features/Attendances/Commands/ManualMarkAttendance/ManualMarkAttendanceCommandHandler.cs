@@ -31,7 +31,7 @@ public class ManualMarkAttendanceCommandHandler(
         if (!roles.Contains("SUPER_ADMIN"))
         {
             var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(reg.Activity.Campaign.OrganizationId))
+            if (!allowedOrgs.Contains(reg.Activity.OrganizationId))
             {
                 throw new UnauthorizedAccessException("Bạn không có quyền điểm danh cho hoạt động này.");
             }

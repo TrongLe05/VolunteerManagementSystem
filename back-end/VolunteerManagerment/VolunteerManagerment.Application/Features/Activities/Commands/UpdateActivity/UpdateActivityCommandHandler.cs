@@ -34,7 +34,7 @@ public class UpdateActivityCommandHandler(
         else if (roles.Contains("ORGANIZATION_ADMIN"))
         {
             var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(activity.Campaign.OrganizationId))
+            if (!allowedOrgs.Contains(activity.OrganizationId))
                 throw new InvalidOperationException("Bạn không có quyền chỉnh sửa hoạt động của đơn vị này.");
         }
         else
@@ -42,11 +42,14 @@ public class UpdateActivityCommandHandler(
             throw new UnauthorizedAccessException("Người dùng hiện tại không có quyền chỉnh sửa hoạt động này.");
         }
 
-        var actStartDate = DateOnly.FromDateTime(request.StartTime.ToOffset(VietnamOffset).DateTime);
-        var actEndDate = DateOnly.FromDateTime(request.EndTime.ToOffset(VietnamOffset).DateTime);
+        if (activity.Campaign is not null)
+        {
+            var actStartDate = DateOnly.FromDateTime(request.StartTime.ToOffset(VietnamOffset).DateTime);
+            var actEndDate = DateOnly.FromDateTime(request.EndTime.ToOffset(VietnamOffset).DateTime);
 
-        if (actStartDate < activity.Campaign.StartDate || actEndDate > activity.Campaign.EndDate)
-            throw new InvalidOperationException($"Thời gian hoạt động phải nằm trong khoảng thời gian của chiến dịch ({activity.Campaign.StartDate:dd/MM/yyyy} - {activity.Campaign.EndDate:dd/MM/yyyy}).");
+            if (actStartDate < activity.Campaign.StartDate || actEndDate > activity.Campaign.EndDate)
+                throw new InvalidOperationException($"Thời gian hoạt động phải nằm trong khoảng thời gian của chiến dịch ({activity.Campaign.StartDate:dd/MM/yyyy} - {activity.Campaign.EndDate:dd/MM/yyyy}).");
+        }
 
         activity.Name = request.Name.Trim();
         activity.Description = request.Description?.Trim();
@@ -54,6 +57,10 @@ public class UpdateActivityCommandHandler(
         activity.EndTime = request.EndTime.ToUniversalTime();
         activity.Capacity = request.Capacity;
         activity.CreditDays = request.CreditDays;
+        if (request.RequiresRegistration.HasValue)
+        {
+            activity.RequiresRegistration = request.RequiresRegistration.Value;
+        }
 
         var now = DateTimeOffset.UtcNow;
         // Tự động suy luận trạng thái chuẩn xác theo thời gian thực (trừ khi cố tình để DRAFT hoặc CANCELLED)

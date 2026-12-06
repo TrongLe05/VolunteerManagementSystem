@@ -39,14 +39,13 @@ public class GetAttendanceSessionsQueryHandler(
 
         var query = context.AttendanceSessions
             .Include(s => s.Activity)
-                .ThenInclude(a => a.Campaign)
-                    .ThenInclude(c => c.Organization)
+                .ThenInclude(a => a.Organization)
             .Include(s => s.Creator)
             .AsNoTracking();
 
         if (allowedOrgIds != null)
         {
-            query = query.Where(s => allowedOrgIds.Contains(s.Activity.Campaign.OrganizationId));
+            query = query.Where(s => allowedOrgIds.Contains(s.Activity.OrganizationId));
         }
 
         if (request.ActivityId.HasValue)
@@ -65,8 +64,8 @@ public class GetAttendanceSessionsQueryHandler(
                 s.Id,
                 s.ActivityId,
                 s.Activity.Name,
-                s.Activity.Campaign.OrganizationId,
-                s.Activity.Campaign.Organization.Name,
+                s.Activity.OrganizationId,
+                s.Activity.Organization.Name,
                 s.Type,
                 s.StartedAt,
                 s.EndedAt,

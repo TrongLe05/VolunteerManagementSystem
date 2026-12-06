@@ -35,7 +35,7 @@ public class GetActivityRegistrationsQueryHandler(
         else if (roles.Contains("ORGANIZATION_ADMIN"))
         {
             var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(activity.Campaign.OrganizationId))
+            if (!allowedOrgs.Contains(activity.OrganizationId))
                 throw new UnauthorizedAccessException("Bạn không có quyền truy cập danh sách đăng ký của hoạt động này.");
         }
         else

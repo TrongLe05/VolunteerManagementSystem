@@ -120,6 +120,7 @@ public class ManualMarkAttendanceCommandHandlerTests
         var act = new Activity
         {
             Id = activityId,
+            OrganizationId = orgId,
             Name = "Hoạt động thử nghiệm 2",
             CreditDays = 1.0m,
             Campaign = new Campaign

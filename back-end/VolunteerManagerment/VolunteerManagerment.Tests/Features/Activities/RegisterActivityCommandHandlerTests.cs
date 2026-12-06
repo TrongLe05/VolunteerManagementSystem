@@ -52,6 +52,7 @@ public class RegisterActivityCommandHandlerTests
                 Status = "OPEN",
                 EndTime = DateTimeOffset.UtcNow.AddDays(2),
                 Capacity = 50,
+                OrganizationId = orgId,
                 Campaign = new Campaign { OrganizationId = orgId }
             });
 
@@ -174,6 +175,7 @@ public class RegisterActivityCommandHandlerTests
                 Status = "OPEN",
                 EndTime = DateTimeOffset.UtcNow.AddDays(2),
                 Capacity = 20,
+                OrganizationId = orgId,
                 Campaign = new Campaign { OrganizationId = orgId }
             });
 
@@ -216,6 +218,7 @@ public class RegisterActivityCommandHandlerTests
                 Id = activityId,
                 Status = "OPEN",
                 EndTime = DateTimeOffset.UtcNow.AddDays(2),
+                OrganizationId = orgId,
                 Campaign = new Campaign { OrganizationId = orgId }
             });
 
@@ -266,6 +269,7 @@ public class RegisterActivityCommandHandlerTests
                 Id = activityId,
                 Status = "OPEN",
                 EndTime = DateTimeOffset.UtcNow.AddDays(2),
+                OrganizationId = orgId,
                 Campaign = new Campaign { OrganizationId = orgId }
             });
 

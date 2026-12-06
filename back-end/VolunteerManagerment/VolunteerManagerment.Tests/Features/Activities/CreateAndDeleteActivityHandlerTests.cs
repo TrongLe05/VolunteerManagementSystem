@@ -160,4 +160,57 @@ public class CreateAndDeleteActivityHandlerTests
         _activityRepositoryMock.Verify(r => r.Delete(activity), Times.Once);
         _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    [Fact]
+    public async Task CreateActivity_WithoutCampaignAndWithoutRegistration_ShouldSucceed()
+    {
+        var userId = Guid.NewGuid();
+        var orgId = Guid.NewGuid();
+
+        _currentUserServiceMock.Setup(s => s.UserId).Returns(userId);
+        _userRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new User
+            {
+                Id = userId,
+                OrganizationId = orgId,
+                UserRoles = new List<UserRole> { new() { Role = new Role { Code = "ORGANIZATION_ADMIN" } } }
+            });
+        _organizationRepositoryMock.Setup(r => r.GetByIdAsync(orgId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Organization { Id = orgId, Name = "Đoàn Khoa CNTT" });
+        _organizationRepositoryMock.Setup(r => r.GetSubOrganizationIdsAsync(orgId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<Guid> { orgId });
+
+        var handler = new CreateActivityCommandHandler(
+            _currentUserServiceMock.Object,
+            _userRepositoryMock.Object,
+            _organizationRepositoryMock.Object,
+            _activityRepositoryMock.Object,
+            _campaignRepositoryMock.Object,
+            _unitOfWorkMock.Object
+        );
+
+        var command = new CreateActivityCommand(
+            CampaignId: null,
+            Name: "Dọn vệ sinh khuôn viên đột xuất",
+            Description: "Tham gia tự do không cần đăng ký trước",
+            StartTime: DateTimeOffset.UtcNow.AddDays(1),
+            EndTime: DateTimeOffset.UtcNow.AddDays(1).AddHours(3),
+            Capacity: null,
+            CreditDays: 0.5m,
+            Locations: null,
+            OrganizationId: orgId,
+            RequiresRegistration: false
+        );
+
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        result.Should().NotBeEmpty();
+        _activityRepositoryMock.Verify(r => r.AddAsync(It.Is<Activity>(a =>
+            a.CampaignId == null &&
+            a.OrganizationId == orgId &&
+            a.RequiresRegistration == false &&
+            a.Status == "OPEN"
+        ), It.IsAny<CancellationToken>()), Times.Once);
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
 }
