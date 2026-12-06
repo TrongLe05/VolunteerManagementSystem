@@ -15,8 +15,6 @@
 - [x] làm chức năng điểm danh cho tình nguyện viên (chưa ghép model)
 - [ ] làm model nhận diện khuôn mặt
 
-
-
 - [x] làm các endpoint thống kê cho dashboard admin
 - [x] Hoạt động và Chiến dịch đến giờ bắt đầu/kết thúc vẫn chưa tự động chuyển trạng thái
 - [x] hoạt động chưa đến giờ bắt đầu nhưng vẫn bấm điểm danh được
@@ -28,8 +26,9 @@
 - [x] nếu đã đăng ký hoạt động và đã được duyệt mà bấm huỷ vẫn huỷ được
 - [x] nếu một trong 2 phiên điểm danh bị từ chối thì vẫn để đủ 2 buổi ở phần điểm danh của admin
 - [x] khi đã điểm danh đủ 2 lần nhưng vẫn hiện điểm danh trang chi tiết hoạt động (có thể bỏ nếu tách điểm danh ra một trang riêng)
-- [ ] tạo hoạt động không cần chiến dịch
-- [ ] tạo hoạt động không cần đăng kí
+- [x] tạo hoạt động không cần chiến dịch
+- [x] tạo hoạt động không cần đăng kí
+- [ ] điểm danh cho hoạt động không cần đăng ký
 - [ ] chưa ghi nhận ngày công (tạo một trang thống kê ngày công)
 - [ ] Thông báo Đẩy
 - [ ] tối ưu hoá đăng nhập cho nhanh 
