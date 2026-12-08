@@ -152,6 +152,15 @@ public class ControllersEndToEndIntegrationTests : IDisposable
         var registerResponse = registerOk.Value.Should().BeOfType<RegisterResponseDto>().Subject;
         registerResponse.Email.Should().Be("sinhvien@dthu.edu.vn");
 
+        // 1.5 Verify Email via generated token
+        var verificationToken = await _dbContext.EmailVerificationTokens
+            .FirstAsync(t => t.UserId == registerResponse.Id);
+        _dbContext.ChangeTracker.Clear();
+        var verifyAction = await controller.VerifyEmail(
+            new VolunteerManagerment.Application.Features.Auth.Commands.VerifyEmail.VerifyEmailCommand(verificationToken.Token),
+            CancellationToken.None);
+        verifyAction.Should().BeOfType<OkObjectResult>();
+
         // 2. Login
         _dbContext.ChangeTracker.Clear();
         var loginCmd = new LoginCommand("sinhvien@dthu.edu.vn", "Password123!");

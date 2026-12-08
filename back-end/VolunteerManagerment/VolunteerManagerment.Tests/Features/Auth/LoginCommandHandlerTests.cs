@@ -1,9 +1,11 @@
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using VolunteerManagerment.Application.Common.Interfaces;
 using VolunteerManagerment.Application.Common.Interfaces.Repositories;
 using VolunteerManagerment.Application.Features.Auth.Commands.Login;
 using VolunteerManagerment.Domain.Entities;
+using VolunteerManagerment.Infrastructure.Persistence;
 using Xunit;
 
 namespace VolunteerManagerment.Tests.Features.Auth;
@@ -16,8 +18,17 @@ public class LoginCommandHandlerTests
     private readonly Mock<IRepository<RefreshToken>> _refreshTokenRepositoryMock = new();
     private readonly Mock<IJwtTokenGenerator> _jwtTokenGeneratorMock = new();
 
-    private LoginCommandHandler CreateHandler() => new(
+    private static ApplicationDbContext CreateInMemoryDbContext()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        return new ApplicationDbContext(options);
+    }
+
+    private LoginCommandHandler CreateHandler(IApplicationDbContext? context = null) => new(
         _userRepositoryMock.Object,
+        context ?? CreateInMemoryDbContext(),
         _unitOfWorkMock.Object,
         _passwordHasherMock.Object,
         _refreshTokenRepositoryMock.Object,
@@ -27,6 +38,7 @@ public class LoginCommandHandlerTests
     [Fact]
     public async Task Handle_WhenCredentialsAreValid_ShouldReturnAccessAndRefreshToken()
     {
+        var context = CreateInMemoryDbContext();
         var userId = Guid.NewGuid();
         var user = new User
         {
@@ -35,12 +47,22 @@ public class LoginCommandHandlerTests
             Email = "sv002241@dthu.edu.vn",
             PasswordHash = "hashed_pw",
             IsActive = true,
+            IsEmailVerified = true,
             Organization = new Organization { Name = "Đoàn Trường ĐH Đồng Tháp" },
             UserRoles = new List<UserRole>
             {
                 new() { Role = new Role { Code = "VOLUNTEER" } }
             }
         };
+
+        context.Volunteers.Add(new Volunteer
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            FullName = "Nguyễn Văn An",
+            VolunteerCode = "TNV-001"
+        });
+        await context.SaveChangesAsync();
 
         _userRepositoryMock.Setup(r => r.GetByUserNameOrEmailAsync("sv002241", It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
@@ -51,12 +73,13 @@ public class LoginCommandHandlerTests
         _jwtTokenGeneratorMock.Setup(g => g.GenerateRefreshToken())
             .Returns("mock-refresh-token");
 
-        var handler = CreateHandler();
+        var handler = CreateHandler(context);
         var result = await handler.Handle(new LoginCommand("sv002241", "Password@123"), CancellationToken.None);
 
         result.AccessToken.Should().Be("mock-jwt-access-token");
         result.RefreshToken.Should().Be("mock-refresh-token");
         result.User.Username.Should().Be("sv002241");
+        result.User.FullName.Should().Be("Nguyễn Văn An");
         result.User.Roles.Should().Contain("VOLUNTEER");
         _refreshTokenRepositoryMock.Verify(r => r.AddAsync(It.Is<RefreshToken>(rt =>
             rt.UserId == userId &&
@@ -74,7 +97,8 @@ public class LoginCommandHandlerTests
             Id = Guid.NewGuid(),
             Username = "sv002241",
             PasswordHash = "hashed_pw",
-            IsActive = true
+            IsActive = true,
+            IsEmailVerified = true
         };
 
         _userRepositoryMock.Setup(r => r.GetByUserNameOrEmailAsync("sv002241", It.IsAny<CancellationToken>()))
@@ -97,7 +121,8 @@ public class LoginCommandHandlerTests
             Id = Guid.NewGuid(),
             Username = "sv002241",
             PasswordHash = "hashed_pw",
-            IsActive = false
+            IsActive = false,
+            IsEmailVerified = true
         };
 
         _userRepositoryMock.Setup(r => r.GetByUserNameOrEmailAsync("sv002241", It.IsAny<CancellationToken>()))
@@ -109,6 +134,30 @@ public class LoginCommandHandlerTests
         var act = () => handler.Handle(new LoginCommand("sv002241", "Password@123"), CancellationToken.None);
 
         await act.Should().ThrowAsync<UnauthorizedAccessException>()
-            .WithMessage("*Tài khoản của bạn đã bị vô hiệu hóa*");
+            .WithMessage("*vô hiệu hóa*");
+    }
+
+    [Fact]
+    public async Task Handle_WhenEmailIsNotVerified_ShouldThrowUnauthorizedAccessException()
+    {
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Username = "sv002241",
+            PasswordHash = "hashed_pw",
+            IsActive = true,
+            IsEmailVerified = false
+        };
+
+        _userRepositoryMock.Setup(r => r.GetByUserNameOrEmailAsync("sv002241", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
+        _passwordHasherMock.Setup(h => h.VerifyPassword("Password@123", "hashed_pw"))
+            .Returns(true);
+
+        var handler = CreateHandler();
+        var act = () => handler.Handle(new LoginCommand("sv002241", "Password@123"), CancellationToken.None);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>()
+            .WithMessage("*chưa xác thực email*");
     }
 }
