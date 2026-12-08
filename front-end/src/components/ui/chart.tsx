@@ -84,8 +84,8 @@ export function ChartContainer({ config, children, className, data, categoryKey,
         data-slot="chart" role="group" aria-label={ariaLabel}
         style={{ ...cssVars, ...(aspect ? { aspectRatio: String(aspect) } : null), ...style }}
         className={cn(
-          "relative flex w-full justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-border/60 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted/60 [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
-          !aspect && !className?.match(/(^|\s)(h|aspect)-/) && "aspect-video",
+          "relative flex w-full min-w-0 justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-border/60 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-legend-wrapper]:!max-w-full [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted/60 [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
+          !aspect && !style?.height && !className?.match(/(^|\s)(h|aspect)-/) && "aspect-video",
           className,
         )}
         {...props}
@@ -219,15 +219,15 @@ export function ChartLegendContent({ className, payload, verticalAlign = "bottom
   const { labels } = useUiConfig()
   if (!payload?.length) return null
   return (
-    <ul data-slot="chart-legend" aria-label={labels.chartLegend} className={cn("flex flex-wrap items-center justify-center gap-x-4 gap-y-1", verticalAlign === "top" ? "pb-3" : "pt-3", className)} {...domProps(props)}>
+    <ul data-slot="chart-legend" aria-label={labels.chartLegend} className={cn("flex w-full max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1", verticalAlign === "top" ? "pb-3" : "pt-3", className)} {...domProps(props)}>
       {payload.filter((it) => it.type !== "none").map((item, i) => {
         const key = itemKey({ ...item, name: item.name ?? (item as { value?: string }).value }, nameKey)
         const cfg = config[key]
         const Icon = cfg?.icon
         return (
-          <li key={`${key}-${i}`} className="flex items-center gap-1.5 [&>svg]:size-3 [&>svg]:text-muted-foreground">
+          <li key={`${key}-${i}`} className="flex min-w-0 items-center gap-1.5 break-words [&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:text-muted-foreground">
             {Icon && !hideIcon ? <Icon /> : <span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: item.color }} />}
-            {cfg?.label ?? key}
+            <span className="truncate">{cfg?.label ?? key}</span>
           </li>
         )
       })}

@@ -6,10 +6,12 @@ import {
   Building2,
   CheckCircle2,
   Hash,
+  Loader2,
   Phone,
   User,
 } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
+import { FileUpload, type FileUploadItem } from "@/components/ui/file-upload";
 
 import { useAuth } from "@/context/AuthContext";
 import { volunteerApi, type UpdateMyProfileRequest } from "@/api/volunteerApi";
@@ -63,6 +65,7 @@ export function ProfilePage() {
   const [profile, setProfile] = useState<VolunteerProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAvatarUpdate, setIsAvatarUpdate] = useState(false);
 
@@ -74,7 +77,8 @@ export function ProfilePage() {
   const [gender, setGender] = useState<string>("MALE");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [consentFaceAuth, setConsentFaceAuth] = useState(false);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarFiles, setAvatarFiles] = useState<FileUploadItem[]>([]);
+  const avatarFile = avatarFiles[0]?.file ?? null;
 
   const fetchProfile = async () => {
     setIsLoading(true);
@@ -88,7 +92,7 @@ export function ProfilePage() {
       setGender(data.gender || "MALE");
       setDateOfBirth(data.dateOfBirth || "");
       setConsentFaceAuth(Boolean(data.consentFaceAuth));
-      setAvatarFile(null);
+      setAvatarFiles([]);
     } catch {
       toast.error("Không thể tải thông tin hồ sơ tài khoản.");
     } finally {
@@ -135,11 +139,14 @@ export function ProfilePage() {
   };
 
   const handleAvatarUpload = async () => {
-    if (!avatarFile) return;
+    if (!avatarFile || isUploadingAvatar) return;
+    setIsUploadingAvatar(true);
     try {
       await updateAvatar(avatarFile);
       await fetchProfile();
       toast.success("Cập nhật ảnh đại diện thành công!");
+      setIsFormOpen(false);
+      setAvatarFiles([]);
     } catch (err: unknown) {
       let msg = "Có lỗi xảy ra khi lưu ảnh đại diện.";
       if (axios.isAxiosError(err)) {
@@ -148,8 +155,7 @@ export function ProfilePage() {
       }
       toast.error(msg);
     } finally {
-      setIsFormOpen(false);
-      setAvatarFile(null);
+      setIsUploadingAvatar(false);
     }
   };
 
@@ -437,7 +443,14 @@ export function ProfilePage() {
           onProfileUpdated={fetchProfile}
         />
       </div>
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+      <Dialog
+        open={isFormOpen}
+        onOpenChange={(open) => {
+          if (isUploadingAvatar) return;
+          setIsFormOpen(open);
+          if (!open) setAvatarFiles([]);
+        }}
+      >
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>
@@ -451,13 +464,17 @@ export function ProfilePage() {
             )}
           </DialogHeader>
           {isAvatarUpdate ? (
-            <div className="flex items-center justify-center">
-              <Input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
-              />
-            </div>
+            <FileUpload
+              value={avatarFiles}
+              onValueChange={setAvatarFiles}
+              accept="image/*"
+              maxSize={5 * 1024 * 1024}
+              maxFiles={1}
+              multiple={false}
+              disabled={isUploadingAvatar}
+              title="Kéo thả ảnh đại diện vào đây hoặc"
+              actionLabel="chọn từ máy tính"
+            />
           ) : (
             <div className="flex items-center justify-center">
               {user?.avatarUrl ? (
@@ -475,10 +492,31 @@ export function ProfilePage() {
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsFormOpen(false)}>
-              Huỷ
+            <Button
+              variant="outline"
+              disabled={isUploadingAvatar}
+              onClick={() => {
+                setIsFormOpen(false);
+                setAvatarFiles([]);
+              }}
+            >
+              {isAvatarUpdate ? "Huỷ" : "Đóng"}
             </Button>
-            <Button onClick={() => handleAvatarUpload()}>Lưu</Button>
+            {isAvatarUpdate && (
+              <Button
+                disabled={!avatarFile || isUploadingAvatar}
+                onClick={handleAvatarUpload}
+              >
+                {isUploadingAvatar ? (
+                  <>
+                    <Loader2 className="mr-1.5 size-4 animate-spin" />
+                    Đang lưu...
+                  </>
+                ) : (
+                  "Lưu"
+                )}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,199 +1,247 @@
-import { Award, Download, RefreshCw, Sparkles, Target } from "lucide-react";
+import { Link } from "react-router";
+import {
+  BadgeCheck,
+  Calendar,
+  Camera,
+  Flag,
+  IdCard,
+  Pencil,
+  Trophy,
+} from "lucide-react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import type {
   VolunteerCreditSummary,
   VolunteerProfile,
 } from "@/types/volunteer.types";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 
 interface CreditLedgerHeroProps {
   profile: VolunteerProfile | null;
   summary: VolunteerCreditSummary | null;
-  pendingCreditDays: number;
-  targetDays: number;
-  onTargetDaysChange: (days: number) => void;
-  onRefresh: () => void;
-  onExportCsv: () => void;
-  isLoading: boolean;
+  userFullName?: string | null;
+  username?: string | null;
+  avatarUrl?: string | null;
+  activitiesCount: number;
+  checkInCount: number;
+  officialRecordsCount: number;
+  onOpenIdCard: () => void;
 }
 
-const MILESTONE_OPTIONS = [
-  { value: 5, label: "Mốc năm học (5 ngày)" },
-  { value: 15, label: "Mốc toàn khóa (15 ngày)" },
-];
+export function getVolunteerRank(totalDays: number) {
+  if (totalDays >= 30) {
+    return {
+      name: "Thủ lĩnh",
+      nextName: null as string | null,
+      min: 30,
+      nextTarget: 30,
+      remaining: 0,
+      percent: 100,
+    };
+  }
+  if (totalDays >= 15) {
+    const remaining = Number((30 - totalDays).toFixed(1));
+    return {
+      name: "Tiên phong",
+      nextName: "Thủ lĩnh",
+      min: 15,
+      nextTarget: 30,
+      remaining,
+      percent: Math.min(100, Math.round(((totalDays - 15) / 15) * 100)),
+    };
+  }
+  if (totalDays >= 5) {
+    const remaining = Number((15 - totalDays).toFixed(1));
+    return {
+      name: "Chiến sĩ",
+      nextName: "Tiên phong",
+      min: 5,
+      nextTarget: 15,
+      remaining,
+      percent: Math.min(100, Math.round(((totalDays - 5) / 10) * 100)),
+    };
+  }
+  const remaining = Number(Math.max(0, 5 - totalDays).toFixed(1));
+  return {
+    name: "Tân binh",
+    nextName: "Chiến sĩ",
+    min: 0,
+    nextTarget: 5,
+    remaining,
+    percent: Math.min(100, Math.round((totalDays / 5) * 100)),
+  };
+}
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "TV";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[parts.length - 2][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export function CreditLedgerHero({
   profile,
   summary,
-  pendingCreditDays,
-  targetDays,
-  onTargetDaysChange,
-  onRefresh,
-  onExportCsv,
-  isLoading,
+  userFullName,
+  username,
+  avatarUrl,
+  activitiesCount,
+  checkInCount,
+  officialRecordsCount,
+  onOpenIdCard,
 }: CreditLedgerHeroProps) {
   const totalDays = summary?.totalCreditDays ?? 0;
-  const percent = Math.min(100, Math.round((totalDays / targetDays) * 100));
-  const remaining = Math.max(0, Number((targetDays - totalDays).toFixed(1)));
-  const isGoalMet = totalDays >= targetDays;
+  const fullName =
+    profile?.fullName?.trim() ||
+    summary?.fullName?.trim() ||
+    userFullName?.trim() ||
+    username?.trim() ||
+    "Tình nguyện viên";
+  const unitLabel = profile?.className
+    ? `Chi đoàn ${profile.className}`
+    : profile?.organizationName || "Đoàn Trường ĐH Đồng Tháp";
+  const joinedYear = profile?.joinedAt
+    ? String(new Date(profile.joinedAt).getFullYear())
+    : String(new Date().getFullYear());
+
+  const rank = getVolunteerRank(totalDays);
+  const barWidth =
+    totalDays > 0 ? Math.max(3, rank.percent) : Math.max(0, rank.percent);
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-sidebar-border bg-gradient-hero p-6 sm:p-8 text-white shadow-lg">
-      {/* Họa tiết ánh sáng nhẹ */}
-      <div className="pointer-events-none absolute -top-24 -right-20 size-80 rounded-full bg-accent-cyan/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-faculty-gold/10 blur-3xl" />
+    <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0e225c] via-[#173380] to-[#1e43a6] px-6 py-6 sm:px-8 sm:py-7 text-white shadow-md">
+      {/* Vòng sáng trang trí góc phải giống mẫu */}
+      <div className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full bg-white/[0.06]" />
+      <div className="pointer-events-none absolute -bottom-28 right-24 size-56 rounded-full bg-blue-300/[0.06] blur-2xl" />
 
-      <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-        {/* Trái: Định danh TNV & Tổng ngày công */}
-        <div className="space-y-4 lg:col-span-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge className="border-white/20 bg-white/10 text-sidebar-foreground gap-1.5 text-[11px] font-semibold">
-              <Sparkles className="size-3.5 text-faculty-gold" />
-              Sổ theo dõi ngày công tác xã hội • DThU
-            </Badge>
-            {profile?.studentCode && (
-              <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-sidebar-foreground">
-                MSSV: {profile.studentCode}
-              </span>
-            )}
-          </div>
+      <div className="relative z-10 space-y-5">
+        {/* Hàng 1: Avatar + Thông tin TNV + 3 nút hành động */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-4 min-w-0">
+            <Avatar className="size-15 sm:size-16 shrink-0 border-2 border-white/25 bg-white/10 shadow-sm">
+              {avatarUrl ? (
+                <AvatarImage src={avatarUrl} alt={fullName} />
+              ) : null}
+              <AvatarFallback className="bg-[#1b3a8a] text-lg font-bold text-white">
+                {getInitials(fullName)}
+              </AvatarFallback>
+            </Avatar>
 
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Thống kê Ngày công Tình nguyện
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-sidebar-foreground">
-              {profile?.fullName || summary?.fullName || "Tình nguyện viên"}
-              {profile?.organizationName ? ` • ${profile.organizationName}` : ""}
-              {profile?.className ? ` • Lớp ${profile.className}` : ""}
-            </p>
-          </div>
-
-          {/* Số ngày công lớn (Differentiation Anchor) */}
-          <div className="flex flex-wrap items-end gap-6 pt-1">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/80">
-                Tổng ngày công chính thức
-              </p>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-mono text-4xl sm:text-5xl font-black tracking-tight text-faculty-gold tabular-nums">
-                  {totalDays}
+            <div className="min-w-0 space-y-1.5">
+              <h1 className="truncate text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                {fullName}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-blue-100/95">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-0.5 backdrop-blur-xs">
+                  <BadgeCheck className="size-3 text-blue-200" />
+                  Đoàn viên
                 </span>
-                <span className="text-sm font-semibold text-sidebar-foreground">
-                  ngày CTXH
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-0.5 backdrop-blur-xs">
+                  <Flag className="size-3 text-blue-200" />
+                  {unitLabel}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-0.5 backdrop-blur-xs">
+                  <Calendar className="size-3 text-blue-200" />
+                  Thành viên từ {joinedYear}
                 </span>
               </div>
             </div>
-
-            {pendingCreditDays > 0 && (
-              <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 backdrop-blur-xs">
-                <p className="text-[10px] uppercase tracking-wider text-sidebar-foreground/80">
-                  Dự kiến đang tham gia
-                </p>
-                <p className="font-mono text-lg font-bold text-accent-cyan tabular-nums">
-                  +{pendingCreditDays} ngày
-                </p>
-              </div>
-            )}
           </div>
 
-          {/* Nút hành động */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Button
+              asChild
               type="button"
               size="sm"
               variant="outline"
-              onClick={onRefresh}
-              disabled={isLoading}
-              className="gap-1.5 border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white cursor-pointer"
+              className="h-9 gap-1.5 rounded-lg border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
             >
-              <RefreshCw
-                className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
-              />
-              Đồng bộ dữ liệu
+              <Link to="/profile">
+                <Camera className="size-3.5" />
+                Đổi ảnh
+              </Link>
             </Button>
+
+            <Button
+              asChild
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-9 gap-1.5 rounded-lg border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
+            >
+              <Link to="/profile">
+                <Pencil className="size-3.5" />
+                Chỉnh sửa
+              </Link>
+            </Button>
+
             <Button
               type="button"
               size="sm"
-              onClick={onExportCsv}
-              disabled={isLoading || !summary || summary.records.length === 0}
-              className="gap-1.5 bg-faculty-gold text-navy-900 hover:bg-faculty-gold/90 font-bold cursor-pointer"
+              onClick={onOpenIdCard}
+              className="h-9 gap-1.5 rounded-lg bg-white px-4 text-xs font-bold text-[#142d73] hover:bg-blue-50 shadow-xs cursor-pointer"
             >
-              <Download className="size-3.5" />
-              Xuất bảng kê CSV
+              <IdCard className="size-3.5" />
+              Thẻ ID
             </Button>
           </div>
         </div>
 
-        {/* Phải: Khung mục tiêu rèn luyện */}
-        <div className="lg:col-span-5">
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-white">
-                <Target className="size-4 text-faculty-gold" />
-                <span>Tiến độ hoàn thành mục tiêu</span>
-              </div>
-              <span className="font-mono text-sm font-extrabold text-faculty-gold tabular-nums">
-                {percent}%
-              </span>
-            </div>
+        {/* Hàng 2: Thanh tiến độ hạng & ngày công */}
+        <div className="space-y-2 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-blue-100/90">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+              <Trophy className="size-3.5 text-amber-300" />
+              {rank.name} · {totalDays} ngày công
+            </span>
+            <span className="font-medium text-blue-100/85">
+              {rank.nextName
+                ? `Còn ${rank.remaining} ngày công đến ${rank.nextName}`
+                : "Đã đạt hạng cao nhất"}
+            </span>
+          </div>
 
-            {/* Chọn mốc mục tiêu */}
+          <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
             <div
-              role="group"
-              aria-label="Chọn mốc ngày công mục tiêu"
-              className="grid grid-cols-2 gap-1.5 rounded-lg bg-black/20 p-1"
-            >
-              {MILESTONE_OPTIONS.map((opt) => {
-                const active = targetDays === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onTargetDaysChange(opt.value)}
-                    className={`rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
-                      active
-                        ? "bg-white text-navy-900 shadow-sm"
-                        : "text-sidebar-foreground hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <Progress
-              aria-label="Tiến độ đạt mục tiêu ngày công"
-              value={percent}
-              tone={isGoalMet ? "success" : "primary"}
-              className="h-2.5 bg-white/20"
+              className="h-full rounded-full bg-amber-400 transition-all duration-500"
+              style={{ width: `${barWidth}%` }}
             />
+          </div>
+        </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs text-sidebar-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Award className="size-3.5 text-faculty-gold shrink-0" />
-                {isGoalMet ? (
-                  <strong className="text-white">
-                    Đã hoàn thành vượt mốc {targetDays} ngày!
-                  </strong>
-                ) : (
-                  <span>
-                    Cần thêm{" "}
-                    <strong className="text-white font-mono">
-                      {remaining} ngày
-                    </strong>{" "}
-                    để đạt mốc
-                  </span>
-                )}
-              </span>
-              <span className="font-mono text-[11px] shrink-0 tabular-nums">
-                {totalDays}/{targetDays}d
-              </span>
-            </div>
+        {/* Hàng 3: 4 chỉ số tổng quan ngăn cách bởi đường kẻ dọc mờ */}
+        <div className="grid grid-cols-2 gap-y-4 pt-3 sm:grid-cols-4 sm:divide-x sm:divide-white/15">
+          <div className="text-center px-2">
+            <p className="font-mono text-2xl font-extrabold text-white tabular-nums">
+              {activitiesCount}
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-blue-100/80">
+              Hoạt động
+            </p>
+          </div>
+          <div className="text-center px-2">
+            <p className="font-mono text-2xl font-extrabold text-white tabular-nums">
+              {checkInCount}
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-blue-100/80">
+              Check-in
+            </p>
+          </div>
+          <div className="text-center px-2">
+            <p className="font-mono text-2xl font-extrabold text-white tabular-nums">
+              {totalDays}
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-blue-100/80">
+              Ngày công
+            </p>
+          </div>
+          <div className="text-center px-2">
+            <p className="font-mono text-2xl font-extrabold text-white tabular-nums">
+              {officialRecordsCount}
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-blue-100/80">
+              Chứng nhận
+            </p>
           </div>
         </div>
       </div>

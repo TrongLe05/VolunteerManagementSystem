@@ -82,19 +82,19 @@ export function LineChart({
   )
 
   return (
-    <div className={cn(bdTokens, "flex flex-col text-[length:inherit]", className)}>
+    <div className={cn(bdTokens, "flex min-w-0 flex-col overflow-hidden text-[length:inherit]", className)}>
       <ChartContainer
         config={chartConfig}
         aria-label={ariaLabel}
         data={chartData}
         categoryKey="label"
         categoryLabel={firstColumnLabel}
-        className="w-full"
+        className="w-full min-w-0 overflow-hidden"
         style={{ height }}
       >
         <Recharts.LineChart
           data={chartData}
-          margin={{ top: 8, right: 16, left: -12, bottom: 4 }}
+          margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
         >
           <Recharts.CartesianGrid vertical={false} strokeDasharray="3 3" />
           <Recharts.XAxis
@@ -104,9 +104,10 @@ export function LineChart({
             tickMargin={8}
           />
           <Recharts.YAxis
+            width={32}
             tickLine={false}
             axisLine={false}
-            tickMargin={8}
+            tickMargin={6}
             allowDecimals={false}
             ticks={yTicks}
           />
@@ -116,6 +117,7 @@ export function LineChart({
           />
           <ChartLegend
             verticalAlign="top"
+            wrapperStyle={{ left: 0, right: 0, width: "100%", maxWidth: "100%" }}
             content={<ChartLegendContent className="justify-start pb-3" />}
           />
           {series.map((s) => (
