@@ -7,5 +7,6 @@ public record GetMeResponseDto(
     Guid OrganizationId,
     string OrganizationName,
     string AvatarUrl,
-    List<string> Roles
+    List<string> Roles,
+    string? FullName = null
 );

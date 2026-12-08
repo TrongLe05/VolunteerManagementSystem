@@ -15,5 +15,6 @@ public record UserInfo(
     string? AvatarUrl,
     Guid OrganizationId,
     string OrganizationName,
-    List<string> Roles
+    List<string> Roles,
+    string? FullName = null
 );

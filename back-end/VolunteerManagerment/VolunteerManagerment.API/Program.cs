@@ -24,7 +24,7 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    Log.Information(">>> Đang khởi động Hệ thống Quản lý Tình nguyện viên DThU - Web API...");
+    Log.Information(">>> Dang khoi dong He thong Quan ly Tinh nguyen vien DThU - Web API...");
 
     var builder = WebApplication.CreateBuilder(args);
 

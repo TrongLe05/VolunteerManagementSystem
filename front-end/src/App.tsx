@@ -21,6 +21,7 @@ import { MainLayout } from "./components/layout/MainLayout";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import { ChangePasswordPage } from "./pages/auth/ChangePasswordPage";
 import { ForgotPasswordPage } from "./pages/auth/ForgotPasswordPage";
+import { VerifyEmailPage } from "./pages/auth/VerifyEmailPage";
 import { VerifyOtpPage } from "./pages/auth/VerifyOtpPage";
 import { DetailActivitiesPage } from "./pages/DetailActivitiesPage";
 
@@ -78,6 +79,7 @@ function App() {
 
       {/* 3. Phân hệ Xác thực (Auth) */}
       <Route path="/change-password" element={<ChangePasswordPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/verify-otp" element={<VerifyOtpPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/login" element={<Login />} />

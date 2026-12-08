@@ -15,6 +15,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+    public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
     public DbSet<Volunteer> Volunteers => Set<Volunteer>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<Activity> Activities => Set<Activity>();
@@ -64,10 +65,23 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                   .OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<EmailVerificationToken>(entity =>
+        {
+            entity.ToTable("email_verification_tokens");
+            entity.HasIndex(t => t.Token).IsUnique().HasDatabaseName("idx_email_verification_tokens_token");
+            entity.Property(t => t.Token).HasMaxLength(255).IsRequired();
+            entity.HasOne(t => t.User)
+                  .WithMany()
+                  .HasForeignKey(t => t.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<Volunteer>(entity =>
         {
             entity.ToTable("volunteers");
             entity.HasIndex(v => v.VolunteerCode).IsUnique();
+            entity.Property(v => v.Email).HasMaxLength(255);
+            entity.HasIndex(v => v.Email).IsUnique().HasDatabaseName("idx_volunteers_email");
             entity.HasOne(v => v.User)
                 .WithOne()
                 .HasForeignKey<Volunteer>(v => v.UserId)

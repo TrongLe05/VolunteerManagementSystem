@@ -24,7 +24,8 @@ public class AuditSaveChangesInterceptor(
     {
         nameof(AuditLog),
         nameof(RefreshToken),
-        nameof(PasswordResetToken)
+        nameof(PasswordResetToken),
+        nameof(EmailVerificationToken)
     };
 
     public override InterceptionResult<int> SavingChanges(

@@ -29,8 +29,12 @@ public class GoogleLoginCommandHandler(
 
         if (user is null)
         {
-            // gọi lần 1 chưa có tài khoản, trả respones cho FE yêu cầu chọn tổ chức
-            if (!request.OrganizationId.HasValue || request.OrganizationId.Value == Guid.Empty)
+            var normalizedEmail = googleUser.Email.Trim().ToLowerInvariant();
+            var importedVolunteer = await volunteerRepository.GetByEmailAsync(normalizedEmail, cancellationToken);
+            var hasUnlinkedImport = importedVolunteer != null && !importedVolunteer.UserId.HasValue;
+
+            // gọi lần 1 chưa có tài khoản và chưa có hồ sơ import sẵn, trả response cho FE yêu cầu chọn tổ chức
+            if (!hasUnlinkedImport && (!request.OrganizationId.HasValue || request.OrganizationId.Value == Guid.Empty))
             {
                 return new GoogleLoginResponseDto(
                     RequiresOrganization: true,
@@ -40,17 +44,21 @@ public class GoogleLoginCommandHandler(
                 );
             }
 
-            // gọi lần 2, đã chọn tổ chức, tạo mới tài khoản
-            var organization = await organizationRepository.GetByIdAsync(request.OrganizationId.Value, cancellationToken)
+            var targetOrgId = hasUnlinkedImport
+                ? importedVolunteer!.OrganizationId
+                : request.OrganizationId!.Value;
+
+            // gọi lần 2 (hoặc đã tự nhận diện tổ chức từ hồ sơ import), tạo mới tài khoản
+            var organization = await organizationRepository.GetByIdAsync(targetOrgId, cancellationToken)
                 ?? throw new InvalidOperationException("Không tìm thấy tổ chức.");
 
             var volunteerRoles = (await roleRepository.FindAsync(r => r.Code == "VOLUNTEER", cancellationToken)).FirstOrDefault()
                 ?? throw new InvalidOperationException("Không tìm thấy vai trò của tình nguyện viên.");
 
-            var baseUsername = googleUser.Email.Split('@')[0];
+            var baseUsername = normalizedEmail.Split('@')[0];
             var username = baseUsername;
 
-            if (await userRepository.IsUsernameOrEmailExistedAsync(username, googleUser.Email, cancellationToken))
+            if (await userRepository.IsUsernameOrEmailExistedAsync(username, normalizedEmail, cancellationToken))
                 username = $"{baseUsername}_{Guid.NewGuid().ToString()[..6]}";
 
             user = new User
@@ -58,10 +66,11 @@ public class GoogleLoginCommandHandler(
                 Id = Guid.NewGuid(),
                 OrganizationId = organization.Id,
                 Username = username,
-                Email = googleUser.Email,
+                Email = normalizedEmail,
                 PasswordHash = passwordHasher.HashPassword(Guid.NewGuid().ToString("N")),
                 AvatarUrl = googleUser.AvartarUrl,
                 IsActive = true,
+                IsEmailVerified = true,
                 LastLoginAt = DateTimeOffset.UtcNow,
                 UserRoles =
                     [
@@ -69,20 +78,32 @@ public class GoogleLoginCommandHandler(
                     ]
             };
 
-            var newVolunteer = new Volunteer
-            {
-                Id = Guid.NewGuid(),
-                UserId = user.Id,
-                FullName = googleUser.FullName,
-                OrganizationId = organization.Id,
-                VolunteerCode = $"TNV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
-                CreatedAt = DateTimeOffset.UtcNow,
-                IsActive = true,
-                ConsentFaceAuth = false
-            };
-
             await userRepository.AddAsync(user, cancellationToken);
-            await volunteerRepository.AddAsync(newVolunteer, cancellationToken);
+
+            if (hasUnlinkedImport)
+            {
+                // Tự động liên kết hồ sơ đã import theo Email
+                // EF Core đang track sẵn importedVolunteer nên chỉ UPDATE đúng 2 cột user_id & updated_at
+                importedVolunteer!.UserId = user.Id;
+                importedVolunteer.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+            else
+            {
+                var newVolunteer = new Volunteer
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = user.Id,
+                    Email = normalizedEmail,
+                    FullName = googleUser.FullName,
+                    OrganizationId = organization.Id,
+                    VolunteerCode = $"TNV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    IsActive = true,
+                    ConsentFaceAuth = false
+                };
+
+                await volunteerRepository.AddAsync(newVolunteer, cancellationToken);
+            }
 
             organizationName = organization.Name;
             roles = [volunteerRoles.Code];

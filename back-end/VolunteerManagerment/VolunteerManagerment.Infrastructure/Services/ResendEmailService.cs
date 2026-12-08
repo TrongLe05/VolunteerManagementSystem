@@ -49,4 +49,51 @@ public class ResendEmailService(
             throw;
         }
     }
+
+    public async Task SendEmailVerificationLinkAsync(string toEmail, string verificationToken, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var frontendBaseUrl = (configuration["App:FrontendUrl"] ?? "http://localhost:5173").TrimEnd('/');
+            var verificationUrl = $"{frontendBaseUrl}/verify-email?token={Uri.EscapeDataString(verificationToken)}";
+            var fromAddress = configuration["Resend:FromEmail"] ?? "Volunteer System <onboarding@resend.dev>";
+            var message = new EmailMessage
+            {
+                From = fromAddress,
+                To = { toEmail },
+                Subject = "[Volunteer System] Xác thực địa chỉ email tài khoản",
+                HtmlBody = $"""
+                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+                            <h2 style="color: #16317e; text-align: center; margin-top: 0;">HỆ THỐNG QUẢN LÝ TÌNH NGUYỆN DThU</h2>
+                            <p style="color: #1e293b; font-size: 15px;">Xin chào,</p>
+                            <p style="color: #334155; font-size: 14px; line-height: 1.6;">
+                                Cảm ơn bạn đã đăng ký tài khoản tại Hệ thống Quản lý Tình nguyện viên. Vui lòng bấm vào nút bên dưới để xác thực địa chỉ email và tự động liên kết với hồ sơ tình nguyện viên của bạn:
+                            </p>
+                            <div style="text-align: center; margin: 28px 0;">
+                                <a href="{verificationUrl}" style="display: inline-block; background-color: #16317e; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 15px; padding: 12px 28px; border-radius: 8px;">
+                                    Xác thực Email ngay
+                                </a>
+                            </div>
+                            <p style="color: #64748b; font-size: 13px; line-height: 1.5;">
+                                Nếu nút trên không hoạt động, hãy sao chép và dán đường dẫn sau vào trình duyệt:
+                            </p>
+                            <p style="word-break: break-all; background-color: #f8fafc; padding: 10px 12px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 12px; color: #1d4ed8;">
+                                {verificationUrl}
+                            </p>
+                            <p style="color: #64748b; font-size: 13px;">Đường dẫn xác thực có hiệu lực trong vòng <strong>24 giờ</strong>. Nếu bạn không thực hiện đăng ký này, vui lòng bỏ qua email.</p>
+                            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+                            <p style="text-align: center; color: #94a3b8; font-size: 12px;">© 2026 Đoàn Thanh niên - Hội Sinh viên Trường Đại học Đồng Tháp.</p>
+                        </div>
+                    """
+            };
+
+            await resend.EmailSendAsync(message, cancellationToken);
+            logger.LogInformation("Đã gửi email xác thực tài khoản tới: {Email}", toEmail);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Lỗi khi gửi email xác thực tới: {Email}", toEmail);
+            throw;
+        }
+    }
 }

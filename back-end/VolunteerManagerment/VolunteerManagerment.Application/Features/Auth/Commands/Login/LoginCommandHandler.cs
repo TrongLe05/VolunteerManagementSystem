@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using VolunteerManagerment.Application.Common.Interfaces;
 using VolunteerManagerment.Application.Common.Interfaces.Repositories;
 using VolunteerManagerment.Application.Features.Auth.DTOs;
@@ -8,6 +9,7 @@ namespace VolunteerManagerment.Application.Features.Auth.Commands.Login;
 
 public sealed class LoginCommandHandler(
     IUserRepository userRepository,
+    IApplicationDbContext context,
     IUnitOfWork unitOfWork,
     IPasswordHasher passwordHasher,
     IRepository<RefreshToken> refreshTokenRepository,
@@ -24,6 +26,9 @@ public sealed class LoginCommandHandler(
 
         if (!user.IsActive) 
             throw new UnauthorizedAccessException("Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ ban quản trị!");
+
+        if (!user.IsEmailVerified)
+            throw new UnauthorizedAccessException("Tài khoản của bạn chưa xác thực email. Vui lòng kiểm tra hộp thư và bấm vào đường link xác thực!");
 
         // lấy danh sách tên role
         var roles = user.UserRoles.Select(ur => ur.Role.Code).ToList();
@@ -57,6 +62,12 @@ public sealed class LoginCommandHandler(
             throw new Exception(ex.InnerException?.Message ?? ex.Message);
         }
 
+        var fullName = await context.Volunteers
+            .AsNoTracking()
+            .Where(v => v.UserId == user.Id)
+            .Select(v => v.FullName)
+            .FirstOrDefaultAsync(cancellationToken);
+
         // trả kết về DTO kết quả
         return new LoginResponseDto(
             AccessToken: token,
@@ -70,7 +81,8 @@ public sealed class LoginCommandHandler(
                 user.AvatarUrl,
                 user.Organization.Id,
                 user.Organization.Name,
-                roles
+                roles,
+                string.IsNullOrWhiteSpace(fullName) ? null : fullName.Trim()
             )
         );
     }

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
-import { AtSign, Building2, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { Link } from "react-router";
+import { AtSign, Building2, Eye, EyeOff, Lock, Mail, MailCheck, RefreshCw, User } from "lucide-react";
 import axios from "axios";
 
+import { authApi } from "@/api/authApi";
 import { useAuth } from "@/context/AuthContext";
 import { organizationApi } from "@/api/organizationApi";
 import type { Organization } from "@/types/auth.types";
@@ -27,7 +28,6 @@ const linkStyle =
 
 export function RegisterForm() {
   const { register } = useAuth();
-  const navigate = useNavigate();
 
   const [fullname, setFullname] = useState("");
   const [username, setUsername] = useState("");
@@ -42,6 +42,8 @@ export function RegisterForm() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
 
   const { score, labelPassword, labelConfirmPassword, isMatch } =
     usePasswordStrength(password, confirmPassword);
@@ -89,9 +91,7 @@ export function RegisterForm() {
         organizationId: organization.id,
       });
 
-      navigate("/login", {
-        state: { registeredEmail: email },
-      });
+      setRegisteredEmail(email.trim());
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         const resData = err.response?.data;
@@ -117,6 +117,69 @@ export function RegisterForm() {
     touched && (!confirmPassword || !isMatch)
       ? "Mật khẩu xác nhận không khớp"
       : undefined;
+
+  const handleResendVerification = async () => {
+    if (!registeredEmail || isResending) return;
+    setIsResending(true);
+    try {
+      const res = await authApi.resendVerificationEmail(registeredEmail);
+      toast.success(
+        res.message || "Đã gửi lại email xác thực. Vui lòng kiểm tra hộp thư!",
+      );
+    } catch (err: unknown) {
+      let msg = "Không thể gửi lại email xác thực.";
+      if (axios.isAxiosError(err)) {
+        const resData = err.response?.data;
+        msg = resData?.message || resData?.detail || resData?.title || msg;
+      }
+      toast.error(msg);
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  if (registeredEmail) {
+    return (
+      <div className="w-full max-w-[420px] rounded-[14px] border border-border bg-background p-6 shadow-sm space-y-5 text-center">
+        <div className="flex justify-center border-b border-border pb-4">
+          <Logo />
+        </div>
+        <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <MailCheck className="size-7" />
+        </div>
+        <div className="space-y-1.5">
+          <h2 className="text-xl font-bold text-foreground">
+            Kiểm tra hộp thư của bạn
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Chúng tôi đã gửi một đường link xác thực tới{" "}
+            <strong className="text-foreground">{registeredEmail}</strong>. Vui
+            lòng bấm vào link trong email để kích hoạt tài khoản và tự động liên
+            kết hồ sơ tình nguyện viên.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2.5 pt-2">
+          <button
+            type="button"
+            disabled={isResending}
+            onClick={handleResendVerification}
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw
+              className={`size-3.5 ${isResending ? "animate-spin" : ""}`}
+            />
+            {isResending ? "Đang gửi lại..." : "Gửi lại email xác thực"}
+          </button>
+          <Link
+            to="/login"
+            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            Đi tới trang Đăng nhập
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-[420px] max-lg:max-w-[440px] max-lg:rounded-[14px] max-lg:bg-background max-lg:px-[30px] max-lg:pt-8 max-lg:pb-[26px] max-lg:shadow-[0_1px_2px_rgba(0,14,28,0.1),0_12px_26px_-8px_rgba(0,14,28,0.3),0_32px_64px_-24px_rgba(0,14,28,0.34)] max-sm:px-[22px] max-sm:pt-[26px] max-sm:pb-[22px]">

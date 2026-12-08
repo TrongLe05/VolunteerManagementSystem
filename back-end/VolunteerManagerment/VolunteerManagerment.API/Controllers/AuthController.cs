@@ -8,8 +8,10 @@ using VolunteerManagerment.Application.Features.Auth.Commands.Login;
 using VolunteerManagerment.Application.Features.Auth.Commands.Logout;
 using VolunteerManagerment.Application.Features.Auth.Commands.RefreshTokens;
 using VolunteerManagerment.Application.Features.Auth.Commands.Register;
+using VolunteerManagerment.Application.Features.Auth.Commands.ResendVerificationEmail;
 using VolunteerManagerment.Application.Features.Auth.Commands.ResetPassword;
 using VolunteerManagerment.Application.Features.Auth.Commands.UploadAvatar;
+using VolunteerManagerment.Application.Features.Auth.Commands.VerifyEmail;
 using VolunteerManagerment.Application.Features.Auth.Commands.VerifyOtp;
 using VolunteerManagerment.Application.Features.Auth.Query.GetMe;
 
@@ -99,6 +101,22 @@ public class AuthController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(command, cancellationToken);
         return Ok(result);
+    }
+
+    [HttpPost("verify-email")]
+    [AllowAnonymous]
+    public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailCommand command, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpPost("resend-verification")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResendVerificationEmail([FromBody] ResendVerificationEmailCommand command, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return Ok(new { success = result, message = "Đã gửi lại email xác thực. Vui lòng kiểm tra hộp thư của bạn." });
     }
     [HttpPost("google")]
     [AllowAnonymous]

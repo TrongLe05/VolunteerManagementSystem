@@ -54,6 +54,28 @@ export const authApi = {
     await axiosClient.post("/auth/verify-otp", { email, otp });
   },
 
+  //POST /auth/verify-email
+  verifyEmail: async (
+    token: string,
+  ): Promise<{
+    success: boolean;
+    linkedToExistingProfile: boolean;
+    message: string;
+  }> => {
+    const response = await axiosClient.post("/auth/verify-email", { token });
+    return response.data;
+  },
+
+  //POST /auth/resend-verification
+  resendVerificationEmail: async (
+    email: string,
+  ): Promise<{ success: boolean; message: string }> => {
+    const response = await axiosClient.post("/auth/resend-verification", {
+      email,
+    });
+    return response.data;
+  },
+
   // POST /auth/reset-password
   resetPassword: async (
     email: string,

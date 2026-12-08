@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using System.Security.Cryptography;
+using MediatR;
 using VolunteerManagerment.Application.Common.Interfaces;
 using VolunteerManagerment.Application.Common.Interfaces.Repositories;
 using VolunteerManagerment.Application.Features.Auth.DTOs;
@@ -9,13 +10,15 @@ namespace VolunteerManagerment.Application.Features.Auth.Commands.Register;
 public class RegisterCommandHandler(
     IUserRepository userRepository,
     IRepository<Role> roleRepository,
-    IVolunteerRepository volunteerRepository,
+    IApplicationDbContext context,
+    IEmailService emailService,
     IUnitOfWork unitOfWork
 ) : IRequestHandler<RegisterCommand, RegisterResponseDto>
 {
     public async Task<RegisterResponseDto> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
-        var isExisted = await userRepository.IsUsernameOrEmailExistedAsync(request.Username, request.Email, cancellationToken);
+        var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+        var isExisted = await userRepository.IsUsernameOrEmailExistedAsync(request.Username, normalizedEmail, cancellationToken);
 
         if (isExisted)
             throw new InvalidOperationException("Username hoặc Email đã được sử dụng!");
@@ -26,36 +29,45 @@ public class RegisterCommandHandler(
         if (volunteerRole == null)
             throw new InvalidOperationException("Vai trò của tình nguyện viên không tồn tại!");
 
+        var now = DateTimeOffset.UtcNow;
+
+        // Tạo tài khoản ở trạng thái chưa xác thực email; chỉ liên kết hồ sơ Volunteer sau khi bấm link xác thực
         var newUser = new User
         {
             Id = Guid.NewGuid(),
             OrganizationId = request.OrganizationId,
-            Username = request.Username,
-            Email = request.Email,
+            Username = request.Username.Trim(),
+            Email = normalizedEmail,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             IsActive = true,
-            LastLoginAt = DateTimeOffset.UtcNow,
+            IsEmailVerified = false,
+            LastLoginAt = now,
             UserRoles = new List<UserRole>
             {
                 new UserRole { RoleId = volunteerRole.Id }
             }
         };
 
-        var newVolunteer = new Volunteer
+        var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+            .Replace("+", "-")
+            .Replace("/", "_")
+            .TrimEnd('=');
+
+        var verificationToken = new EmailVerificationToken
         {
             Id = Guid.NewGuid(),
             UserId = newUser.Id,
-            FullName = newUser.Username,
-            OrganizationId = newUser.OrganizationId,
-            VolunteerCode = $"TNV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
-            CreatedAt = DateTimeOffset.UtcNow,
-            IsActive = true,
-            ConsentFaceAuth = false,
+            Token = rawToken,
+            ExpiresAt = now.AddHours(24),
+            IsUsed = false,
+            CreatedAt = now
         };
 
         await userRepository.AddAsync(newUser, cancellationToken);
-        await volunteerRepository.AddAsync(newVolunteer, cancellationToken);
+        await context.EmailVerificationTokens.AddAsync(verificationToken, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await emailService.SendEmailVerificationLinkAsync(newUser.Email, rawToken, cancellationToken);
 
         return new RegisterResponseDto(
             newUser.Id,

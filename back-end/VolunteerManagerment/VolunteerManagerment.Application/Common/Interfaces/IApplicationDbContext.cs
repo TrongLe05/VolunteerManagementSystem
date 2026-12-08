@@ -18,5 +18,6 @@ public interface IApplicationDbContext
     DbSet<Attendance> Attendances { get; }
     DbSet<VolunteerCreditRecord> VolunteerCreditRecords { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<EmailVerificationToken> EmailVerificationTokens { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

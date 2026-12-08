@@ -4,6 +4,7 @@ export interface UserInfo {
   id: string;
   email: string;
   username: string;
+  fullName?: string | null;
   avatarUrl?: string;
   roles: string[];
   organizationId?: string;
