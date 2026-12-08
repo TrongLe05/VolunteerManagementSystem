@@ -11,6 +11,7 @@ public class Volunteer : BaseEntity, IAuditableEntity
     public string FullName { get; set; } = string.Empty;
     public DateOnly? DateOfBirth { get; set; }
     public string? Gender { get; set; }
+    public string? Email { get; set; }
     public string? Phone { get; set; }
     public string? StudentCode { get; set; }
     public string? ClassName { get; set; }
@@ -88,6 +89,12 @@ public class Volunteer : BaseEntity, IAuditableEntity
 
         if (string.IsNullOrWhiteSpace(Gender) && !string.IsNullOrWhiteSpace(importedRecord.Gender))
             Gender = importedRecord.Gender;
+
+        if (string.IsNullOrWhiteSpace(Email) && !string.IsNullOrWhiteSpace(importedRecord.Email))
+            Email = importedRecord.Email;
+
+        if (string.IsNullOrWhiteSpace(StudentCode) && !string.IsNullOrWhiteSpace(importedRecord.StudentCode))
+            StudentCode = importedRecord.StudentCode;
 
         if (importedRecord.OrganizationId != Guid.Empty && OrganizationId == Guid.Empty)
             OrganizationId = importedRecord.OrganizationId;

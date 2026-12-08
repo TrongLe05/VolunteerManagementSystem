@@ -61,7 +61,8 @@ public class GetVolunteersQueryHandler(
             var searchTerm = request.SearchTerm.Trim().ToLower();
             query = query.Where(v =>
                 v.FullName.ToLower().Contains(searchTerm) ||
-                (v.StudentCode != null && v.StudentCode.ToLower().Contains(searchTerm)) || 
+                (v.Email != null && v.Email.ToLower().Contains(searchTerm)) ||
+                (v.StudentCode != null && v.StudentCode.ToLower().Contains(searchTerm)) ||
                 v.VolunteerCode.ToLower().Contains(searchTerm)
             );
         }
@@ -86,7 +87,9 @@ public class GetVolunteersQueryHandler(
                 v.DateOfBirth,
                 v.JoinedAt,
                 v.ConsentFaceAuth,
-                v.ConsentGivenAt
+                v.ConsentGivenAt,
+                v.Email,
+                v.IsActive
             )).ToListAsync(cancellationToken);
 
         return new PageResult<VolunteerDto>(items, totalCount, request.PageNumber, request.PageSize);   

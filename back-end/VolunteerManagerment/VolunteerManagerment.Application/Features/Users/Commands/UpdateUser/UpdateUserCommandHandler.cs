@@ -143,34 +143,56 @@ public class UpdateUserCommandHandler(
         {
             if (!string.IsNullOrWhiteSpace(request.FullName))
                 volunteer.FullName = request.FullName.Trim();
-            if (request.StudentCode != null)
+            if (!string.IsNullOrWhiteSpace(request.StudentCode))
                 volunteer.StudentCode = request.StudentCode.Trim();
-            if (request.Phone != null)
+            if (!string.IsNullOrWhiteSpace(request.Phone))
                 volunteer.Phone = request.Phone.Trim();
+            volunteer.Email = normalizedEmail;
             volunteer.OrganizationId = targetUser.OrganizationId;
             volunteer.IsActive = targetUser.IsActive;
             volunteer.UpdatedAt = DateTimeOffset.UtcNow;
         }
         else if (validRoles.Any(r => r.Code == "VOLUNTEER") || !string.IsNullOrWhiteSpace(request.FullName))
         {
-            var newVol = new Volunteer
+            var importedVolunteer = await context.Volunteers
+                .FirstOrDefaultAsync(
+                    v => v.Email != null && v.Email.ToLower() == normalizedEmail && v.UserId == null,
+                    cancellationToken);
+
+            if (importedVolunteer != null)
             {
-                Id = Guid.NewGuid(),
-                UserId = targetUser.Id,
-                OrganizationId = targetUser.OrganizationId,
-                VolunteerCode = !string.IsNullOrWhiteSpace(request.StudentCode)
-                    ? request.StudentCode.Trim()
-                    : $"TNV{DateTimeOffset.UtcNow:yyMMddHHmmss}",
-                FullName = !string.IsNullOrWhiteSpace(request.FullName)
-                    ? request.FullName.Trim()
-                    : targetUser.Username,
-                StudentCode = request.StudentCode?.Trim(),
-                Phone = request.Phone?.Trim(),
-                IsActive = targetUser.IsActive,
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
-            };
-            await context.Volunteers.AddAsync(newVol, cancellationToken);
+                importedVolunteer.UserId = targetUser.Id;
+                if (string.IsNullOrWhiteSpace(importedVolunteer.FullName) && !string.IsNullOrWhiteSpace(request.FullName))
+                    importedVolunteer.FullName = request.FullName.Trim();
+                if (string.IsNullOrWhiteSpace(importedVolunteer.StudentCode) && !string.IsNullOrWhiteSpace(request.StudentCode))
+                    importedVolunteer.StudentCode = request.StudentCode.Trim();
+                if (string.IsNullOrWhiteSpace(importedVolunteer.Phone) && !string.IsNullOrWhiteSpace(request.Phone))
+                    importedVolunteer.Phone = request.Phone.Trim();
+                importedVolunteer.IsActive = targetUser.IsActive;
+                importedVolunteer.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+            else
+            {
+                var newVol = new Volunteer
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = targetUser.Id,
+                    OrganizationId = targetUser.OrganizationId,
+                    VolunteerCode = !string.IsNullOrWhiteSpace(request.StudentCode)
+                        ? request.StudentCode.Trim()
+                        : $"TNV-{DateTimeOffset.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                    Email = normalizedEmail,
+                    FullName = !string.IsNullOrWhiteSpace(request.FullName)
+                        ? request.FullName.Trim()
+                        : targetUser.Username,
+                    StudentCode = string.IsNullOrWhiteSpace(request.StudentCode) ? null : request.StudentCode.Trim(),
+                    Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+                    IsActive = targetUser.IsActive,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                await context.Volunteers.AddAsync(newVol, cancellationToken);
+            }
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

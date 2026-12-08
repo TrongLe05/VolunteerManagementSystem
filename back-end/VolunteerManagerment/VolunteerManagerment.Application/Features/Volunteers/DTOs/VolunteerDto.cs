@@ -14,5 +14,7 @@ public record VolunteerDto(
     DateOnly? DateOfBirth,
     DateOnly? JoinedAt,
     bool ConsentFaceAuth,
-    DateTimeOffset? ConsentGivenAt
+    DateTimeOffset? ConsentGivenAt,
+    string? Email = null,
+    bool IsActive = true
 );

@@ -1,9 +1,12 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Features.Volunteers.Commands.CreateVolunteer;
+using VolunteerManagerment.Application.Features.Volunteers.Commands.DeleteVolunteer;
 using VolunteerManagerment.Application.Features.Volunteers.Commands.GrantManualCredit;
 using VolunteerManagerment.Application.Features.Volunteers.Commands.ImportVolunteersFromExcel;
 using VolunteerManagerment.Application.Features.Volunteers.Commands.UpdateMyProfile;
+using VolunteerManagerment.Application.Features.Volunteers.Commands.UpdateVolunteer;
 using VolunteerManagerment.Application.Features.Volunteers.Queries.GetMyCreditHistory;
 using VolunteerManagerment.Application.Features.Volunteers.Queries.GetMyProfile;
 using VolunteerManagerment.Application.Features.Volunteers.Queries.GetVolunteerByIdQuery;
@@ -51,6 +54,34 @@ namespace VolunteerManagerment.API.Controllers
         public async Task<IActionResult> GetVolunteerById([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new GetVolunteerByIdQuery(id), cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        public async Task<IActionResult> CreateVolunteer([FromBody] CreateVolunteerCommand command, CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(command, cancellationToken);
+            return CreatedAtAction(nameof(GetVolunteerById), new { id = result.Id }, result);
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        public async Task<IActionResult> UpdateVolunteer([FromRoute] Guid id, [FromBody] UpdateVolunteerCommand command, CancellationToken cancellationToken)
+        {
+            if (id != command.Id)
+            {
+                command = command with { Id = id };
+            }
+            var result = await sender.Send(command, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        public async Task<IActionResult> DeleteVolunteer([FromRoute] Guid id, CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(new DeleteVolunteerCommand(id), cancellationToken);
             return Ok(result);
         }
 

@@ -1,7 +1,10 @@
 import axiosClient from "@/api/axiosClient";
 import type {
+  CreateVolunteerRequest,
+  DeleteVolunteerResult,
   GrantManualCreditRequest,
   PageResult,
+  UpdateVolunteerRequest,
   VolunteerCreditRecord,
   VolunteerCreditSummary,
   VolunteerProfile,
@@ -42,6 +45,32 @@ export const volunteerApi = {
     const response = await axiosClient.get<PageResult<VolunteerProfile>>(
       "/volunteers",
       { params },
+    );
+    return response.data;
+  },
+
+  create: async (data: CreateVolunteerRequest): Promise<VolunteerProfile> => {
+    const response = await axiosClient.post<VolunteerProfile>(
+      "/volunteers",
+      data,
+    );
+    return response.data;
+  },
+
+  update: async (
+    id: string,
+    data: UpdateVolunteerRequest,
+  ): Promise<VolunteerProfile> => {
+    const response = await axiosClient.put<VolunteerProfile>(
+      `/volunteers/${id}`,
+      data,
+    );
+    return response.data;
+  },
+
+  delete: async (id: string): Promise<DeleteVolunteerResult> => {
+    const response = await axiosClient.delete<DeleteVolunteerResult>(
+      `/volunteers/${id}`,
     );
     return response.data;
   },

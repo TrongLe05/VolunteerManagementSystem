@@ -107,28 +107,50 @@ public class CreateUserCommandHandler(
 
         await context.Users.AddAsync(newUser, cancellationToken);
 
-        // If user is a volunteer or full name is provided, create linked volunteer profile
+        // If user is a volunteer or full name is provided, link existing imported volunteer by Email or create a new one
         var isVolunteerRole = validRoles.Any(r => r.Code == "VOLUNTEER");
         if (isVolunteerRole || !string.IsNullOrWhiteSpace(request.FullName))
         {
-            var volunteer = new Volunteer
+            var importedVolunteer = await context.Volunteers
+                .FirstOrDefaultAsync(
+                    v => v.Email != null && v.Email.ToLower() == normalizedEmail && v.UserId == null,
+                    cancellationToken);
+
+            if (importedVolunteer is not null)
             {
-                Id = Guid.NewGuid(),
-                UserId = newUser.Id,
-                OrganizationId = newUser.OrganizationId,
-                VolunteerCode = !string.IsNullOrWhiteSpace(request.StudentCode)
-                    ? request.StudentCode.Trim()
-                    : $"TNV{DateTimeOffset.UtcNow:yyMMddHHmmss}",
-                FullName = !string.IsNullOrWhiteSpace(request.FullName)
-                    ? request.FullName.Trim()
-                    : newUser.Username,
-                StudentCode = request.StudentCode?.Trim(),
-                Phone = request.Phone?.Trim(),
-                IsActive = newUser.IsActive,
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
-            };
-            await context.Volunteers.AddAsync(volunteer, cancellationToken);
+                // Tự động liên kết tài khoản vừa tạo với hồ sơ đã import từ Excel, giữ nguyên MSSV và Lớp
+                importedVolunteer.UserId = newUser.Id;
+                if (string.IsNullOrWhiteSpace(importedVolunteer.FullName) && !string.IsNullOrWhiteSpace(request.FullName))
+                    importedVolunteer.FullName = request.FullName.Trim();
+                if (string.IsNullOrWhiteSpace(importedVolunteer.StudentCode) && !string.IsNullOrWhiteSpace(request.StudentCode))
+                    importedVolunteer.StudentCode = request.StudentCode.Trim();
+                if (string.IsNullOrWhiteSpace(importedVolunteer.Phone) && !string.IsNullOrWhiteSpace(request.Phone))
+                    importedVolunteer.Phone = request.Phone.Trim();
+                importedVolunteer.IsActive = newUser.IsActive;
+                importedVolunteer.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+            else
+            {
+                var volunteer = new Volunteer
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = newUser.Id,
+                    OrganizationId = newUser.OrganizationId,
+                    VolunteerCode = !string.IsNullOrWhiteSpace(request.StudentCode)
+                        ? request.StudentCode.Trim()
+                        : $"TNV-{DateTimeOffset.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                    Email = normalizedEmail,
+                    FullName = !string.IsNullOrWhiteSpace(request.FullName)
+                        ? request.FullName.Trim()
+                        : newUser.Username,
+                    StudentCode = string.IsNullOrWhiteSpace(request.StudentCode) ? null : request.StudentCode.Trim(),
+                    Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+                    IsActive = newUser.IsActive,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                await context.Volunteers.AddAsync(volunteer, cancellationToken);
+            }
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

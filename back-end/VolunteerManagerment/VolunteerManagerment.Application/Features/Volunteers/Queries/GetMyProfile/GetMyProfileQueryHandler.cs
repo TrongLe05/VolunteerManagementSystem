@@ -33,7 +33,9 @@ public class GetMyProfileQueryHandler(
             volunteer.DateOfBirth,
             volunteer.JoinedAt,
             volunteer.ConsentFaceAuth,
-            volunteer.ConsentGivenAt
+            volunteer.ConsentGivenAt,
+            volunteer.Email,
+            volunteer.IsActive
         );
     }
 }

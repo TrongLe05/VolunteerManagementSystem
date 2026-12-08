@@ -175,10 +175,11 @@ export interface ActivityRegistrationItem {
 
 export interface VolunteerProfile {
   id: string;
-  userId: string;
+  userId: string | null;
   organizationId: string;
   organizationName: string;
   volunteerCode: string;
+  email?: string | null;
   studentCode: string | null;
   fullName: string;
   gender: string | null;
@@ -189,6 +190,36 @@ export interface VolunteerProfile {
   isActive?: boolean;
   consentFaceAuth: boolean;
   consentGivenAt: string | null;
+}
+
+export interface CreateVolunteerRequest {
+  organizationId: string;
+  fullName: string;
+  email: string;
+  studentCode?: string | null;
+  className?: string | null;
+  gender?: string | null;
+  dateOfBirth?: string | null;
+  phone?: string | null;
+}
+
+export interface UpdateVolunteerRequest {
+  id: string;
+  organizationId: string;
+  fullName: string;
+  email?: string | null;
+  studentCode?: string | null;
+  className?: string | null;
+  gender?: string | null;
+  dateOfBirth?: string | null;
+  phone?: string | null;
+  isActive: boolean;
+}
+
+export interface DeleteVolunteerResult {
+  deleted: boolean;
+  softDeactivated: boolean;
+  message: string;
 }
 
 export interface VolunteerCreditRecord {

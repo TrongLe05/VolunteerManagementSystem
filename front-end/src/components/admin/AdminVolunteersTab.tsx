@@ -3,13 +3,27 @@ import axios from "axios";
 import {
   Download,
   FileSpreadsheet,
+  Pencil,
+  Plus,
   ShieldAlert,
   ShieldCheck,
+  Trash2,
 } from "lucide-react";
 
 import type { Organization } from "@/types/auth.types";
 import type { VolunteerProfile } from "@/types/volunteer.types";
 import { volunteerApi } from "@/api/volunteerApi";
+import { AdminVolunteerFormDialog } from "@/components/admin/AdminVolunteerFormDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -55,6 +69,14 @@ export function AdminVolunteersTab({
   const [totalPages, setTotalPages] = useState(1);
   const [isImporting, setIsImporting] = useState(false);
 
+  // CRUD Dialog states
+  const [formDialogOpen, setFormDialogOpen] = useState(false);
+  const [editingVolunteer, setEditingVolunteer] =
+    useState<VolunteerProfile | null>(null);
+  const [deletingVolunteer, setDeletingVolunteer] =
+    useState<VolunteerProfile | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const selectedOrgObj = useMemo(
     () => organizations.find((o) => o.id === selectedOrgId) ?? null,
     [organizations, selectedOrgId],
@@ -90,17 +112,18 @@ export function AdminVolunteersTab({
 
   const handleDownloadTemplate = () => {
     const headers = [
-      "MSSV",
+      "Email",
       "Họ và tên",
+      "MSSV",
       "Lớp",
       "Giới tính",
       "Ngày sinh",
       "Số điện thoại",
     ];
     const sampleRows = [
-      ["22115053122101", "Nguyễn Văn An", "ĐH CNTT 22A", "Nam", "15/08/2004", "0912345678"],
-      ["22115053122102", "Trần Thị Bích", "ĐH CNTT 22A", "Nữ", "20/11/2004", "0987654321"],
-      ["22115053122103", "Lê Hoàng Long", "ĐH CNTT 22B", "Nam", "05/03/2004", "0901234567"],
+      ["an.nguyen@dthu.edu.vn", "Nguyễn Văn An", "22115053122101", "ĐH CNTT 22A", "Nam", "15/08/2004", "0912345678"],
+      ["bich.tran@dthu.edu.vn", "Trần Thị Bích", "22115053122102", "ĐH CNTT 22A", "Nữ", "20/11/2004", "0987654321"],
+      ["long.le@dthu.edu.vn", "Lê Hoàng Long", "", "Tình nguyện viên tự do", "Nam", "05/03/2004", "0901234567"],
     ];
 
     const csvContent =
@@ -155,6 +178,36 @@ export function AdminVolunteersTab({
     }
   };
 
+  const handleOpenCreate = () => {
+    setEditingVolunteer(null);
+    setFormDialogOpen(true);
+  };
+
+  const handleOpenEdit = (vol: VolunteerProfile) => {
+    setEditingVolunteer(vol);
+    setFormDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingVolunteer || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      const res = await volunteerApi.delete(deletingVolunteer.id);
+      toast.success(res.message || "Đã xóa hồ sơ tình nguyện viên.");
+      setDeletingVolunteer(null);
+      fetchVolunteers();
+    } catch (err: unknown) {
+      let msg = "Không thể xóa hồ sơ tình nguyện viên.";
+      if (axios.isAxiosError(err)) {
+        const data = err.response?.data;
+        msg = data?.message || data?.detail || data?.title || msg;
+      }
+      toast.error(msg);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <Card className="border-border bg-card shadow-sm">
@@ -167,7 +220,7 @@ export function AdminVolunteersTab({
                   setSearchTerm(e.target.value);
                   setPageNumber(1);
                 }}
-                placeholder="Tìm theo Họ tên, MSSV, Mã TNV, Lớp..."
+                placeholder="Tìm theo Họ tên, Email, MSSV, Mã TNV..."
                 className="h-9"
               />
 
@@ -201,13 +254,21 @@ export function AdminVolunteersTab({
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Button
+                size="sm"
+                onClick={handleOpenCreate}
+                className="h-9 gap-1.5"
+              >
+                <Plus className="size-4" />
+                Thêm TNV
+              </Button>
+              <Button
                 variant="outline"
                 size="sm"
                 onClick={handleDownloadTemplate}
                 className="h-9 gap-1.5"
               >
                 <Download className="size-4" />
-                Tải file mẫu Excel
+                Tải file mẫu
               </Button>
               <input
                 ref={fileInputRef}
@@ -217,13 +278,14 @@ export function AdminVolunteersTab({
                 className="hidden"
               />
               <Button
+                variant="outline"
                 size="sm"
                 disabled={isImporting}
                 onClick={handleImportClick}
                 className="h-9 gap-1.5"
               >
                 <FileSpreadsheet className="size-4" />
-                {isImporting ? "Đang Import..." : "Import từ Excel"}
+                {isImporting ? "Đang Import..." : "Import Excel"}
               </Button>
             </div>
           </div>
@@ -251,26 +313,40 @@ export function AdminVolunteersTab({
               <TableHeader className="bg-secondary">
                 <TableRow>
                   <TableHead>Mã TNV</TableHead>
-                  <TableHead>Họ và tên</TableHead>
+                  <TableHead>Họ và tên / Email</TableHead>
                   <TableHead>MSSV / Lớp</TableHead>
                   <TableHead>Đơn vị Đoàn - Hội</TableHead>
                   <TableHead>Liên kết TK</TableHead>
                   <TableHead>Xác thực (NĐ13)</TableHead>
+                  <TableHead className="text-right">Thao tác</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <AdminTableRowSkeleton columns={6} rows={5} />
+                  <AdminTableRowSkeleton columns={7} rows={5} />
                 ) : (
                   volunteers.map((vol) => (
-                    <TableRow key={vol.id}>
+                    <TableRow
+                      key={vol.id}
+                      className={vol.isActive === false ? "opacity-60" : ""}
+                    >
                       <TableCell className="font-mono text-xs font-semibold text-primary">
-                        {vol.volunteerCode}
+                        <div>{vol.volunteerCode}</div>
+                        {vol.isActive === false && (
+                          <Badge variant="destructive" className="mt-1 text-[10px]">
+                            Đã khóa
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell className="font-semibold text-foreground">
                         <div>{vol.fullName}</div>
-                        {vol.phone && (
+                        {vol.email && (
                           <div className="text-xs font-normal text-muted-foreground">
+                            {vol.email}
+                          </div>
+                        )}
+                        {vol.phone && (
+                          <div className="text-[11px] font-normal text-muted-foreground">
                             {vol.phone}
                           </div>
                         )}
@@ -278,8 +354,8 @@ export function AdminVolunteersTab({
                       <TableCell className="text-xs">
                         <div className="font-medium text-foreground">
                           {vol.studentCode || (
-                            <span className="text-warning font-normal italic">
-                              Chưa có MSSV
+                            <span className="text-muted-foreground font-normal italic">
+                              Không có MSSV
                             </span>
                           )}
                         </div>
@@ -294,7 +370,7 @@ export function AdminVolunteersTab({
                         {vol.userId ? (
                           <Badge variant="success">Đã liên kết</Badge>
                         ) : (
-                          <Badge variant="warning">Chờ SV cập nhật</Badge>
+                          <Badge variant="warning">Chờ đăng ký</Badge>
                         )}
                       </TableCell>
                       <TableCell>
@@ -312,6 +388,30 @@ export function AdminVolunteersTab({
                             Chưa đồng ý
                           </Badge>
                         )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-8"
+                            title="Chỉnh sửa hồ sơ"
+                            onClick={() => handleOpenEdit(vol)}
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            title="Xóa / Khóa hồ sơ"
+                            onClick={() => setDeletingVolunteer(vol)}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -331,6 +431,50 @@ export function AdminVolunteersTab({
           )}
         </div>
       )}
+
+      {/* Dialog Thêm / Sửa hồ sơ TNV */}
+      <AdminVolunteerFormDialog
+        open={formDialogOpen}
+        onOpenChange={setFormDialogOpen}
+        organizations={organizations}
+        defaultOrganizationId={selectedOrgId || organizations[0]?.id}
+        volunteer={editingVolunteer}
+        onSaved={fetchVolunteers}
+      />
+
+      {/* AlertDialog Xác nhận xóa hồ sơ TNV */}
+      <AlertDialog
+        open={Boolean(deletingVolunteer)}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) setDeletingVolunteer(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận xóa hồ sơ tình nguyện viên?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn đang thao tác trên hồ sơ{" "}
+              <strong className="text-foreground">
+                {deletingVolunteer?.fullName}
+              </strong>{" "}
+              ({deletingVolunteer?.volunteerCode}). Nếu hồ sơ chưa liên kết tài
+              khoản và chưa có lịch sử hoạt động sẽ bị xóa vĩnh viễn; ngược lại
+              hệ thống sẽ chuyển sang trạng thái <strong>Ngưng hoạt động</strong>{" "}
+              để bảo toàn dữ liệu ngày công.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "Đang xử lý..." : "Xác nhận"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

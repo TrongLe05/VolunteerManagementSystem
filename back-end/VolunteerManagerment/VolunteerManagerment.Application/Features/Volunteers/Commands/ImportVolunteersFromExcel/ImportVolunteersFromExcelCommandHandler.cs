@@ -42,16 +42,19 @@ public class ImportVolunteersFromExcelCommandHandler(
             return new ImportVolunteersResultDto(0, 0, 0, new List<string> { "File Excel rỗng hoặc không có dữ liệu." });
         }
 
-        var excelStudentCode = rows
-            .Select(r => r.ResolveStudentCode()?.Trim())
-            .Where(code => !string.IsNullOrWhiteSpace(code))
-            .Select(code => code!)
-            .Distinct().ToList();
+        var excelEmails = rows
+            .Select(r => r.ResolveEmail()?.Trim().ToLowerInvariant())
+            .Where(email => !string.IsNullOrWhiteSpace(email))
+            .Select(email => email!)
+            .Distinct()
+            .ToList();
 
-        var existingVolunteers = await volunteerRepository.GetExistingVolunteersByCodesAsync(excelStudentCode, cancellationToken);
-        var existingVolunteersMap = existingVolunteers.ToDictionary(v => v.StudentCode!, StringComparer.OrdinalIgnoreCase);
+        var existingVolunteers = await volunteerRepository.GetExistingVolunteersByEmailsAsync(excelEmails, cancellationToken);
+        var existingVolunteersMap = existingVolunteers
+            .Where(v => !string.IsNullOrWhiteSpace(v.Email))
+            .ToDictionary(v => v.Email!.Trim().ToLowerInvariant(), StringComparer.OrdinalIgnoreCase);
 
-        var seenCodesInFile = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenEmailsInFile = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var errors = new List<string>();
         var validVolunteers = new List<Volunteer>();
         var updatedVolunteersCount = 0;
@@ -62,6 +65,7 @@ public class ImportVolunteersFromExcelCommandHandler(
             int rowNumber = i + 2; // Dòng 1 là tiêu đề (Header), dữ liệu bắt đầu từ dòng 2
 
             var fullName = row.ResolveFullName()?.Trim();
+            var rawEmail = row.ResolveEmail()?.Trim();
             var rawStudentCode = row.ResolveStudentCode()?.Trim();
             var className = row.ResolveClassName()?.Trim();
             var rawGender = row.ResolveGender()?.Trim();
@@ -69,7 +73,7 @@ public class ImportVolunteersFromExcelCommandHandler(
             var dobString = row.ResolveDateOfBirth()?.Trim();
 
             // 0. Bỏ qua dòng trống hoàn toàn (thường là ô thừa do định dạng cuối file Excel)
-            if (string.IsNullOrWhiteSpace(fullName) && string.IsNullOrWhiteSpace(rawStudentCode) && string.IsNullOrWhiteSpace(className))
+            if (string.IsNullOrWhiteSpace(fullName) && string.IsNullOrWhiteSpace(rawEmail) && string.IsNullOrWhiteSpace(rawStudentCode) && string.IsNullOrWhiteSpace(className))
             {
                 continue;
             }
@@ -81,21 +85,28 @@ public class ImportVolunteersFromExcelCommandHandler(
                 continue;
             }
 
-            // 2. Kiểm tra MSSV
-            if (string.IsNullOrWhiteSpace(rawStudentCode))
+            // 2. Kiểm tra Email định danh
+            if (string.IsNullOrWhiteSpace(rawEmail))
             {
-                errors.Add($"Dòng {rowNumber}: MSSV không được để trống.");
+                errors.Add($"Dòng {rowNumber}: Email không được để trống.");
                 continue;
             }
 
-            var studentCode = rawStudentCode;
-
-            // 3. Kiểm tra trùng MSSV trong chính file Excel
-            if (!seenCodesInFile.Add(studentCode))
+            var normalizedEmail = rawEmail.ToLowerInvariant();
+            if (!normalizedEmail.Contains('@') || !normalizedEmail.Contains('.'))
             {
-                errors.Add($"Dòng {rowNumber}: MSSV '{studentCode}' bị trùng lặp trong file Excel.");
+                errors.Add($"Dòng {rowNumber}: Email '{rawEmail}' không đúng định dạng.");
                 continue;
             }
+
+            // 3. Kiểm tra trùng Email trong chính file Excel
+            if (!seenEmailsInFile.Add(normalizedEmail))
+            {
+                errors.Add($"Dòng {rowNumber}: Email '{rawEmail}' bị trùng lặp trong file Excel.");
+                continue;
+            }
+
+            var studentCode = string.IsNullOrWhiteSpace(rawStudentCode) ? null : rawStudentCode;
 
             // 4. Chuẩn hóa giới tính về chuẩn DB ('MALE' / 'FEMALE' / 'OTHER')
             string? normalizedGender = rawGender?.ToUpper() switch
@@ -116,11 +127,12 @@ public class ImportVolunteersFromExcelCommandHandler(
                 }
             }
 
-            // 6. Nếu sinh viên đã có trong hệ thống -> Cập nhật thông tin (đặc biệt là Tên lớp)
-            if (existingVolunteersMap.TryGetValue(studentCode, out var existingVolunteer))
+            // 6. Nếu tình nguyện viên đã có trong hệ thống theo Email -> Cập nhật thông tin
+            if (existingVolunteersMap.TryGetValue(normalizedEmail, out var existingVolunteer))
             {
                 if (!string.IsNullOrWhiteSpace(className)) existingVolunteer.ClassName = className;
                 if (!string.IsNullOrWhiteSpace(fullName)) existingVolunteer.FullName = fullName;
+                if (!string.IsNullOrWhiteSpace(studentCode)) existingVolunteer.StudentCode = studentCode;
                 if (normalizedGender != null) existingVolunteer.Gender = normalizedGender;
                 if (parsedDob.HasValue) existingVolunteer.DateOfBirth = parsedDob.Value;
                 if (!string.IsNullOrWhiteSpace(phone)) existingVolunteer.Phone = phone;
@@ -136,6 +148,7 @@ public class ImportVolunteersFromExcelCommandHandler(
                 Id = Guid.NewGuid(),
                 OrganizationId = request.OrganizationId,
                 VolunteerCode = $"TNV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                Email = normalizedEmail,
                 StudentCode = studentCode,
                 FullName = fullName,
                 ClassName = className,

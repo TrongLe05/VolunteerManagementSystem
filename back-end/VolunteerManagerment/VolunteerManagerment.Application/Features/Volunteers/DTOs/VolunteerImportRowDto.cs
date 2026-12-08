@@ -2,7 +2,14 @@ namespace VolunteerManagerment.Application.Features.Volunteers.DTOs;
 
 public class VolunteerImportRowDto
 {
-    // 1. Mã số sinh viên
+    // 0. Email (Định danh chính khi import)
+    public string? Email { get; set; }
+    public string? EmailAddress { get; set; }
+    public string? Gmail { get; set; }
+    public string? ThuDienTu { get; set; }
+    public string? DiaChiEmail { get; set; }
+
+    // 1. Mã số sinh viên (Tùy chọn)
     public string? StudentCode { get; set; }
     public string? MSSV { get; set; }
     public string? MaSV { get; set; }
@@ -40,6 +47,13 @@ public class VolunteerImportRowDto
     public string? DOB { get; set; }
 
     // Các hàm Resolve để lấy giá trị đầu tiên tìm thấy
+    public string? ResolveEmail() =>
+        !string.IsNullOrWhiteSpace(Email) ? Email :
+        !string.IsNullOrWhiteSpace(EmailAddress) ? EmailAddress :
+        !string.IsNullOrWhiteSpace(Gmail) ? Gmail :
+        !string.IsNullOrWhiteSpace(ThuDienTu) ? ThuDienTu :
+        !string.IsNullOrWhiteSpace(DiaChiEmail) ? DiaChiEmail : null;
+
     public string? ResolveStudentCode() =>
         !string.IsNullOrWhiteSpace(StudentCode) ? StudentCode :
         !string.IsNullOrWhiteSpace(MSSV) ? MSSV :
