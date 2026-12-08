@@ -28,7 +28,7 @@
 - [x] khi đã điểm danh đủ 2 lần nhưng vẫn hiện điểm danh trang chi tiết hoạt động (có thể bỏ nếu tách điểm danh ra một trang riêng)
 - [x] tạo hoạt động không cần chiến dịch
 - [x] tạo hoạt động không cần đăng kí
-- [ ] điểm danh cho hoạt động không cần đăng ký
+- [x] điểm danh cho hoạt động không cần đăng ký
 - [ ] chưa ghi nhận ngày công (tạo một trang thống kê ngày công)
 - [ ] Thông báo Đẩy
 - [ ] tối ưu hoá đăng nhập cho nhanh 
