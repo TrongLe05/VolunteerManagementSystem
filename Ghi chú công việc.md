@@ -29,7 +29,7 @@
 - [x] tạo hoạt động không cần chiến dịch
 - [x] tạo hoạt động không cần đăng kí
 - [x] điểm danh cho hoạt động không cần đăng ký
-- [ ] chưa ghi nhận ngày công (tạo một trang thống kê ngày công)
+- [x] chưa ghi nhận ngày công (tạo một trang thống kê ngày công)
 - [ ] Thông báo Đẩy
 - [ ] tối ưu hoá đăng nhập cho nhanh 
 - [x] giao diện đăng nhập mobile bị tràn do nút của google
