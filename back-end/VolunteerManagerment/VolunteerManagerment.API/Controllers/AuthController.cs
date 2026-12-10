@@ -10,9 +10,11 @@ using VolunteerManagerment.Application.Features.Auth.Commands.RefreshTokens;
 using VolunteerManagerment.Application.Features.Auth.Commands.Register;
 using VolunteerManagerment.Application.Features.Auth.Commands.ResendVerificationEmail;
 using VolunteerManagerment.Application.Features.Auth.Commands.ResetPassword;
+using VolunteerManagerment.Application.Features.Auth.Commands.UpdateMyStaffProfile;
 using VolunteerManagerment.Application.Features.Auth.Commands.UploadAvatar;
 using VolunteerManagerment.Application.Features.Auth.Commands.VerifyEmail;
 using VolunteerManagerment.Application.Features.Auth.Commands.VerifyOtp;
+using VolunteerManagerment.Application.Features.Auth.Queries.GetMyStaffProfile;
 using VolunteerManagerment.Application.Features.Auth.Query.GetMe;
 
 namespace VolunteerManagerment.API.Controllers;
@@ -56,6 +58,22 @@ public class AuthController(ISender sender) : ControllerBase
     public async Task<IActionResult> GetMe(CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetMeQuery(), cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("me/staff-profile")]
+    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
+    public async Task<IActionResult> GetMyStaffProfile(CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetMyStaffProfileQuery(), cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpPut("me/staff-profile")]
+    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
+    public async Task<IActionResult> UpdateMyStaffProfile([FromBody] UpdateMyStaffProfileCommand command, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
         return Ok(result);
     }
 

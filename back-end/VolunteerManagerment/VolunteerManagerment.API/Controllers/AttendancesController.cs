@@ -21,9 +21,9 @@ namespace VolunteerManagerment.API.Controllers
         ISender sender
     ) : ControllerBase
     {
-        // Cán bộ mở phiên điểm danh (mặc định DurationMinutes = 5)
+        // Cán bộ hoặc STAFF được ủy quyền mở phiên điểm danh (mặc định DurationMinutes = 5)
         [HttpPost("sessions")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
         public async Task<IActionResult> OpenSession([FromBody] OpenAttendanceSessionCommand command, CancellationToken cancellationToken)
         {
             var sessionId = await sender.Send(command, cancellationToken);
@@ -32,7 +32,6 @@ namespace VolunteerManagerment.API.Controllers
 
         // Lấy danh sách các phiên điểm danh (có phân trang, filter theo ActivityId nếu cần)
         [HttpGet("sessions")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
         public async Task<IActionResult> GetSessions([FromQuery] Guid? activityId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, CancellationToken cancellationToken = default)
         {
             var result = await sender.Send(new GetAttendanceSessionsQuery(activityId, pageNumber, pageSize), cancellationToken);
@@ -41,7 +40,7 @@ namespace VolunteerManagerment.API.Controllers
 
         // Đóng phiên điểm danh sớm
         [HttpPost("sessions/{id}/close")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
         public async Task<IActionResult> CloseSession([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new CloseAttendanceSessionCommand(id), cancellationToken);
@@ -50,7 +49,6 @@ namespace VolunteerManagerment.API.Controllers
 
         // Xem danh sách sinh viên đã điểm danh trong phiên
         [HttpGet("sessions/{id}/attendances")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
         public async Task<IActionResult> GetSessionAttendances([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new GetSessionAttendancesQuery(id), cancellationToken);
@@ -67,16 +65,16 @@ namespace VolunteerManagerment.API.Controllers
 
         // Tổng quan điểm danh của 1 Hoạt động: Số TNV đăng ký, Số TNV đã điểm danh, và danh sách TNV kèm chi tiết điểm danh
         [HttpGet("activities/{activityId}/overview")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
         public async Task<IActionResult> GetActivityAttendanceOverview([FromRoute] Guid activityId, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new GetActivityAttendanceOverviewQuery(activityId), cancellationToken);
             return Ok(result);
         }
 
-        // Cán bộ điểm danh thủ công tại hiện trường cho sinh viên (khi đt hết pin, v.v.)
+        // Cán bộ hoặc STAFF được ủy quyền điểm danh thủ công tại hiện trường cho sinh viên (khi đt hết pin, v.v.)
         [HttpPost("manual-mark")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
         public async Task<IActionResult> ManualMark([FromBody] ManualMarkAttendanceCommand command, CancellationToken cancellationToken)
         {
             var result = await sender.Send(command, cancellationToken);

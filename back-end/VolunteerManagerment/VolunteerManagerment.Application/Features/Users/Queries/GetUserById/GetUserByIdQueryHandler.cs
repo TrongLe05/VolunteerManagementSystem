@@ -50,6 +50,11 @@ public class GetUserByIdQueryHandler(
             .Select(v => new { v.FullName, v.StudentCode, v.Phone })
             .FirstOrDefaultAsync(cancellationToken);
 
+        var staff = await context.StaffProfiles
+            .Where(s => s.UserId == targetUser.Id)
+            .Select(s => new { s.FullName, s.StaffCode, s.Phone })
+            .FirstOrDefaultAsync(cancellationToken);
+
         return new UserDto(
             targetUser.Id,
             targetUser.Username,
@@ -61,9 +66,9 @@ public class GetUserByIdQueryHandler(
             targetUser.LastLoginAt,
             targetUser.CreatedAt,
             targetUser.UserRoles.Select(ur => ur.Role.Code).ToList(),
-            volunteer?.FullName,
-            volunteer?.StudentCode,
-            volunteer?.Phone
+            staff?.FullName ?? volunteer?.FullName,
+            volunteer?.StudentCode ?? staff?.StaffCode,
+            staff?.Phone ?? volunteer?.Phone
         );
     }
 }

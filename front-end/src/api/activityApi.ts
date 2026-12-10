@@ -1,10 +1,13 @@
 import axiosClient from "@/api/axiosClient";
 import type {
   Activity,
+  ActivityCoordinator,
   ActivityRegistrationItem,
+  AssignActivityCoordinatorRequest,
   CreateActivityRequest,
   MyActivityRegistration,
   PageResult,
+  ReviewActivityRequest,
   UpdateActivityRequest,
 } from "@/types/volunteer.types";
 
@@ -121,6 +124,59 @@ export const activityApi = {
         registrationId,
         status,
       },
+    );
+    return response.data;
+  },
+
+  submitForApproval: async (id: string): Promise<boolean> => {
+    const response = await axiosClient.post<boolean>(
+      `/activities/${id}/submit`,
+    );
+    return response.data;
+  },
+
+  reviewActivity: async (
+    id: string,
+    data: ReviewActivityRequest,
+  ): Promise<boolean> => {
+    const response = await axiosClient.post<boolean>(
+      `/activities/${id}/review`,
+      data,
+    );
+    return response.data;
+  },
+
+  publishActivity: async (id: string): Promise<boolean> => {
+    const response = await axiosClient.post<boolean>(
+      `/activities/${id}/publish`,
+    );
+    return response.data;
+  },
+
+  getCoordinators: async (id: string): Promise<ActivityCoordinator[]> => {
+    const response = await axiosClient.get<ActivityCoordinator[]>(
+      `/activities/${id}/coordinators`,
+    );
+    return response.data;
+  },
+
+  assignCoordinator: async (
+    id: string,
+    data: AssignActivityCoordinatorRequest,
+  ): Promise<ActivityCoordinator> => {
+    const response = await axiosClient.post<ActivityCoordinator>(
+      `/activities/${id}/coordinators`,
+      data,
+    );
+    return response.data;
+  },
+
+  removeCoordinator: async (
+    id: string,
+    userId: string,
+  ): Promise<boolean> => {
+    const response = await axiosClient.delete<boolean>(
+      `/activities/${id}/coordinators/${userId}`,
     );
     return response.data;
   },

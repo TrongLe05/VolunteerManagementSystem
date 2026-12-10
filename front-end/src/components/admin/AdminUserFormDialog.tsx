@@ -350,6 +350,8 @@ export function AdminUserFormDialog({
                           <ShieldCheck className="size-3.5 text-chart-4 shrink-0" />
                         ) : role.code === "ORGANIZATION_ADMIN" ? (
                           <ShieldCheck className="size-3.5 text-primary shrink-0" />
+                        ) : role.code === "STAFF" ? (
+                          <ShieldCheck className="size-3.5 text-warning shrink-0" />
                         ) : (
                           <Users className="size-3.5 text-success shrink-0" />
                         )}

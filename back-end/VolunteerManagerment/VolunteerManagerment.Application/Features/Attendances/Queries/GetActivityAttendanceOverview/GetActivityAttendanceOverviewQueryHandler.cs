@@ -31,10 +31,22 @@ public class GetActivityAttendanceOverviewQueryHandler(
         var roles = user.UserRoles.Select(ur => ur.Role.Code).ToList();
         if (!roles.Contains("SUPER_ADMIN"))
         {
-            var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(activity.OrganizationId))
+            var isAllowedOrgAdmin = false;
+            if (roles.Contains("ORGANIZATION_ADMIN"))
             {
-                throw new UnauthorizedAccessException("Bạn không có quyền xem thông tin điểm danh của hoạt động này.");
+                var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
+                isAllowedOrgAdmin = allowedOrgs.Contains(activity.OrganizationId);
+            }
+
+            if (!isAllowedOrgAdmin)
+            {
+                var isAssignedStaff = roles.Contains("STAFF")
+                    && await context.ActivityCoordinators
+                        .AnyAsync(ac => ac.ActivityId == activity.Id && ac.UserId == userId, cancellationToken);
+                if (!isAssignedStaff)
+                {
+                    throw new UnauthorizedAccessException("Bạn không có quyền xem thông tin điểm danh của hoạt động này.");
+                }
             }
         }
 

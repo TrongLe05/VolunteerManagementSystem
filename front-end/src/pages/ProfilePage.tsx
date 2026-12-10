@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Navigate } from "react-router";
 import axios from "axios";
 import { format } from "date-fns";
 import {
@@ -61,7 +62,11 @@ import {
 import { SquareUser, Image } from "lucide-react";
 
 export function ProfilePage() {
-  const { user, updateAvatar } = useAuth();
+  const { user, updateAvatar, hasRole } = useAuth();
+  const isStaffAccount =
+    hasRole(["SUPER_ADMIN", "ORGANIZATION_ADMIN", "STAFF"]) &&
+    !hasRole(["VOLUNTEER"]);
+
   const [profile, setProfile] = useState<VolunteerProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -101,8 +106,14 @@ export function ProfilePage() {
   };
 
   useEffect(() => {
-    fetchProfile();
-  }, []);
+    if (!isStaffAccount) {
+      fetchProfile();
+    }
+  }, [isStaffAccount]);
+
+  if (isStaffAccount) {
+    return <Navigate to="/admin/profile" replace />;
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

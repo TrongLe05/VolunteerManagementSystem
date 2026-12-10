@@ -135,63 +135,103 @@ public class UpdateUserCommandHandler(
             await context.UserRoles.AddAsync(newRole, cancellationToken);
         }
 
-        // Sync Volunteer Profile if exists or if role is volunteer
+        // Đồng bộ hồ sơ theo vai trò: VOLUNTEER -> bảng volunteers; Cán bộ (STAFF / ADMIN) -> bảng staff_profiles
+        var isVolunteerRole = validRoles.Any(r => r.Code == "VOLUNTEER");
         var volunteer = await context.Volunteers
             .FirstOrDefaultAsync(v => v.UserId == targetUser.Id, cancellationToken);
 
-        if (volunteer != null)
+        if (isVolunteerRole)
         {
-            if (!string.IsNullOrWhiteSpace(request.FullName))
-                volunteer.FullName = request.FullName.Trim();
-            if (!string.IsNullOrWhiteSpace(request.StudentCode))
-                volunteer.StudentCode = request.StudentCode.Trim();
-            if (!string.IsNullOrWhiteSpace(request.Phone))
-                volunteer.Phone = request.Phone.Trim();
-            volunteer.Email = normalizedEmail;
-            volunteer.OrganizationId = targetUser.OrganizationId;
-            volunteer.IsActive = targetUser.IsActive;
-            volunteer.UpdatedAt = DateTimeOffset.UtcNow;
-        }
-        else if (validRoles.Any(r => r.Code == "VOLUNTEER") || !string.IsNullOrWhiteSpace(request.FullName))
-        {
-            var importedVolunteer = await context.Volunteers
-                .FirstOrDefaultAsync(
-                    v => v.Email != null && v.Email.ToLower() == normalizedEmail && v.UserId == null,
-                    cancellationToken);
-
-            if (importedVolunteer != null)
+            if (volunteer != null)
             {
-                importedVolunteer.UserId = targetUser.Id;
-                if (string.IsNullOrWhiteSpace(importedVolunteer.FullName) && !string.IsNullOrWhiteSpace(request.FullName))
-                    importedVolunteer.FullName = request.FullName.Trim();
-                if (string.IsNullOrWhiteSpace(importedVolunteer.StudentCode) && !string.IsNullOrWhiteSpace(request.StudentCode))
-                    importedVolunteer.StudentCode = request.StudentCode.Trim();
-                if (string.IsNullOrWhiteSpace(importedVolunteer.Phone) && !string.IsNullOrWhiteSpace(request.Phone))
-                    importedVolunteer.Phone = request.Phone.Trim();
-                importedVolunteer.IsActive = targetUser.IsActive;
-                importedVolunteer.UpdatedAt = DateTimeOffset.UtcNow;
+                if (!string.IsNullOrWhiteSpace(request.FullName))
+                    volunteer.FullName = request.FullName.Trim();
+                if (!string.IsNullOrWhiteSpace(request.StudentCode))
+                    volunteer.StudentCode = request.StudentCode.Trim();
+                if (!string.IsNullOrWhiteSpace(request.Phone))
+                    volunteer.Phone = request.Phone.Trim();
+                volunteer.Email = normalizedEmail;
+                volunteer.OrganizationId = targetUser.OrganizationId;
+                volunteer.IsActive = targetUser.IsActive;
+                volunteer.UpdatedAt = DateTimeOffset.UtcNow;
             }
             else
             {
-                var newVol = new Volunteer
+                var importedVolunteer = await context.Volunteers
+                    .FirstOrDefaultAsync(
+                        v => v.Email != null && v.Email.ToLower() == normalizedEmail && v.UserId == null,
+                        cancellationToken);
+
+                if (importedVolunteer != null)
+                {
+                    importedVolunteer.UserId = targetUser.Id;
+                    if (string.IsNullOrWhiteSpace(importedVolunteer.FullName) && !string.IsNullOrWhiteSpace(request.FullName))
+                        importedVolunteer.FullName = request.FullName.Trim();
+                    if (string.IsNullOrWhiteSpace(importedVolunteer.StudentCode) && !string.IsNullOrWhiteSpace(request.StudentCode))
+                        importedVolunteer.StudentCode = request.StudentCode.Trim();
+                    if (string.IsNullOrWhiteSpace(importedVolunteer.Phone) && !string.IsNullOrWhiteSpace(request.Phone))
+                        importedVolunteer.Phone = request.Phone.Trim();
+                    importedVolunteer.IsActive = targetUser.IsActive;
+                    importedVolunteer.UpdatedAt = DateTimeOffset.UtcNow;
+                }
+                else
+                {
+                    var newVol = new Volunteer
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = targetUser.Id,
+                        OrganizationId = targetUser.OrganizationId,
+                        VolunteerCode = !string.IsNullOrWhiteSpace(request.StudentCode)
+                            ? request.StudentCode.Trim()
+                            : $"TNV-{DateTimeOffset.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                        Email = normalizedEmail,
+                        FullName = !string.IsNullOrWhiteSpace(request.FullName)
+                            ? request.FullName.Trim()
+                            : targetUser.Username,
+                        StudentCode = string.IsNullOrWhiteSpace(request.StudentCode) ? null : request.StudentCode.Trim(),
+                        Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+                        IsActive = targetUser.IsActive,
+                        CreatedAt = DateTimeOffset.UtcNow,
+                        UpdatedAt = DateTimeOffset.UtcNow
+                    };
+                    await context.Volunteers.AddAsync(newVol, cancellationToken);
+                }
+            }
+        }
+        else
+        {
+            var staffProfile = await context.StaffProfiles
+                .FirstOrDefaultAsync(s => s.UserId == targetUser.Id, cancellationToken);
+
+            if (staffProfile != null)
+            {
+                if (!string.IsNullOrWhiteSpace(request.FullName))
+                    staffProfile.FullName = request.FullName.Trim();
+                if (!string.IsNullOrWhiteSpace(request.StudentCode))
+                    staffProfile.StaffCode = request.StudentCode.Trim();
+                if (!string.IsNullOrWhiteSpace(request.Phone))
+                    staffProfile.Phone = request.Phone.Trim();
+                staffProfile.OrganizationId = targetUser.OrganizationId;
+                staffProfile.IsActive = targetUser.IsActive;
+                staffProfile.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+            else if (!string.IsNullOrWhiteSpace(request.FullName) || !string.IsNullOrWhiteSpace(request.Phone) || !string.IsNullOrWhiteSpace(request.StudentCode))
+            {
+                var newStaff = new StaffProfile
                 {
                     Id = Guid.NewGuid(),
                     UserId = targetUser.Id,
                     OrganizationId = targetUser.OrganizationId,
-                    VolunteerCode = !string.IsNullOrWhiteSpace(request.StudentCode)
-                        ? request.StudentCode.Trim()
-                        : $"TNV-{DateTimeOffset.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
-                    Email = normalizedEmail,
                     FullName = !string.IsNullOrWhiteSpace(request.FullName)
                         ? request.FullName.Trim()
                         : targetUser.Username,
-                    StudentCode = string.IsNullOrWhiteSpace(request.StudentCode) ? null : request.StudentCode.Trim(),
+                    StaffCode = string.IsNullOrWhiteSpace(request.StudentCode) ? null : request.StudentCode.Trim(),
                     Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
                     IsActive = targetUser.IsActive,
                     CreatedAt = DateTimeOffset.UtcNow,
                     UpdatedAt = DateTimeOffset.UtcNow
                 };
-                await context.Volunteers.AddAsync(newVol, cancellationToken);
+                await context.StaffProfiles.AddAsync(newStaff, cancellationToken);
             }
         }
 

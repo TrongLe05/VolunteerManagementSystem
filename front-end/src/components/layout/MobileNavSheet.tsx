@@ -207,12 +207,12 @@ export function MobileNavSheet({
                   Tài khoản
                 </p>
                 <Link
-                  to="/profile"
+                  to={isAdmin ? "/admin/profile" : "/profile"}
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <CircleUser className="size-4 shrink-0" />
-                  <span>Thông tin tài khoản</span>
+                  <span>{isAdmin ? "Hồ sơ Cán bộ" : "Thông tin tài khoản"}</span>
                 </Link>
                 {isAdmin && (
                   <Link

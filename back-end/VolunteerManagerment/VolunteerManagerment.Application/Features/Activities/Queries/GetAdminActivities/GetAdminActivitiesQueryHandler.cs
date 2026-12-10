@@ -23,6 +23,7 @@ public class GetAdminActivitiesQueryHandler(
 
         var roles = user.UserRoles.Select(ur => ur.Role.Code).ToList();
         List<Guid>? allowedOrgs = null;
+        var isStaffOnly = false;
 
         if (roles.Contains("SUPER_ADMIN"))
         {
@@ -33,6 +34,10 @@ public class GetAdminActivitiesQueryHandler(
             // Chỉ hiển thị các hoạt động thuộc cây con của đơn vị mình quản lý (đơn vị mình và các đơn vị cấp con)
             // Không bao gồm các đơn vị cấp trên (Ancestors/Root) hoặc các đơn vị ngang hàng khác
             allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
+        }
+        else if (roles.Contains("STAFF"))
+        {
+            isStaffOnly = true;
         }
         else
         {
@@ -45,7 +50,11 @@ public class GetAdminActivitiesQueryHandler(
             .Include(a => a.Locations)
             .AsNoTracking();
 
-        if (allowedOrgs != null)
+        if (isStaffOnly)
+        {
+            query = query.Where(a => a.Coordinators.Any(c => c.UserId == userId));
+        }
+        else if (allowedOrgs != null)
         {
             query = query.Where(a => allowedOrgs.Contains(a.OrganizationId));
         }
@@ -103,7 +112,11 @@ public class GetAdminActivitiesQueryHandler(
                     l.Longitude,
                     l.AllowedRadiusMeters
                 )).ToList(),
-                a.RequiresRegistration
+                a.RequiresRegistration,
+                a.SubmittedAt,
+                a.ApprovedBy,
+                a.ApprovedAt,
+                a.RejectionReason
             )).ToListAsync(cancellationToken);
 
         return new PageResult<ActivityDto>(items, totalCount, request.PageNumber, request.PageSize);

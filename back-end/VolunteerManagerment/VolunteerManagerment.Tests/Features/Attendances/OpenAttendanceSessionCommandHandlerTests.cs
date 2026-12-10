@@ -1,9 +1,11 @@
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using VolunteerManagerment.Application.Common.Interfaces;
 using VolunteerManagerment.Application.Common.Interfaces.Repositories;
 using VolunteerManagerment.Application.Features.Attendances.Commands.OpenAttendanceSession;
 using VolunteerManagerment.Domain.Entities;
+using VolunteerManagerment.Infrastructure.Persistence;
 using Xunit;
 
 namespace VolunteerManagerment.Tests.Features.Attendances;
@@ -19,7 +21,13 @@ public class OpenAttendanceSessionCommandHandlerTests
 
     private OpenAttendanceSessionCommandHandler CreateHandler()
     {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var context = new ApplicationDbContext(options);
+
         return new OpenAttendanceSessionCommandHandler(
+            context,
             _userRepositoryMock.Object,
             _currentUserServiceMock.Object,
             _activityRepositoryMock.Object,

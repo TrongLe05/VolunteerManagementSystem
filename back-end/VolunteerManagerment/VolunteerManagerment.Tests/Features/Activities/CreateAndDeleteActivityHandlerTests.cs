@@ -209,7 +209,7 @@ public class CreateAndDeleteActivityHandlerTests
             a.CampaignId == null &&
             a.OrganizationId == orgId &&
             a.RequiresRegistration == false &&
-            a.Status == "OPEN"
+            a.Status == "DRAFT"
         ), It.IsAny<CancellationToken>()), Times.Once);
         _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }

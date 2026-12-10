@@ -78,7 +78,11 @@ public class GetActivityByIdQueryHandler(
                     l.AllowedRadiusMeters
                 ))
             ],
-            activity.RequiresRegistration
+            activity.RequiresRegistration,
+            activity.SubmittedAt,
+            activity.ApprovedBy,
+            activity.ApprovedAt,
+            activity.RejectionReason
         );
     }
 }

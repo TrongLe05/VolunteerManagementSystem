@@ -17,6 +17,7 @@ import { AdminVolunteersPage } from "./pages/admin/AdminVolunteersPage";
 import { AdminUsersPage } from "./pages/admin/AdminUsersPage";
 import { AdminAuditLogsPage } from "./pages/admin/AdminAuditLogsPage";
 import { AdminSuspiciousAttendancesPage } from "./pages/admin/AdminSuspiciousAttendancesPage";
+import { AdminProfilePage } from "./pages/admin/AdminProfilePage";
 import { MainLayout } from "./components/layout/MainLayout";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import { ChangePasswordPage } from "./pages/auth/ChangePasswordPage";
@@ -51,27 +52,36 @@ function App() {
       <Route
         element={
           <ProtectedRoute
-            allowedRoles={["SUPER_ADMIN", "ORGANIZATION_ADMIN"]}
+            allowedRoles={["SUPER_ADMIN", "ORGANIZATION_ADMIN", "STAFF"]}
           />
         }
       >
         <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<AdminOverviewPage />} />
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={["SUPER_ADMIN", "ORGANIZATION_ADMIN"]}
+              />
+            }
+          >
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="activities/:id" element={<AdminActivityDetailPage />} />
+            <Route path="campaigns" element={<AdminCampaignsPage />} />
+            <Route path="organizations" element={<AdminOrganizationsPage />} />
+            <Route path="volunteers" element={<AdminVolunteersPage />} />
+            <Route
+              path="suspicious-attendances"
+              element={<AdminSuspiciousAttendancesPage />}
+            />
+            <Route path="users" element={<AdminUsersPage />} />
+          </Route>
           <Route path="activities" element={<AdminActivitiesPage />} />
-          <Route path="activities/:id" element={<AdminActivityDetailPage />} />
           <Route
             path="activities/:id/attendance"
             element={<AdminActivityAttendancePage />}
           />
-          <Route path="campaigns" element={<AdminCampaignsPage />} />
-          <Route path="organizations" element={<AdminOrganizationsPage />} />
-          <Route path="volunteers" element={<AdminVolunteersPage />} />
-          <Route
-            path="suspicious-attendances"
-            element={<AdminSuspiciousAttendancesPage />}
-          />
+          <Route path="profile" element={<AdminProfilePage />} />
           <Route element={<ProtectedRoute allowedRoles={["SUPER_ADMIN"]} />}>
-            <Route path="users" element={<AdminUsersPage />} />
             <Route path="audit-logs" element={<AdminAuditLogsPage />} />
           </Route>
         </Route>

@@ -30,6 +30,14 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<Guid?>("ApprovedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approved_by");
+
                     b.Property<Guid?>("CampaignId")
                         .HasColumnType("uuid")
                         .HasColumnName("campaign_id");
@@ -69,6 +77,11 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("organization_id");
 
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_reason");
+
                     b.Property<bool>("RequiresRegistration")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -87,12 +100,19 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                         .HasDefaultValue("DRAFT")
                         .HasColumnName("status");
 
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
                     b.HasKey("Id")
                         .HasName("pk_activities");
+
+                    b.HasIndex("ApprovedBy")
+                        .HasDatabaseName("ix_activities_approved_by");
 
                     b.HasIndex("CampaignId")
                         .HasDatabaseName("ix_activities_campaign_id");
@@ -104,6 +124,36 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_activities_organization_id");
 
                     b.ToTable("activities", (string)null);
+                });
+
+            modelBuilder.Entity("VolunteerManagerment.Domain.Entities.ActivityCoordinator", b =>
+                {
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("activity_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("AssignedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("assigned_at");
+
+                    b.Property<Guid>("AssignedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assigned_by");
+
+                    b.HasKey("ActivityId", "UserId")
+                        .HasName("pk_activity_coordinators");
+
+                    b.HasIndex("AssignedBy")
+                        .HasDatabaseName("ix_activity_coordinators_assigned_by");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("idx_activity_coordinators_user_id");
+
+                    b.ToTable("activity_coordinators", (string)null);
                 });
 
             modelBuilder.Entity("VolunteerManagerment.Domain.Entities.ActivityLocation", b =>
@@ -667,6 +717,67 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                     b.ToTable("roles", (string)null);
                 });
 
+            modelBuilder.Entity("VolunteerManagerment.Domain.Entities.StaffProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("full_name");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("Position")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("position");
+
+                    b.Property<string>("StaffCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("staff_code");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_staff_profiles");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("idx_staff_profiles_organization_id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_staff_profiles_user_id");
+
+                    b.ToTable("staff_profiles", (string)null);
+                });
+
             modelBuilder.Entity("VolunteerManagerment.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -911,6 +1022,12 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("VolunteerManagerment.Domain.Entities.Activity", b =>
                 {
+                    b.HasOne("VolunteerManagerment.Domain.Entities.User", "Approver")
+                        .WithMany()
+                        .HasForeignKey("ApprovedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_activities_users_approved_by");
+
                     b.HasOne("VolunteerManagerment.Domain.Entities.Campaign", "Campaign")
                         .WithMany("Activities")
                         .HasForeignKey("CampaignId")
@@ -931,11 +1048,43 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_activities_organizations_organization_id");
 
+                    b.Navigation("Approver");
+
                     b.Navigation("Campaign");
 
                     b.Navigation("Creator");
 
                     b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("VolunteerManagerment.Domain.Entities.ActivityCoordinator", b =>
+                {
+                    b.HasOne("VolunteerManagerment.Domain.Entities.Activity", "Activity")
+                        .WithMany("Coordinators")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_activity_coordinators_activities_activity_id");
+
+                    b.HasOne("VolunteerManagerment.Domain.Entities.User", "Assigner")
+                        .WithMany()
+                        .HasForeignKey("AssignedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_activity_coordinators_users_assigned_by");
+
+                    b.HasOne("VolunteerManagerment.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_activity_coordinators_users_user_id");
+
+                    b.Navigation("Activity");
+
+                    b.Navigation("Assigner");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("VolunteerManagerment.Domain.Entities.ActivityLocation", b =>
@@ -1107,6 +1256,27 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("VolunteerManagerment.Domain.Entities.StaffProfile", b =>
+                {
+                    b.HasOne("VolunteerManagerment.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_staff_profiles_organizations_organization_id");
+
+                    b.HasOne("VolunteerManagerment.Domain.Entities.User", "User")
+                        .WithOne("StaffProfile")
+                        .HasForeignKey("VolunteerManagerment.Domain.Entities.StaffProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_staff_profiles_users_user_id");
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("VolunteerManagerment.Domain.Entities.User", b =>
                 {
                     b.HasOne("VolunteerManagerment.Domain.Entities.Organization", "Organization")
@@ -1200,6 +1370,8 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("AttendanceSessions");
 
+                    b.Navigation("Coordinators");
+
                     b.Navigation("Locations");
 
                     b.Navigation("Registrations");
@@ -1239,6 +1411,8 @@ namespace VolunteerManagerment.Infrastructure.Persistence.Migrations
                     b.Navigation("Campaigns");
 
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("StaffProfile");
 
                     b.Navigation("UserRoles");
                 });

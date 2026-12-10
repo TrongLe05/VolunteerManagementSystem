@@ -107,9 +107,9 @@ public class CreateUserCommandHandler(
 
         await context.Users.AddAsync(newUser, cancellationToken);
 
-        // If user is a volunteer or full name is provided, link existing imported volunteer by Email or create a new one
+        // Phân tách hồ sơ theo vai trò: VOLUNTEER -> bảng volunteers; Cán bộ (STAFF / ADMIN) -> bảng staff_profiles
         var isVolunteerRole = validRoles.Any(r => r.Code == "VOLUNTEER");
-        if (isVolunteerRole || !string.IsNullOrWhiteSpace(request.FullName))
+        if (isVolunteerRole)
         {
             var importedVolunteer = await context.Volunteers
                 .FirstOrDefaultAsync(
@@ -151,6 +151,24 @@ public class CreateUserCommandHandler(
                 };
                 await context.Volunteers.AddAsync(volunteer, cancellationToken);
             }
+        }
+        else if (!string.IsNullOrWhiteSpace(request.FullName) || !string.IsNullOrWhiteSpace(request.Phone) || !string.IsNullOrWhiteSpace(request.StudentCode))
+        {
+            var staffProfile = new StaffProfile
+            {
+                Id = Guid.NewGuid(),
+                UserId = newUser.Id,
+                OrganizationId = newUser.OrganizationId,
+                FullName = !string.IsNullOrWhiteSpace(request.FullName)
+                    ? request.FullName.Trim()
+                    : newUser.Username,
+                StaffCode = string.IsNullOrWhiteSpace(request.StudentCode) ? null : request.StudentCode.Trim(),
+                Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+                IsActive = newUser.IsActive,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            await context.StaffProfiles.AddAsync(staffProfile, cancellationToken);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using VolunteerManagerment.Application.Common.Interfaces;
 using VolunteerManagerment.Application.Common.Interfaces.Repositories;
 using VolunteerManagerment.Domain.Entities;
@@ -6,6 +7,7 @@ using VolunteerManagerment.Domain.Entities;
 namespace VolunteerManagerment.Application.Features.Attendances.Commands.OpenAttendanceSession;
 
 public class OpenAttendanceSessionCommandHandler(
+    IApplicationDbContext context,
     IUserRepository userRepository,
     ICurrentUserService currentUserService,
     IActivityRepository activityRepository,
@@ -27,19 +29,23 @@ public class OpenAttendanceSessionCommandHandler(
 
         var roles = user.UserRoles.Select(ur => ur.Role.Code).ToList();
 
-        if (roles.Contains("SUPER_ADMIN"))
+        if (!roles.Contains("SUPER_ADMIN"))
         {
-            // SUPER_ADMIN can open attendance session for any activity
-        }
-        else if (roles.Contains("ORGANIZATION_ADMIN"))
-        {
-            var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(activity.OrganizationId))
-                throw new UnauthorizedAccessException("Bạn không có quyền mở phiên điểm danh cho hoạt động này.");
-        }
-        else
-        {
-            throw new UnauthorizedAccessException("Bạn không có quyền mở phiên điểm danh cho hoạt động này.");
+            var isAllowedOrgAdmin = false;
+            if (roles.Contains("ORGANIZATION_ADMIN"))
+            {
+                var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
+                isAllowedOrgAdmin = allowedOrgs.Contains(activity.OrganizationId);
+            }
+
+            if (!isAllowedOrgAdmin)
+            {
+                var isAssignedStaff = roles.Contains("STAFF")
+                    && await context.ActivityCoordinators
+                        .AnyAsync(ac => ac.ActivityId == activity.Id && ac.UserId == userId, cancellationToken);
+                if (!isAssignedStaff)
+                    throw new UnauthorizedAccessException("Bạn không có quyền mở phiên điểm danh cho hoạt động này.");
+            }
         }
 
         var hasActiveSession = await attendanceSessionRepository.HasActiveSessionAsync(request.ActivityId, request.Type, cancellationToken);

@@ -1,7 +1,21 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import axios from "axios";
-import { CalendarHeart, Pencil, Plus, ScanFace, Search, Trash2, Users, X } from "lucide-react";
+import {
+  CalendarHeart,
+  ClipboardCheck,
+  Globe,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  ScanFace,
+  Search,
+  Send,
+  Trash2,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 
 import type { Organization } from "@/types/auth.types";
 import type {
@@ -15,6 +29,8 @@ import {
   formatDateTimeVN,
   getActivityStatusConfig,
 } from "@/lib/activity-helpers";
+import { AdminActivityCoordinatorsDialog } from "./AdminActivityCoordinatorsDialog";
+import { AdminActivityReviewDialog } from "./AdminActivityReviewDialog";
 import { AdminRegistrationsDialog } from "./AdminRegistrationsDialog";
 import { LocationMapPicker } from "./LocationMapPicker";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
@@ -36,6 +52,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -75,14 +98,24 @@ interface StatusOption {
 
 const ACTIVITY_STATUS_LIST: StatusOption[] = [
   { value: "DRAFT", label: "Bản nháp (DRAFT)" },
+  { value: "PENDING_APPROVAL", label: "Chờ phê duyệt (PENDING_APPROVAL)" },
+  { value: "APPROVED", label: "Đã phê duyệt (APPROVED)" },
+  { value: "REJECTED", label: "Bị từ chối (REJECTED)" },
   { value: "OPEN", label: "Mở đăng ký (OPEN)" },
   { value: "ONGOING", label: "Đang diễn ra (ONGOING)" },
   { value: "COMPLETED", label: "Đã hoàn thành (COMPLETED)" },
   { value: "CANCELLED", label: "Đã hủy (CANCELLED)" },
 ];
 
+function getLocalDateString(date: Date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function getDefaultActivityTimesForCampaign(camp?: Campaign | null) {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateString();
   let targetDate = todayStr;
 
   if (camp?.startDate && camp?.endDate) {
@@ -104,15 +137,64 @@ export function AdminActivitiesTab({
   onRefresh,
   isLoading = false,
 }: AdminActivitiesTabProps) {
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   const navigate = useNavigate();
+  const isSuperAdmin = hasRole(["SUPER_ADMIN"]);
+  const isOrgAdmin = hasRole(["ORGANIZATION_ADMIN"]);
+  const isStaffOnly = !isSuperAdmin && !isOrgAdmin && hasRole(["STAFF"]);
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
   const [reviewActivity, setReviewActivity] = useState<Activity | null>(null);
+  const [approvingActivity, setApprovingActivity] = useState<Activity | null>(
+    null,
+  );
+  const [coordinatorsActivity, setCoordinatorsActivity] =
+    useState<Activity | null>(null);
+  const [submittingApprovalId, setSubmittingApprovalId] = useState<
+    string | null
+  >(null);
+  const [publishingActivityId, setPublishingActivityId] = useState<
+    string | null
+  >(null);
   const [deletingActivity, setDeletingActivity] = useState<Activity | null>(
     null,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handlePublishActivity = async (act: Activity) => {
+    setPublishingActivityId(act.id);
+    try {
+      await activityApi.publishActivity(act.id);
+      toast.success(`Đã công bố hoạt động "${act.name}"!`);
+      onRefresh();
+    } catch (error) {
+      const msg =
+        axios.isAxiosError(error) && error.response?.data?.message
+          ? error.response.data.message
+          : "Không thể công bố hoạt động.";
+      toast.error(msg);
+    } finally {
+      setPublishingActivityId(null);
+    }
+  };
+
+  const handleSubmitForApproval = async (act: Activity) => {
+    setSubmittingApprovalId(act.id);
+    try {
+      await activityApi.submitForApproval(act.id);
+      toast.success(`Đã trình duyệt hoạt động "${act.name}" lên cấp trên.`);
+      onRefresh();
+    } catch (error) {
+      const msg =
+        axios.isAxiosError(error) && error.response?.data?.message
+          ? error.response.data.message
+          : "Không thể trình duyệt hoạt động.";
+      toast.error(msg);
+    } finally {
+      setSubmittingApprovalId(null);
+    }
+  };
 
   // Bộ lọc danh sách hoạt động
   const [searchTerm, setSearchTerm] = useState("");
@@ -220,9 +302,15 @@ export function AdminActivitiesTab({
     setCapacity(act.capacity ? String(act.capacity) : "");
     setCreditDays(String(act.creditDays));
 
-    // Tự động suy luận trạng thái chuẩn xác theo thời gian nếu không phải DRAFT hoặc CANCELLED
+    // Tự động suy luận trạng thái chuẩn xác theo thời gian nếu không phải trạng thái chờ/nháp/duyệt/từ chối/hủy
     let targetStatus = act.status;
-    if (act.status !== "DRAFT" && act.status !== "CANCELLED") {
+    if (
+      act.status !== "DRAFT" &&
+      act.status !== "PENDING_APPROVAL" &&
+      act.status !== "APPROVED" &&
+      act.status !== "REJECTED" &&
+      act.status !== "CANCELLED"
+    ) {
       const now = new Date();
       if (end && end <= now) {
         targetStatus = "COMPLETED";
@@ -460,6 +548,9 @@ export function AdminActivitiesTab({
                 <SelectContent>
                   <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
                   <SelectItem value="DRAFT">Bản nháp</SelectItem>
+                  <SelectItem value="PENDING_APPROVAL">Chờ phê duyệt</SelectItem>
+                  <SelectItem value="APPROVED">Đã phê duyệt</SelectItem>
+                  <SelectItem value="REJECTED">Bị từ chối</SelectItem>
                   <SelectItem value="OPEN">Đang mở đăng ký</SelectItem>
                   <SelectItem value="ONGOING">Đang diễn ra</SelectItem>
                   <SelectItem value="COMPLETED">Đã hoàn thành</SelectItem>
@@ -480,14 +571,16 @@ export function AdminActivitiesTab({
                 </Button>
               )}
 
-              <Button
-                size="sm"
-                onClick={openCreateModal}
-                className="h-9 gap-1.5 shrink-0 sm:ml-auto"
-              >
-                <Plus className="size-4" />
-                Tạo Hoạt động mới
-              </Button>
+              {!isStaffOnly && (
+                <Button
+                  size="sm"
+                  onClick={openCreateModal}
+                  className="h-9 gap-1.5 shrink-0 sm:ml-auto"
+                >
+                  <Plus className="size-4" />
+                  Tạo Hoạt động mới
+                </Button>
+              )}
             </div>
           </div>
         </CardContent>
@@ -513,12 +606,41 @@ export function AdminActivitiesTab({
               ) : filteredActivities.length > 0 ? (
                 filteredActivities.map((act) => {
                   const statusCfg = getActivityStatusConfig(act.status);
-                  const isCompleted =
-                    act.status?.toUpperCase() === "COMPLETED";
+                  const upperStatus = act.status?.toUpperCase() || "";
+                  const isCompleted = upperStatus === "COMPLETED";
+                  const isPreApproval =
+                    upperStatus === "DRAFT" ||
+                    upperStatus === "PENDING_APPROVAL" ||
+                    upperStatus === "APPROVED" ||
+                    upperStatus === "REJECTED";
+                  const canSubmitForApproval =
+                    !isStaffOnly &&
+                    (upperStatus === "DRAFT" || upperStatus === "REJECTED");
+                  const canReviewApproval =
+                    !isStaffOnly &&
+                    upperStatus === "PENDING_APPROVAL" &&
+                    (isSuperAdmin ||
+                      act.organizationId !== user?.organizationId);
+                  const canPublishActivity =
+                    !isStaffOnly && upperStatus === "APPROVED";
+                  const canAssignCoordinators =
+                    !isStaffOnly &&
+                    (!isPreApproval || upperStatus === "APPROVED") &&
+                    !isCompleted &&
+                    upperStatus !== "CANCELLED";
+                  const isLockedForPendingApproval =
+                    !isSuperAdmin && upperStatus === "PENDING_APPROVAL";
+
                   return (
                     <TableRow
                       key={act.id}
-                      onClick={() => navigate(`/admin/activities/${act.id}`)}
+                      onClick={() =>
+                        navigate(
+                          isStaffOnly
+                            ? `/admin/activities/${act.id}/attendance`
+                            : `/admin/activities/${act.id}`,
+                        )
+                      }
                       className="cursor-pointer group"
                     >
                       <TableCell className="max-w-64">
@@ -535,6 +657,14 @@ export function AdminActivitiesTab({
                             </Badge>
                           )}
                         </div>
+                        {upperStatus === "REJECTED" && act.rejectionReason && (
+                          <p
+                            className="mt-1 text-[11px] text-destructive truncate"
+                            title={act.rejectionReason}
+                          >
+                            Lý do từ chối: {act.rejectionReason}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell className="text-xs max-w-44 truncate">
                         {act.organizationName}
@@ -563,61 +693,131 @@ export function AdminActivitiesTab({
                         </Badge>
                       </TableCell>
                       <TableCell
-                        className="text-right"
+                        className="text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-end gap-1.5">
-                          <Button
-                            size="xs"
-                            variant="outline"
-                            disabled={isCompleted}
-                            onClick={() =>
-                              navigate(
-                                `/admin/activities/${act.id}/attendance`,
-                              )
-                            }
-                            className="gap-1 text-success border-success/30 hover:bg-success/10 hover:text-success cursor-pointer disabled:cursor-not-allowed"
-                            title={
-                              isCompleted
-                                ? "Hoạt động đã hoàn thành, không thể điểm danh"
-                                : "Điểm danh và danh sách tình nguyện viên"
-                            }
-                          >
-                            <ScanFace className="size-3.5" />
-                            Điểm danh
-                          </Button>
-                          <Button
-                            size="xs"
-                            variant="outline"
-                            disabled={isCompleted}
-                            onClick={() => setReviewActivity(act)}
-                            className="gap-1 text-primary border-primary/30 hover:bg-accent hover:text-accent-foreground cursor-pointer disabled:cursor-not-allowed"
-                            title={
-                              isCompleted
-                                ? "Hoạt động đã hoàn thành, không thể duyệt đăng ký"
-                                : "Duyệt danh sách đăng ký"
-                            }
-                          >
-                            <Users className="size-3.5" />
-                            Duyệt ĐK
-                          </Button>
-                          <Button
-                            size="icon-xs"
-                            variant="ghost"
-                            onClick={() => openEditModal(act)}
-                            title="Chỉnh sửa hoạt động"
-                          >
-                            <Pencil className="size-3.5" />
-                          </Button>
-                          <Button
-                            size="icon-xs"
-                            variant="ghost"
-                            onClick={() => handleDelete(act)}
-                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                            title="Xóa hoạt động"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
+                        <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                          {canSubmitForApproval && (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              disabled={submittingApprovalId === act.id}
+                              onClick={() => handleSubmitForApproval(act)}
+                              className="gap-1 text-primary border-primary/30 hover:bg-primary/10 hover:text-primary cursor-pointer"
+                              title="Trình duyệt hoạt động lên cấp trên"
+                            >
+                              <Send className="size-3.5" />
+                              {submittingApprovalId === act.id
+                                ? "Đang gửi..."
+                                : "Trình duyệt"}
+                            </Button>
+                          )}
+                          {canReviewApproval && (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              onClick={() => setApprovingActivity(act)}
+                              className="gap-1 text-warning border-warning/40 hover:bg-warning/10 hover:text-warning cursor-pointer"
+                              title="Phê duyệt hoặc từ chối hoạt động"
+                            >
+                              <ClipboardCheck className="size-3.5" />
+                              Phê duyệt
+                            </Button>
+                          )}
+                          {canPublishActivity && (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              disabled={publishingActivityId === act.id}
+                              onClick={() => handlePublishActivity(act)}
+                              className="gap-1 text-success border-success/40 hover:bg-success/10 hover:text-success cursor-pointer"
+                              title="Công bố hoạt động để bắt đầu mở đăng ký / triển khai"
+                            >
+                              <Globe className="size-3.5" />
+                              {publishingActivityId === act.id
+                                ? "Đang công bố..."
+                                : "Công bố"}
+                            </Button>
+                          )}
+                          {!isPreApproval && (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              disabled={isCompleted || upperStatus === "CANCELLED"}
+                              onClick={() =>
+                                navigate(
+                                  `/admin/activities/${act.id}/attendance`,
+                                )
+                              }
+                              className="gap-1 text-success border-success/30 hover:bg-success/10 hover:text-success cursor-pointer disabled:cursor-not-allowed"
+                              title={
+                                isCompleted
+                                  ? "Hoạt động đã hoàn thành, không thể điểm danh"
+                                  : "Điểm danh và danh sách tình nguyện viên"
+                              }
+                            >
+                              <ScanFace className="size-3.5" />
+                              Điểm danh
+                            </Button>
+                          )}
+                          {!isStaffOnly && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  size="icon-xs"
+                                  variant="ghost"
+                                  className="text-muted-foreground hover:text-foreground"
+                                  aria-label="Thao tác khác"
+                                  title="Thao tác khác"
+                                >
+                                  <MoreHorizontal className="size-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="min-w-48">
+                                {!isPreApproval && (
+                                  <DropdownMenuItem
+                                    disabled={
+                                      isCompleted || upperStatus === "CANCELLED"
+                                    }
+                                    onSelect={() => setReviewActivity(act)}
+                                  >
+                                    <Users className="size-4 text-primary" />
+                                    Duyệt danh sách đăng ký
+                                  </DropdownMenuItem>
+                                )}
+                                {canAssignCoordinators && (
+                                  <DropdownMenuItem
+                                    onSelect={() => setCoordinatorsActivity(act)}
+                                  >
+                                    <UserPlus className="size-4 text-info" />
+                                    Ủy quyền điểm danh (STAFF)
+                                  </DropdownMenuItem>
+                                )}
+                                {(!isPreApproval || canAssignCoordinators) && (
+                                  <DropdownMenuSeparator />
+                                )}
+                                <DropdownMenuItem
+                                  disabled={isLockedForPendingApproval}
+                                  onSelect={() => openEditModal(act)}
+                                >
+                                  <Pencil className="size-4" />
+                                  {isLockedForPendingApproval
+                                    ? "Chỉnh sửa (Đang chờ duyệt)"
+                                    : "Chỉnh sửa hoạt động"}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  disabled={isLockedForPendingApproval}
+                                  onSelect={() => handleDelete(act)}
+                                >
+                                  <Trash2 className="size-4" />
+                                  {isLockedForPendingApproval
+                                    ? "Xóa (Đang chờ duyệt)"
+                                    : "Xóa hoạt động"}
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -898,6 +1098,19 @@ export function AdminActivitiesTab({
             onRefresh();
           }
         }}
+      />
+
+      {/* Dialog Phê duyệt / Từ chối hoạt động trình duyệt */}
+      <AdminActivityReviewDialog
+        activity={approvingActivity}
+        onClose={() => setApprovingActivity(null)}
+        onSuccess={onRefresh}
+      />
+
+      {/* Dialog Ủy quyền điểm danh cho STAFF */}
+      <AdminActivityCoordinatorsDialog
+        activity={coordinatorsActivity}
+        onClose={() => setCoordinatorsActivity(null)}
       />
 
       {/* Hộp thoại xác nhận xóa chuẩn AlertDialog của dthu-kit */}

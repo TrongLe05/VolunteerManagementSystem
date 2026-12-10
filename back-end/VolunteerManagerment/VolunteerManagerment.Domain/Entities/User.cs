@@ -18,6 +18,7 @@ public class User : BaseEntity, IAuditableEntity
 
     // Navigation properties
     public Organization Organization { get; set; } = null!;
+    public StaffProfile? StaffProfile { get; set; }
     public ICollection<UserRole> UserRoles { get; set; } = [];
     public ICollection<RefreshToken> RefreshTokens { get; set; } = [];
     public ICollection<Campaign> Campaigns { get; set; } = [];

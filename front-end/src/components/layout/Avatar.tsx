@@ -97,8 +97,12 @@ export function AvatarDropdown({
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link to="/profile" className="flex items-center">
-              <CircleUser className="mr-2 h-4 w-4" /> Thông tin tài khoản
+            <Link
+              to={isAdmin ? "/admin/profile" : "/profile"}
+              className="flex items-center"
+            >
+              <CircleUser className="mr-2 h-4 w-4" />{" "}
+              {isAdmin ? "Hồ sơ Cán bộ" : "Thông tin tài khoản"}
             </Link>
           </DropdownMenuItem>
           {isAdmin && (

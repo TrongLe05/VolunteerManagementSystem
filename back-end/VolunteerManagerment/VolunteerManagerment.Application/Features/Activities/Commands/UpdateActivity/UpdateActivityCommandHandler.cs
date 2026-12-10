@@ -62,9 +62,24 @@ public class UpdateActivityCommandHandler(
             activity.RequiresRegistration = request.RequiresRegistration.Value;
         }
 
+        var isSuperAdmin = roles.Contains("SUPER_ADMIN");
+        if (!isSuperAdmin && activity.Status == "PENDING_APPROVAL")
+        {
+            throw new InvalidOperationException("Hoạt động đang chờ phê duyệt, không thể chỉnh sửa cho đến khi cấp trên xử lý.");
+        }
+
         var now = DateTimeOffset.UtcNow;
-        // Tự động suy luận trạng thái chuẩn xác theo thời gian thực (trừ khi cố tình để DRAFT hoặc CANCELLED)
-        if (request.Status is not ("DRAFT" or "CANCELLED"))
+
+        // Cán bộ đơn vị (ORGANIZATION_ADMIN) không được tự xuất bản hoạt động đang ở DRAFT / REJECTED / APPROVED
+        if (!isSuperAdmin && activity.Status is "DRAFT" or "REJECTED" or "APPROVED")
+        {
+            if (request.Status == "CANCELLED")
+            {
+                activity.Status = "CANCELLED";
+            }
+            // Giữ nguyên trạng thái quy trình phê duyệt
+        }
+        else if (request.Status is not ("DRAFT" or "PENDING_APPROVAL" or "REJECTED" or "APPROVED" or "CANCELLED"))
         {
             if (activity.EndTime <= now)
             {

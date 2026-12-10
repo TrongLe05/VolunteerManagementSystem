@@ -4,7 +4,7 @@
 import * as React from "react"
 import { Briefcase, Camera, Clock, Lock, Mail, MapPin, Pencil, Phone, User } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { bdTokens } from "./tokens"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -19,6 +19,8 @@ export type ProfileValues = Record<string, string>
 
 export interface ProfilePageProps {
   coverSlot?: React.ReactNode
+  avatarUrl?: string | null
+  onAvatarClick?: () => void
   initials: string
   name: string
   position: string
@@ -60,7 +62,7 @@ export function validateProfileValues(fields: ProfileField[], values: ProfileVal
   return errors
 }
 
-export function ProfilePage({ coverSlot, initials, name, position, department, username, roles, lastAccess, summaries, nav, activeNav, onNavChange, fields, workFields, onEdit, onFieldAdd, onSave, workNote = "Thông tin sai? Báo bộ phận hành chính hoặc quản trị hệ thống để điều chỉnh.", children }: ProfilePageProps) {
+export function ProfilePage({ coverSlot, avatarUrl, onAvatarClick, initials, name, position, department, username, roles, lastAccess, summaries, nav, activeNav, onNavChange, fields, workFields, onEdit, onFieldAdd, onSave, workNote = "Thông tin sai? Báo bộ phận hành chính hoặc quản trị hệ thống để điều chỉnh.", children }: ProfilePageProps) {
   const [values, setValues] = React.useState<ProfileValues>(() => Object.fromEntries(fields.map((f) => [f.id, f.value ?? ""])))
   const [draft, setDraft] = React.useState<ProfileValues>(values)
   const [errors, setErrors] = React.useState<ProfileValues>({})
@@ -96,8 +98,11 @@ export function ProfilePage({ coverSlot, initials, name, position, department, u
         <div className="relative h-[180px] overflow-hidden border-b border-(--bd-ke) bg-[#0b2e4a] max-md:h-[110px]">{coverSlot ?? <div className="size-full bg-[linear-gradient(135deg,#0b2e4a,#00568c_60%,#3a9ad9)]" />}</div>
         <div className="flex items-start gap-5 px-6 pt-3.5 pb-[18px] max-md:flex-col max-md:gap-3 max-md:px-4 max-md:pt-0 max-md:pb-4">
           <div className="relative -mt-[62px] shrink-0 max-md:-mt-12">
-            <Avatar className="size-24 border-4 border-white shadow-[0_2px_8px_#0b2e4a29]"><AvatarFallback className="border-0 bg-success text-4xl font-medium tracking-[0.02em] text-success-foreground">{initials}</AvatarFallback></Avatar>
-            <button type="button" aria-label="Đổi ảnh đại diện" className="absolute right-0.5 bottom-1 flex size-[30px] cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#0b2e4a] p-0 text-white outline-none hover:bg-primary focus-visible:ring-2 focus-visible:ring-ring"><Camera className="size-[15px]" /></button>
+            <Avatar className="size-24 border-4 border-white shadow-[0_2px_8px_#0b2e4a29]">
+              {avatarUrl && <AvatarImage src={avatarUrl} alt={name} className="object-cover" />}
+              <AvatarFallback className="border-0 bg-success text-4xl font-medium tracking-[0.02em] text-success-foreground">{initials}</AvatarFallback>
+            </Avatar>
+            <button type="button" onClick={onAvatarClick} aria-label="Đổi ảnh đại diện" className="absolute right-0.5 bottom-1 flex size-[30px] cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#0b2e4a] p-0 text-white outline-none hover:bg-primary focus-visible:ring-2 focus-visible:ring-ring"><Camera className="size-[15px]" /></button>
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="m-0 text-heading leading-[1.25] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] text-(--bd-chu)">{name}</h1>

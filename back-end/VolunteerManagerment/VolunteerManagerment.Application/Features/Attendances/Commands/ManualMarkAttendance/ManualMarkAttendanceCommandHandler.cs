@@ -30,10 +30,22 @@ public class ManualMarkAttendanceCommandHandler(
         var roles = user.UserRoles.Select(ur => ur.Role.Code).ToList();
         if (!roles.Contains("SUPER_ADMIN"))
         {
-            var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-            if (!allowedOrgs.Contains(reg.Activity.OrganizationId))
+            var isAllowedOrgAdmin = false;
+            if (roles.Contains("ORGANIZATION_ADMIN"))
             {
-                throw new UnauthorizedAccessException("Bạn không có quyền điểm danh cho hoạt động này.");
+                var allowedOrgs = await organizationRepository.GetSubOrganizationIdsAsync(user.OrganizationId, cancellationToken);
+                isAllowedOrgAdmin = allowedOrgs.Contains(reg.Activity.OrganizationId);
+            }
+
+            if (!isAllowedOrgAdmin)
+            {
+                var isAssignedStaff = roles.Contains("STAFF")
+                    && await context.ActivityCoordinators
+                        .AnyAsync(ac => ac.ActivityId == reg.ActivityId && ac.UserId == userId, cancellationToken);
+                if (!isAssignedStaff)
+                {
+                    throw new UnauthorizedAccessException("Bạn không có quyền điểm danh cho hoạt động này.");
+                }
             }
         }
 

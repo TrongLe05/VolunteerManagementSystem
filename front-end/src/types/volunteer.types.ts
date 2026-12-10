@@ -65,6 +65,9 @@ export interface ActivityLocationInput {
 
 export type ActivityStatus =
   | "DRAFT"
+  | "PENDING_APPROVAL"
+  | "APPROVED"
+  | "REJECTED"
   | "OPEN"
   | "PUBLISHED"
   | "ONGOING"
@@ -89,6 +92,30 @@ export interface Activity {
   locations: ActivityLocation[];
   requiresRegistration?: boolean;
   imageUrl?: string | null;
+  submittedAt?: string | null;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  rejectionReason?: string | null;
+}
+
+export interface ActivityCoordinator {
+  userId: string;
+  username: string;
+  email: string;
+  fullName: string | null;
+  assignedBy: string;
+  assignedByName: string;
+  assignedAt: string;
+}
+
+export interface ReviewActivityRequest {
+  approve: boolean;
+  rejectionReason?: string | null;
+}
+
+export interface AssignActivityCoordinatorRequest {
+  userId?: string;
+  email?: string;
 }
 
 export interface CreateActivityRequest {

@@ -67,6 +67,10 @@ public class CreateActivityCommandHandler(
                 throw new InvalidOperationException($"Thời gian hoạt động phải nằm trong khoảng thời gian của chiến dịch ({campaign.StartDate:dd/MM/yyyy} - {campaign.EndDate:dd/MM/yyyy}).");
         }
 
+        var isSuperAdmin = roles.Contains("SUPER_ADMIN");
+        var now = DateTimeOffset.UtcNow;
+
+        // SUPER_ADMIN tạo hoạt động được mở ngay (OPEN); ORGANIZATION_ADMIN tạo ở trạng thái DRAFT để trình cấp trên phê duyệt
         var newActivity = new Activity
         {
             Id = Guid.NewGuid(),
@@ -79,10 +83,12 @@ public class CreateActivityCommandHandler(
             Capacity = request.Capacity,
             CreditDays = request.CreditDays,
             RequiresRegistration = request.RequiresRegistration,
-            Status = "OPEN",
+            Status = isSuperAdmin ? "OPEN" : "DRAFT",
+            ApprovedBy = isSuperAdmin ? userId : null,
+            ApprovedAt = isSuperAdmin ? now : null,
             CreatedBy = userId,
-            CreatedAt = DateTimeOffset.UtcNow,
-            UpdatedAt = DateTimeOffset.UtcNow,
+            CreatedAt = now,
+            UpdatedAt = now,
             Locations = request.Locations?.Select(loc => new ActivityLocation
             {
                 Id = Guid.NewGuid(),
@@ -91,7 +97,7 @@ public class CreateActivityCommandHandler(
                 Latitude = loc.Latitude,
                 Longitude = loc.Longitude,
                 AllowedRadiusMeters = loc.AllowedRadiusMeters,
-                CreatedAt = DateTimeOffset.UtcNow
+                CreatedAt = now
             }).ToList() ?? []
         };
 

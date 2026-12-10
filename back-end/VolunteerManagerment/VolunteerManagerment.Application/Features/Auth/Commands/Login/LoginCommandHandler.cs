@@ -66,7 +66,12 @@ public sealed class LoginCommandHandler(
             .AsNoTracking()
             .Where(v => v.UserId == user.Id)
             .Select(v => v.FullName)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? await context.StaffProfiles
+                .AsNoTracking()
+                .Where(s => s.UserId == user.Id)
+                .Select(s => s.FullName)
+                .FirstOrDefaultAsync(cancellationToken);
 
         // trả kết về DTO kết quả
         return new LoginResponseDto(

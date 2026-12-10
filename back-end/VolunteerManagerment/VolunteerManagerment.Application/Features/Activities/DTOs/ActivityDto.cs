@@ -16,5 +16,9 @@ public record ActivityDto(
     Guid CreatedBy,
     int RegisteredCount,
     List<ActivityLocationDto> Locations,
-    bool RequiresRegistration = true
+    bool RequiresRegistration = true,
+    DateTimeOffset? SubmittedAt = null,
+    Guid? ApprovedBy = null,
+    DateTimeOffset? ApprovedAt = null,
+    string? RejectionReason = null
 );

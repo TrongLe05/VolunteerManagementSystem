@@ -16,6 +16,10 @@ public class Activity : BaseEntity, IAuditableEntity
     public decimal CreditDays { get; set; }
     public bool RequiresRegistration { get; set; } = true;
     public string Status { get; set; } = "DRAFT";
+    public DateTimeOffset? SubmittedAt { get; set; }
+    public Guid? ApprovedBy { get; set; }
+    public DateTimeOffset? ApprovedAt { get; set; }
+    public string? RejectionReason { get; set; }
     public Guid CreatedBy { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
@@ -24,9 +28,11 @@ public class Activity : BaseEntity, IAuditableEntity
     public Campaign? Campaign { get; set; }
     public Organization Organization { get; set; } = null!;
     public User Creator { get; set; } = null!;
+    public User? Approver { get; set; }
     public ICollection<ActivityLocation> Locations { get; set; } = [];
     public ICollection<ActivityRegistration> Registrations { get; set; } = [];
     public ICollection<AttendanceSession> AttendanceSessions { get; set; } = [];
+    public ICollection<ActivityCoordinator> Coordinators { get; set; } = [];
 
     /// <summary>
     /// Quy tắc nghiệp vụ: Kiểm tra hoạt động có đang mở và còn hạn đăng ký hay không.

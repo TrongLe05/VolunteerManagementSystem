@@ -17,10 +17,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
     public DbSet<Volunteer> Volunteers => Set<Volunteer>();
+    public DbSet<StaffProfile> StaffProfiles => Set<StaffProfile>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<Activity> Activities => Set<Activity>();
     public DbSet<ActivityLocation> ActivityLocations => Set<ActivityLocation>();
     public DbSet<ActivityRegistration> ActivityRegistrations => Set<ActivityRegistration>();
+    public DbSet<ActivityCoordinator> ActivityCoordinators => Set<ActivityCoordinator>();
     public DbSet<Attendance> Attendances => Set<Attendance>();
     public DbSet<AttendanceSession> AttendanceSessions => Set<AttendanceSession>();
     public DbSet<VolunteerCreditRecord> VolunteerCreditRecords => Set<VolunteerCreditRecord>();
@@ -115,6 +117,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             entity.Property(a => a.Status).HasMaxLength(30).IsRequired().HasDefaultValue("DRAFT");
             entity.Property(a => a.CreditDays).HasPrecision(3, 1);
             entity.Property(a => a.RequiresRegistration).IsRequired().HasDefaultValue(true);
+            entity.Property(a => a.RejectionReason).HasMaxLength(500);
             entity.HasOne(a => a.Campaign)
                 .WithMany(c => c.Activities)
                 .HasForeignKey(a => a.CampaignId)
@@ -128,6 +131,29 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 .WithMany()
                 .HasForeignKey(a => a.CreatedBy)
                 .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.Approver)
+                .WithMany()
+                .HasForeignKey(a => a.ApprovedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<ActivityCoordinator>(entity =>
+        {
+            entity.ToTable("activity_coordinators");
+            entity.HasKey(ac => new { ac.ActivityId, ac.UserId });
+            entity.HasOne(ac => ac.Activity)
+                .WithMany(a => a.Coordinators)
+                .HasForeignKey(ac => ac.ActivityId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(ac => ac.User)
+                .WithMany()
+                .HasForeignKey(ac => ac.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(ac => ac.Assigner)
+                .WithMany()
+                .HasForeignKey(ac => ac.AssignedBy)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(ac => ac.UserId).HasDatabaseName("idx_activity_coordinators_user_id");
         });
 
         modelBuilder.Entity<ActivityLocation>(entity =>
@@ -259,6 +285,29 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             entity.HasIndex(r => r.VolunteerId).HasDatabaseName("idx_credit_records_volunteer_id");
             entity.HasIndex(r => new { r.ActivityRegistrationId, r.Status })
                 .HasDatabaseName("idx_credit_records_registration_status");
+        });
+
+        modelBuilder.Entity<StaffProfile>(entity =>
+        {
+            entity.ToTable("staff_profiles");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.FullName).HasMaxLength(200).IsRequired();
+            entity.Property(s => s.StaffCode).HasMaxLength(50);
+            entity.Property(s => s.Position).HasMaxLength(150);
+            entity.Property(s => s.Phone).HasMaxLength(30);
+
+            entity.HasOne(s => s.User)
+                .WithOne(u => u.StaffProfile)
+                .HasForeignKey<StaffProfile>(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Organization)
+                .WithMany()
+                .HasForeignKey(s => s.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(s => s.UserId).IsUnique().HasDatabaseName("ux_staff_profiles_user_id");
+            entity.HasIndex(s => s.OrganizationId).HasDatabaseName("idx_staff_profiles_organization_id");
         });
     }
 }

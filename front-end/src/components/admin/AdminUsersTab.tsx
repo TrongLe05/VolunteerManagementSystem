@@ -194,9 +194,9 @@ export function AdminUsersTab({
       {/* Card Bộ lọc tìm kiếm & Nút thao tác */}
       <Card className="border-border bg-card shadow-sm">
         <CardContent className="p-3.5 space-y-2.5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
-            {/* Tìm kiếm theo tên / email / MSSV */}
-            <div className="relative sm:col-span-2 lg:col-span-3">
+          {/* Hàng 1: Ô tìm kiếm & Nút hành động */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="relative flex-1 min-w-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-subtle-foreground" />
               <Input
                 placeholder="Tìm username, họ tên, email, MSSV..."
@@ -209,8 +209,35 @@ export function AdminUsersTab({
               />
             </div>
 
+            <div className="flex items-center justify-end gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="icon-sm"
+                onClick={fetchUsers}
+                disabled={isLoading}
+                className="h-9 w-9 shrink-0 text-muted-foreground"
+                title="Làm mới"
+              >
+                <RefreshCw
+                  className={`size-4 ${isLoading ? "animate-spin" : ""}`}
+                />
+              </Button>
+
+              <Button
+                size="sm"
+                onClick={handleOpenCreate}
+                className="h-9 gap-1.5 shadow-sm text-xs font-semibold shrink-0 whitespace-nowrap"
+              >
+                <Plus className="size-4" />
+                Thêm tài khoản
+              </Button>
+            </div>
+          </div>
+
+          {/* Hàng 2: Bộ lọc đơn vị, vai trò & trạng thái */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {/* Lọc theo đơn vị tổ chức */}
-            <div className="lg:col-span-3">
+            <div className="min-w-0">
               <Combobox
                 value={selectedOrgObj}
                 onValueChange={(val) => {
@@ -236,7 +263,7 @@ export function AdminUsersTab({
             </div>
 
             {/* Lọc theo vai trò */}
-            <div className="lg:col-span-2">
+            <div className="min-w-0">
               <Select
                 value={selectedRole}
                 onValueChange={(val) => {
@@ -257,6 +284,9 @@ export function AdminUsersTab({
                   <SelectItem value="ORGANIZATION_ADMIN">
                     Cán bộ Đoàn - Hội (ORGANIZATION_ADMIN)
                   </SelectItem>
+                  <SelectItem value="STAFF">
+                    Cán bộ hỗ trợ (STAFF)
+                  </SelectItem>
                   <SelectItem value="VOLUNTEER">
                     Tình nguyện viên (VOLUNTEER)
                   </SelectItem>
@@ -265,7 +295,7 @@ export function AdminUsersTab({
             </div>
 
             {/* Lọc theo trạng thái */}
-            <div className="lg:col-span-2">
+            <div className="min-w-0">
               <Select
                 value={selectedStatus}
                 onValueChange={(val) => {
@@ -282,31 +312,6 @@ export function AdminUsersTab({
                   <SelectItem value="LOCKED">Đã bị khóa</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-
-            {/* Nút hành động */}
-            <div className="sm:col-span-2 lg:col-span-2 flex items-center justify-end gap-2">
-              <Button
-                variant="outline"
-                size="icon-sm"
-                onClick={fetchUsers}
-                disabled={isLoading}
-                className="h-9 w-9 shrink-0 text-muted-foreground"
-                title="Làm mới"
-              >
-                <RefreshCw
-                  className={`size-4 ${isLoading ? "animate-spin" : ""}`}
-                />
-              </Button>
-
-              <Button
-                size="sm"
-                onClick={handleOpenCreate}
-                className="h-9 gap-1.5 shadow-sm text-xs font-semibold shrink-0"
-              >
-                <Plus className="size-4" />
-                Thêm tài khoản
-              </Button>
             </div>
           </div>
         </CardContent>
@@ -425,6 +430,13 @@ export function AdminUsersTab({
                               return (
                                 <Badge key={r} variant="info" className="text-[10px]">
                                   Cán bộ Đoàn - Hội
+                                </Badge>
+                              );
+                            }
+                            if (r === "STAFF") {
+                              return (
+                                <Badge key={r} variant="warning" className="text-[10px]">
+                                  Cán bộ hỗ trợ (STAFF)
                                 </Badge>
                               );
                             }

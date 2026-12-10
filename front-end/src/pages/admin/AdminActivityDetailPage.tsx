@@ -8,11 +8,13 @@ import {
   CalendarCheck,
   Check,
   CheckCircle2,
+  ClipboardCheck,
   ClipboardList,
   Clock,
   ExternalLink,
   FileText,
   Flag,
+  Globe,
   History,
   Image as ImageIcon,
   Info,
@@ -26,9 +28,11 @@ import {
   RefreshCw,
   ScanFace,
   Search,
+  Send,
   Square,
   Trash2,
   UserCheck,
+  UserPlus,
   X,
 } from "lucide-react";
 
@@ -52,7 +56,9 @@ import type {
 } from "@/types/attendance.types";
 import type { AuditLogItem } from "@/types/auditLog.types";
 
+import { AdminActivityCoordinatorsDialog } from "@/components/admin/AdminActivityCoordinatorsDialog";
 import { AdminActivityEditDialog } from "@/components/admin/AdminActivityEditDialog";
+import { AdminActivityReviewDialog } from "@/components/admin/AdminActivityReviewDialog";
 import { LocationMapPreview } from "@/components/admin/LocationMapPreview";
 import { AdminTableRowSkeleton } from "@/components/common/Skeletons";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
@@ -146,8 +152,12 @@ const radialConfig: ChartConfig = {
 export function AdminActivityDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { hasRole } = useAuth();
+  const { user, hasRole } = useAuth();
   const isSuperAdmin = hasRole(["SUPER_ADMIN"]);
+  const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
+  const [isCoordinatorsDialogOpen, setIsCoordinatorsDialogOpen] = useState(false);
+  const [isSubmittingApproval, setIsSubmittingApproval] = useState(false);
+  const [isPublishingActivity, setIsPublishingActivity] = useState(false);
 
   const [activeSection, setActiveSection] =
     useState<DetailSectionKey>("overview");
@@ -552,11 +562,94 @@ export function AdminActivityDetailPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          {(activity.status === "DRAFT" || activity.status === "REJECTED") && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isSubmittingApproval}
+              onClick={async () => {
+                setIsSubmittingApproval(true);
+                try {
+                  await activityApi.submitForApproval(activity.id);
+                  toast.success("Đã trình duyệt hoạt động lên cấp trên.");
+                  fetchAll(true);
+                } catch {
+                  toast.error("Không thể trình duyệt hoạt động.");
+                } finally {
+                  setIsSubmittingApproval(false);
+                }
+              }}
+              className="gap-1.5 text-primary border-primary/30 hover:bg-primary/10"
+            >
+              <Send className="size-3.5" />
+              {isSubmittingApproval ? "Đang gửi..." : "Trình duyệt"}
+            </Button>
+          )}
+
+          {activity.status === "PENDING_APPROVAL" &&
+            (isSuperAdmin || activity.organizationId !== user?.organizationId) && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsReviewDialogOpen(true)}
+                className="gap-1.5 text-warning border-warning/40 hover:bg-warning/10"
+              >
+                <ClipboardCheck className="size-3.5" />
+                Phê duyệt
+              </Button>
+            )}
+
+          {activity.status === "APPROVED" && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isPublishingActivity}
+              onClick={async () => {
+                setIsPublishingActivity(true);
+                try {
+                  await activityApi.publishActivity(activity.id);
+                  toast.success("Đã công bố hoạt động!");
+                  fetchAll(true);
+                } catch {
+                  toast.error("Không thể công bố hoạt động.");
+                } finally {
+                  setIsPublishingActivity(false);
+                }
+              }}
+              className="gap-1.5 text-success border-success/40 hover:bg-success/10"
+            >
+              <Globe className="size-3.5" />
+              {isPublishingActivity ? "Đang công bố..." : "Công bố hoạt động"}
+            </Button>
+          )}
+
+          {activity.status !== "DRAFT" &&
+            activity.status !== "PENDING_APPROVAL" &&
+            activity.status !== "REJECTED" &&
+            activity.status !== "COMPLETED" &&
+            activity.status !== "CANCELLED" && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsCoordinatorsDialogOpen(true)}
+                className="gap-1.5 text-info border-info/30 hover:bg-info/10"
+              >
+                <UserPlus className="size-3.5" />
+                Ủy quyền điểm danh
+              </Button>
+            )}
+
           <Button
             size="sm"
+            disabled={!isSuperAdmin && activity.status === "PENDING_APPROVAL"}
             onClick={() => setIsEditOpen(true)}
             className="gap-1.5"
+            title={
+              !isSuperAdmin && activity.status === "PENDING_APPROVAL"
+                ? "Hoạt động đang chờ phê duyệt, không thể chỉnh sửa"
+                : "Chỉnh sửa hoạt động"
+            }
           >
             <Pencil className="size-3.5" />
             Chỉnh sửa
@@ -597,6 +690,7 @@ export function AdminActivityDetailPage() {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
+                disabled={!isSuperAdmin && activity.status === "PENDING_APPROVAL"}
                 onSelect={() => setIsDeleteConfirmOpen(true)}
               >
                 <Trash2 className="size-4" />
@@ -1447,6 +1541,19 @@ export function AdminActivityDetailPage() {
         open={isEditOpen}
         onOpenChange={setIsEditOpen}
         onUpdated={() => fetchAll(true)}
+      />
+
+      {/* Review Activity Approval Dialog */}
+      <AdminActivityReviewDialog
+        activity={isReviewDialogOpen ? activity : null}
+        onClose={() => setIsReviewDialogOpen(false)}
+        onSuccess={() => fetchAll(true)}
+      />
+
+      {/* Assign STAFF Coordinators Dialog */}
+      <AdminActivityCoordinatorsDialog
+        activity={isCoordinatorsDialogOpen ? activity : null}
+        onClose={() => setIsCoordinatorsDialogOpen(false)}
       />
 
       {/* Image Preview Dialog */}

@@ -8,7 +8,6 @@ import {
   Flag,
   GraduationCap,
   Home,
-  KeyRound,
   LayoutDashboard,
   LogOut,
   ShieldAlert,
@@ -80,6 +79,12 @@ const TAB_MAP: Record<
     icon: <FileClock className="size-3.5" />,
     href: "/admin/audit-logs",
   },
+  "/admin/profile": {
+    id: "profile",
+    label: "Hồ sơ Cán bộ",
+    icon: <User className="size-3.5" />,
+    href: "/admin/profile",
+  },
 };
 
 export function AdminLayout() {
@@ -88,7 +93,16 @@ export function AdminLayout() {
   const location = useLocation();
 
   const isSuperAdmin = hasRole(["SUPER_ADMIN"]);
+  const isOrgAdmin = hasRole(["ORGANIZATION_ADMIN"]);
+  const isStaffOnly = !isSuperAdmin && !isOrgAdmin && hasRole(["STAFF"]);
   const [menuExpanded, setMenuExpanded] = useState(true);
+
+  // STAFF chỉ xem danh sách hoạt động được phân công điểm danh
+  useEffect(() => {
+    if (isStaffOnly && location.pathname === "/admin") {
+      navigate("/admin/activities", { replace: true });
+    }
+  }, [isStaffOnly, location.pathname, navigate]);
 
   // Khởi động kết nối SignalR thời gian thực
   useEffect(() => {
@@ -102,48 +116,57 @@ export function AdminLayout() {
 
   // Danh mục chức năng menu bên trái chuẩn Hành chính số DThU
   const nav: ShellNavItem[] = useMemo(
-    () => [
-      {
-        id: "dashboard",
-        label: "Bảng điều khiển",
-        icon: <LayoutDashboard />,
-        section: "TỔNG QUAN",
-        href: "/admin",
-      },
-      {
-        id: "activities",
-        label: "Hoạt động tình nguyện",
-        icon: <CalendarHeart />,
-        section: "NGHIỆP VỤ ĐOÀN - HỘI",
-        href: "/admin/activities",
-      },
-      {
-        id: "campaigns",
-        label: "Chiến dịch tình nguyện",
-        icon: <Flag />,
-        href: "/admin/campaigns",
-      },
-      {
-        id: "organizations",
-        label: "Cây đơn vị Đoàn - Hội",
-        icon: <Building2 />,
-        section: "QUẢN LÝ TỔ CHỨC & ĐOÀN VIÊN",
-        href: "/admin/organizations",
-      },
-      {
-        id: "volunteers",
-        label: "Tình nguyện viên",
-        icon: <GraduationCap />,
-        href: "/admin/volunteers",
-      },
-      {
-        id: "suspicious-attendances",
-        label: "Nghi vấn điểm danh",
-        icon: <ShieldAlert />,
-        href: "/admin/suspicious-attendances",
-      },
-      ...(isSuperAdmin
+    () =>
+      isStaffOnly
         ? [
+            {
+              id: "activities",
+              label: "Hoạt động được phân công",
+              icon: <CalendarHeart />,
+              section: "ĐIỂM DANH HIỆN TRƯỜNG",
+              href: "/admin/activities",
+            },
+          ]
+        : [
+            {
+              id: "dashboard",
+              label: "Bảng điều khiển",
+              icon: <LayoutDashboard />,
+              section: "TỔNG QUAN",
+              href: "/admin",
+            },
+            {
+              id: "activities",
+              label: "Hoạt động tình nguyện",
+              icon: <CalendarHeart />,
+              section: "NGHIỆP VỤ ĐOÀN - HỘI",
+              href: "/admin/activities",
+            },
+            {
+              id: "campaigns",
+              label: "Chiến dịch tình nguyện",
+              icon: <Flag />,
+              href: "/admin/campaigns",
+            },
+            {
+              id: "organizations",
+              label: "Cây đơn vị Đoàn - Hội",
+              icon: <Building2 />,
+              section: "QUẢN LÝ TỔ CHỨC & ĐOÀN VIÊN",
+              href: "/admin/organizations",
+            },
+            {
+              id: "volunteers",
+              label: "Tình nguyện viên",
+              icon: <GraduationCap />,
+              href: "/admin/volunteers",
+            },
+            {
+              id: "suspicious-attendances",
+              label: "Nghi vấn điểm danh",
+              icon: <ShieldAlert />,
+              href: "/admin/suspicious-attendances",
+            },
             {
               id: "users",
               label: "Tài khoản & Phân quyền",
@@ -151,16 +174,18 @@ export function AdminLayout() {
               section: "HỆ THỐNG & BẢO MẬT",
               href: "/admin/users",
             },
-            {
-              id: "audit-logs",
-              label: "Nhật ký hệ thống",
-              icon: <FileClock />,
-              href: "/admin/audit-logs",
-            },
-          ]
-        : []),
-    ],
-    [isSuperAdmin],
+            ...(isSuperAdmin
+              ? [
+                  {
+                    id: "audit-logs",
+                    label: "Nhật ký hệ thống",
+                    icon: <FileClock />,
+                    href: "/admin/audit-logs",
+                  },
+                ]
+              : []),
+          ],
+    [isSuperAdmin, isStaffOnly],
   );
 
   // Xác định active nav id
@@ -282,19 +307,11 @@ export function AdminLayout() {
       </div>
       <button
         type="button"
-        onClick={() => navigate("/profile")}
+        onClick={() => navigate("/admin/profile")}
         className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted text-left text-foreground cursor-pointer transition-colors"
       >
         <User className="size-3.5" />
-        <span>Hồ sơ cá nhân</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => navigate("/change-password")}
-        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted text-left text-foreground cursor-pointer transition-colors"
-      >
-        <KeyRound className="size-3.5" />
-        <span>Đổi mật khẩu</span>
+        <span>Thông tin cá nhân</span>
       </button>
       <div className="border-t border-border my-1" />
       <button

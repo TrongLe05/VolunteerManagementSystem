@@ -30,17 +30,20 @@ public class CloseAttendanceSessionCommandHandler(
         var roles = currentUser.UserRoles.Select(ur => ur.Role.Code).ToList();
         if (!roles.Contains("SUPER_ADMIN"))
         {
+            var isAllowedOrgAdmin = false;
             if (roles.Contains("ORGANIZATION_ADMIN"))
             {
                 var allowedOrgIds = await organizationRepository.GetSubOrganizationIdsAsync(currentUser.OrganizationId, cancellationToken);
-                if (!allowedOrgIds.Contains(session.Activity.OrganizationId))
-                {
-                    throw new UnauthorizedAccessException("Bạn không có quyền quản lý phiên điểm danh này.");
-                }
+                isAllowedOrgAdmin = allowedOrgIds.Contains(session.Activity.OrganizationId);
             }
-            else
+
+            if (!isAllowedOrgAdmin)
             {
-                throw new UnauthorizedAccessException("Bạn không có quyền đóng phiên điểm danh.");
+                var isAssignedStaff = roles.Contains("STAFF")
+                    && await context.ActivityCoordinators
+                        .AnyAsync(ac => ac.ActivityId == session.ActivityId && ac.UserId == currentUserId, cancellationToken);
+                if (!isAssignedStaff)
+                    throw new UnauthorizedAccessException("Bạn không có quyền quản lý phiên điểm danh này.");
             }
         }
 

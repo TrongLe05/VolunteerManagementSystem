@@ -1,4 +1,4 @@
-export type RoleType = "SUPER_ADMIN" | "ORGANIZATION_ADMIN" | "VOLUNTEER";
+export type RoleType = "SUPER_ADMIN" | "ORGANIZATION_ADMIN" | "STAFF" | "VOLUNTEER";
 
 export interface UserInfo {
   id: string;
@@ -63,4 +63,28 @@ export interface GoogleLoginResponse {
   email?: string | null;
   fullName?: string | null;
   loginData?: LoginResponse | null;
+}
+
+export interface StaffProfile {
+  id: string | null;
+  userId: string;
+  username: string;
+  email: string;
+  avatarUrl: string | null;
+  organizationId: string;
+  organizationName: string;
+  roles: string[];
+  fullName: string;
+  staffCode: string | null;
+  position: string | null;
+  phone: string | null;
+  isActive: boolean;
+  updatedAt: string | null;
+}
+
+export interface UpdateMyStaffProfileRequest {
+  fullName: string;
+  staffCode?: string | null;
+  position?: string | null;
+  phone?: string | null;
 }

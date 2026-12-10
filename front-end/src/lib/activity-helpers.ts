@@ -84,7 +84,22 @@ export function getActivityStatusConfig(status: string) {
     case "DRAFT":
       return {
         label: "Bản nháp",
-        className: "bg-warning/10 text-warning border-warning/20",
+        className: "bg-secondary text-muted-foreground border-border",
+      };
+    case "PENDING_APPROVAL":
+      return {
+        label: "Chờ phê duyệt",
+        className: "bg-warning/10 text-warning border-warning/25",
+      };
+    case "APPROVED":
+      return {
+        label: "Đã phê duyệt",
+        className: "bg-info/10 text-info border-info/25",
+      };
+    case "REJECTED":
+      return {
+        label: "Bị từ chối",
+        className: "bg-destructive/10 text-destructive border-destructive/25",
       };
     default:
       return {

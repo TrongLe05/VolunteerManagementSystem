@@ -71,6 +71,7 @@ export default function Navbar() {
   };
 
   const isAdmin = hasRole(["SUPER_ADMIN", "ORGANIZATION_ADMIN"]);
+  const isStaffOnly = !isAdmin && hasRole(["STAFF"]);
 
   const handleLogout = async () => {
     await logout();
@@ -89,20 +90,25 @@ export default function Navbar() {
       to: "/my-registrations",
       label: "Hoạt động của tôi",
       icon: ClipboardCheck,
-      show: isAuthenticated && !isAdmin,
+      show: isAuthenticated && !isAdmin && !isStaffOnly,
     },
     {
       to: "/my-credits",
       label: "Ngày công",
       icon: Award,
-      show: isAuthenticated && !isAdmin,
+      show: isAuthenticated && !isAdmin && !isStaffOnly,
     },
     {
       to: "/admin",
       label: "Quản trị hệ thống",
       icon: LayoutDashboard,
-
       show: isAdmin,
+    },
+    {
+      to: "/admin/activities",
+      label: "Điểm danh được phân công",
+      icon: ClipboardCheck,
+      show: isStaffOnly,
     },
   ];
 

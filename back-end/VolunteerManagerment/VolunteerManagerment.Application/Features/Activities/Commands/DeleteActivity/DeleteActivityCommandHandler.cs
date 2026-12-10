@@ -36,6 +36,11 @@ public class DeleteActivityCommandHandler(
             {
                 throw new InvalidOperationException("Bạn không có quyền xóa hoạt động này.");
             }
+
+            if (activity.Status == "PENDING_APPROVAL")
+            {
+                throw new InvalidOperationException("Hoạt động đang chờ phê duyệt, không thể xóa cho đến khi cấp trên xử lý.");
+            }
         }
         else
         {

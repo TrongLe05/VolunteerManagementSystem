@@ -6,6 +6,8 @@ import type {
   LoginResponse,
   RegisterRequest,
   RegisterResponse,
+  StaffProfile,
+  UpdateMyStaffProfileRequest,
   UserInfo,
 } from "@/types/auth.types";
 
@@ -41,6 +43,25 @@ export const authApi = {
   //GET /auth/me
   getMe: async (): Promise<UserInfo> => {
     const response = await axiosClient.get<UserInfo>("/auth/me");
+    return response.data;
+  },
+
+  //GET /auth/me/staff-profile
+  getMyStaffProfile: async (): Promise<StaffProfile> => {
+    const response = await axiosClient.get<StaffProfile>(
+      "/auth/me/staff-profile",
+    );
+    return response.data;
+  },
+
+  //PUT /auth/me/staff-profile
+  updateMyStaffProfile: async (
+    data: UpdateMyStaffProfileRequest,
+  ): Promise<StaffProfile> => {
+    const response = await axiosClient.put<StaffProfile>(
+      "/auth/me/staff-profile",
+      data,
+    );
     return response.data;
   },
 
@@ -89,6 +110,20 @@ export const authApi = {
       newPassword,
       confirmNewPassword,
     });
+  },
+
+  // POST /auth/change-password
+  changePassword: async (
+    currentPassword: string,
+    newPassword: string,
+    confirmNewPassword: string,
+  ): Promise<boolean> => {
+    const response = await axiosClient.post<boolean>("/auth/change-password", {
+      currentPassword,
+      newPassword,
+      confirmNewPassword,
+    });
+    return response.data;
   },
 
   // POST /auth/me/avatar

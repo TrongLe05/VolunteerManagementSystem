@@ -81,6 +81,11 @@ public class GetUsersQueryHandler(
                     v.FullName.ToLower().Contains(term) ||
                     (v.StudentCode != null && v.StudentCode.ToLower().Contains(term)) ||
                     (v.Phone != null && v.Phone.ToLower().Contains(term))
+                )) ||
+                context.StaffProfiles.Any(s => s.UserId == u.Id && (
+                    s.FullName.ToLower().Contains(term) ||
+                    (s.StaffCode != null && s.StaffCode.ToLower().Contains(term)) ||
+                    (s.Phone != null && s.Phone.ToLower().Contains(term))
                 ))
             );
         }
@@ -106,6 +111,10 @@ public class GetUsersQueryHandler(
                 Volunteer = context.Volunteers
                     .Where(v => v.UserId == u.Id)
                     .Select(v => new { v.FullName, v.StudentCode, v.Phone })
+                    .FirstOrDefault(),
+                Staff = context.StaffProfiles
+                    .Where(s => s.UserId == u.Id)
+                    .Select(s => new { s.FullName, s.StaffCode, s.Phone })
                     .FirstOrDefault()
             })
             .ToListAsync(cancellationToken);
@@ -121,9 +130,9 @@ public class GetUsersQueryHandler(
             u.LastLoginAt,
             u.CreatedAt,
             u.Roles,
-            u.Volunteer?.FullName,
-            u.Volunteer?.StudentCode,
-            u.Volunteer?.Phone
+            u.Staff?.FullName ?? u.Volunteer?.FullName,
+            u.Volunteer?.StudentCode ?? u.Staff?.StaffCode,
+            u.Staff?.Phone ?? u.Volunteer?.Phone
         )).ToList();
 
         return new PageResult<UserDto>(items, totalCount, request.PageNumber, request.PageSize);
