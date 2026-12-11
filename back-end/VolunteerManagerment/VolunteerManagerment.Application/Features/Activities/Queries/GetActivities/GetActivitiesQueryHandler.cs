@@ -18,7 +18,6 @@ public class GetActivitiesQueryHandler(
     {
         var userId = currentUserService.UserId;
         List<Guid>? allowOrgs = null;
-        var hideDraft = true;
 
         if (userId.HasValue)
         {
@@ -30,19 +29,11 @@ public class GetActivitiesQueryHandler(
             if (roles.Contains("SUPER_ADMIN"))
             {
                 allowOrgs = null;
-                hideDraft = false;
             }
-            else if (roles.Contains("ORGANIZATION_ADMIN"))
+            else if (roles.Contains("ORGANIZATION_ADMIN") || roles.Contains("VOLUNTEER") || roles.Contains("STAFF"))
             {
                 // Cho phép xem các hoạt động thuộc cây con của đơn vị mình VÀ các đơn vị cấp trên (Root / Ancestors)
                 allowOrgs = await organizationRepository.GetVisibleOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-                hideDraft = false;
-            }
-            else if (roles.Contains("VOLUNTEER"))
-            {
-                // Tình nguyện viên xem các hoạt động thuộc cây con của đơn vị mình VÀ các đơn vị cấp trên (Root / Ancestors)
-                allowOrgs = await organizationRepository.GetVisibleOrganizationIdsAsync(user.OrganizationId, cancellationToken);
-                hideDraft = true;
             }
             else
             {
@@ -61,10 +52,12 @@ public class GetActivitiesQueryHandler(
             query = query.Where(a => allowOrgs.Contains(a.OrganizationId));
         }
 
-        if (hideDraft)
-        {
-            query = query.Where(a => a.Status != "DRAFT");
-        }
+        // Trang chủ / danh sách công khai chỉ hiển thị các hoạt động đã được công bố (ẩn DRAFT, PENDING_APPROVAL, APPROVED, REJECTED)
+        query = query.Where(a =>
+            a.Status != "DRAFT" &&
+            a.Status != "PENDING_APPROVAL" &&
+            a.Status != "APPROVED" &&
+            a.Status != "REJECTED");
 
         if (request.CampaignId.HasValue)
         {

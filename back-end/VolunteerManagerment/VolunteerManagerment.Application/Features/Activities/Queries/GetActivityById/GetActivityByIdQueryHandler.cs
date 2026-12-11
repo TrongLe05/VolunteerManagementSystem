@@ -18,10 +18,11 @@ public class GetActivityByIdQueryHandler(
         var activity = await activityRepository.GetByIdWithDetailsAsync(request.Id, cancellationToken)
             ?? throw new KeyNotFoundException("Hoạt động không tồn tại.");
 
+        var isUnpublished = activity.Status is "DRAFT" or "PENDING_APPROVAL" or "APPROVED" or "REJECTED";
         var userId = currentUserService.UserId;
         if (!userId.HasValue)
         {
-            if (activity.Status == "DRAFT")
+            if (isUnpublished)
                 throw new KeyNotFoundException("Hoạt động không tồn tại.");
         }
         else
@@ -39,10 +40,10 @@ public class GetActivityByIdQueryHandler(
                 if (!allowedOrgs.Contains(activity.OrganizationId))
                     throw new KeyNotFoundException("Bạn không thể xem hoạt động ngoài tổ chức của mình quản lý.");
             }
-            else if (roles.Contains("VOLUNTEER"))
+            else if (roles.Contains("VOLUNTEER") || roles.Contains("STAFF"))
             {
-                if (activity.Status == "DRAFT")
-                    throw new KeyNotFoundException("Bạn không thể xem hoạt động đang ở trạng thái nháp.");
+                if (isUnpublished)
+                    throw new KeyNotFoundException("Hoạt động này chưa được công bố.");
             }
             else
             {
