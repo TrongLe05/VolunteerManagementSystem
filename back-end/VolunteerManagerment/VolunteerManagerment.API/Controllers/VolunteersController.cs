@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Features.Volunteers.Commands.CreateVolunteer;
 using VolunteerManagerment.Application.Features.Volunteers.Commands.DeleteVolunteer;
 using VolunteerManagerment.Application.Features.Volunteers.Commands.GrantManualCredit;
@@ -42,7 +43,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> GetVolunteers([FromQuery] GetVolunteersQuery query, CancellationToken cancellationToken)
         {
             var result = await sender.Send(query, cancellationToken);
@@ -50,7 +51,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> GetVolunteerById([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new GetVolunteerByIdQuery(id), cancellationToken);
@@ -58,7 +59,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> CreateVolunteer([FromBody] CreateVolunteerCommand command, CancellationToken cancellationToken)
         {
             var result = await sender.Send(command, cancellationToken);
@@ -66,7 +67,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> UpdateVolunteer([FromRoute] Guid id, [FromBody] UpdateVolunteerCommand command, CancellationToken cancellationToken)
         {
             if (id != command.Id)
@@ -78,7 +79,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> DeleteVolunteer([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new DeleteVolunteerCommand(id), cancellationToken);
@@ -86,7 +87,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpGet("{id}/credits")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> GetVolunteerCredits([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new GetVolunteerCreditHistoryQuery(id), cancellationToken);
@@ -94,7 +95,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpPost("{id}/credits/manual-grant")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> GrantManualCredit([FromRoute] Guid id, [FromBody] GrantManualCreditCommand command, CancellationToken cancellationToken)
         {
             if (id != command.VolunteerId)
@@ -106,7 +107,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpPost("import")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> ImportVolunteersFromExcel(IFormFile file, [FromForm] Guid organizationId, CancellationToken cancellationToken)
         {

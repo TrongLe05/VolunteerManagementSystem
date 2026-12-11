@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Features.Dashboard.Queries.GetDashboardPendingApprovals;
 using VolunteerManagerment.Application.Features.Dashboard.Queries.GetDashboardSchedule;
 using VolunteerManagerment.Application.Features.Dashboard.Queries.GetDashboardSummary;
@@ -10,7 +11,7 @@ namespace VolunteerManagerment.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public class DashboardController(ISender sender) : ControllerBase
     {
         [HttpGet("summary")]

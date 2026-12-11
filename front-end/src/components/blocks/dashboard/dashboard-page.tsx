@@ -13,6 +13,7 @@ import {
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -48,6 +49,7 @@ export interface DashboardPendingItem {
   title: string;
   subtitle?: string;
   statusBadge?: string;
+  statusTone?: "warning" | "info" | "success" | "destructive" | "secondary";
   actionLabel?: string;
   onAction?: () => void;
 }
@@ -477,9 +479,12 @@ export function DashboardPage({
                           {item.title}
                         </span>
                         {item.statusBadge && (
-                          <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 shrink-0">
+                          <Badge
+                            variant={item.statusTone ?? "info"}
+                            className="text-[10px] px-1.5 py-0 shrink-0"
+                          >
                             {item.statusBadge}
-                          </span>
+                          </Badge>
                         )}
                       </div>
                       {item.subtitle && (

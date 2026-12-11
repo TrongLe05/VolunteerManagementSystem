@@ -6,6 +6,7 @@ using Serilog;
 using Serilog.Events;
 using System.Security.Claims;
 using System.Text;
+using VolunteerManagerment.API.Authorization;
 using VolunteerManagerment.API.Hubs;
 using VolunteerManagerment.API.Middlewares;
 using VolunteerManagerment.API.Services;
@@ -95,6 +96,7 @@ try
         };
     });
 
+    builder.Services.AddAppAuthorization();
     builder.Services.AddControllers();
     builder.Services.AddOpenApi(options =>
     {

@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Features.Auth.Commands.ChangePassword;
 using VolunteerManagerment.Application.Features.Auth.Commands.ForgotPassword;
 using VolunteerManagerment.Application.Features.Auth.Commands.GoogleLogin;
@@ -62,7 +63,7 @@ public class AuthController(ISender sender) : ControllerBase
     }
 
     [HttpGet("me/staff-profile")]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
+    [Authorize(Policy = AuthPolicies.RequireStaffOrAdmin)]
     public async Task<IActionResult> GetMyStaffProfile(CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetMyStaffProfileQuery(), cancellationToken);
@@ -70,7 +71,7 @@ public class AuthController(ISender sender) : ControllerBase
     }
 
     [HttpPut("me/staff-profile")]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
+    [Authorize(Policy = AuthPolicies.RequireStaffOrAdmin)]
     public async Task<IActionResult> UpdateMyStaffProfile([FromBody] UpdateMyStaffProfileCommand command, CancellationToken cancellationToken)
     {
         var result = await sender.Send(command, cancellationToken);

@@ -24,8 +24,9 @@ public sealed class GetDashboardPendingApprovalsQueryHandler(
 
         var roles = user.UserRoles.Select(ur => ur.Role.Code).ToList();
 
+        var isSuperAdmin = roles.Contains("SUPER_ADMIN");
         List<Guid>? allowedOrgIds = null;
-        if (roles.Contains("SUPER_ADMIN"))
+        if (isSuperAdmin)
         {
             allowedOrgIds = null;
         }
@@ -44,12 +45,17 @@ public sealed class GetDashboardPendingApprovalsQueryHandler(
 
         var activitiesQuery = context.Activities
             .AsNoTracking()
-            .Where(a => a.Status == "OPEN" || a.Status == "ONGOING");
+            .Where(a =>
+                a.Status == "PENDING_APPROVAL" ||
+                a.Status == "OPEN" ||
+                a.Status == "ONGOING");
 
         if (allowedOrgIds != null)
         {
-            activitiesQuery = activitiesQuery
-                .Where(a => allowedOrgIds.Contains(a.OrganizationId));
+            activitiesQuery = activitiesQuery.Where(a =>
+                allowedOrgIds.Contains(a.OrganizationId) &&
+                // Đối với hoạt động chờ phê duyệt, chỉ hiển thị cho cấp trên (đơn vị cha), không hiển thị cho chính đơn vị trình duyệt
+                (a.Status != "PENDING_APPROVAL" || a.OrganizationId != user.OrganizationId));
         }
 
         var items = await activitiesQuery
@@ -65,9 +71,10 @@ public sealed class GetDashboardPendingApprovalsQueryHandler(
                 ApprovedCount = a.Registrations.Count(r => r.Status == "APPROVED"),
                 a.Capacity
             })
-            // Chỉ lấy các hoạt động đang thực sự có đơn chờ duyệt (hoặc sắp xếp ưu tiên có đơn chờ duyệt lên đầu)
-            .Where(x => x.PendingCount > 0)
-            .OrderByDescending(x => x.PendingCount)
+            // Lấy cả hoạt động đang chờ cấp trên phê duyệt (PENDING_APPROVAL) lẫn hoạt động đang mở có đơn ĐK chờ duyệt
+            .Where(x => x.Status == "PENDING_APPROVAL" || x.PendingCount > 0)
+            .OrderByDescending(x => x.Status == "PENDING_APPROVAL")
+            .ThenByDescending(x => x.PendingCount)
             .ThenBy(x => x.StartTime)
             .Take(limit)
             .ToListAsync(cancellationToken);

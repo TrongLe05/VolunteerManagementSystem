@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Common.Interfaces;
 
 namespace VolunteerManagerment.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public class PlacesController(ILocationFindingService locationFindingService) : ControllerBase
     {
         /// <summary>

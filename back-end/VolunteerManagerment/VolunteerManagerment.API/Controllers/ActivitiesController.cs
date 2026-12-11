@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Features.Activities.Commands.AssignActivityCoordinator;
 using VolunteerManagerment.Application.Features.Activities.Commands.CancelActivityRegistration;
 using VolunteerManagerment.Application.Features.Activities.Commands.CreateActivity;
@@ -26,7 +27,7 @@ namespace VolunteerManagerment.API.Controllers
     public class ActivitiesController(ISender sender) : ControllerBase
     {
         [HttpPost]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> CreateActivity([FromBody] CreateActivityCommand command, CancellationToken cancellationToken)
         {
             var activityId = await sender.Send(command, cancellationToken);
@@ -34,7 +35,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpGet("manage")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN,STAFF")]
+        [Authorize(Policy = AuthPolicies.RequireStaffOrAdmin)]
         public async Task<IActionResult> GetAdminActivities([FromQuery] GetAdminActivitiesQuery query, CancellationToken cancellationToken)
         {
             var activities = await sender.Send(query, cancellationToken);
@@ -58,7 +59,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> UpdateActivity([FromRoute] Guid id, [FromBody] UpdateActivityCommand command, CancellationToken cancellationToken)
         {
             if (id != command.Id)
@@ -68,7 +69,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> DeleteActivity([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new DeleteActivityCommand(id), cancellationToken);
@@ -79,7 +80,7 @@ namespace VolunteerManagerment.API.Controllers
         /// Cán bộ trình duyệt hoạt động (DRAFT / REJECTED -> PENDING_APPROVAL)
         /// </summary>
         [HttpPost("{id}/submit")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> SubmitForApproval([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new SubmitActivityForApprovalCommand(id), cancellationToken);
@@ -90,7 +91,7 @@ namespace VolunteerManagerment.API.Controllers
         /// Cấp trên (SUPER_ADMIN hoặc đơn vị cha) phê duyệt hoặc từ chối hoạt động
         /// </summary>
         [HttpPost("{id}/review")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> ReviewActivity([FromRoute] Guid id, [FromBody] ReviewActivityCommand command, CancellationToken cancellationToken)
         {
             var status = await sender.Send(command with { ActivityId = id }, cancellationToken);
@@ -101,7 +102,7 @@ namespace VolunteerManagerment.API.Controllers
         /// Đơn vị chủ quản công bố hoạt động đã được phê duyệt (APPROVED -> OPEN/ONGOING)
         /// </summary>
         [HttpPost("{id}/publish")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> PublishActivity([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var status = await sender.Send(new PublishActivityCommand(id), cancellationToken);
@@ -112,7 +113,7 @@ namespace VolunteerManagerment.API.Controllers
         /// Xem danh sách cán bộ / tình nguyện viên được ủy quyền điểm danh cho hoạt động
         /// </summary>
         [HttpGet("{id}/coordinators")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> GetCoordinators([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new GetActivityCoordinatorsQuery(id), cancellationToken);
@@ -123,7 +124,7 @@ namespace VolunteerManagerment.API.Controllers
         /// Ủy quyền điểm danh cho 1 tài khoản (theo UserId hoặc Email)
         /// </summary>
         [HttpPost("{id}/coordinators")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> AssignCoordinator([FromRoute] Guid id, [FromBody] AssignActivityCoordinatorCommand command, CancellationToken cancellationToken)
         {
             var result = await sender.Send(command with { ActivityId = id }, cancellationToken);
@@ -134,7 +135,7 @@ namespace VolunteerManagerment.API.Controllers
         /// Thu hồi quyền phụ trách điểm danh của 1 tài khoản
         /// </summary>
         [HttpDelete("{id}/coordinators/{userId}")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> RemoveCoordinator([FromRoute] Guid id, [FromRoute] Guid userId, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new RemoveActivityCoordinatorCommand(id, userId), cancellationToken);
@@ -142,7 +143,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpPost("{id}/register")]
-        [Authorize(Roles = "VOLUNTEER")]
+        [Authorize(Policy = AuthPolicies.RequireVolunteer)]
         public async Task<IActionResult> RegisterActivity([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new RegisterActivityCommand(id), cancellationToken);
@@ -150,7 +151,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpPut("{id}/cancel-registration")]
-        [Authorize(Roles = "VOLUNTEER")]
+        [Authorize(Policy = AuthPolicies.RequireVolunteer)]
         public async Task<IActionResult> CancelActivityRegistration([FromRoute] Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new CancelActivityRegistrationCommand(id), cancellationToken);
@@ -158,7 +159,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpPut("{id}/registrations/{registrationId}/status")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> ReviewActivityRegistration([FromRoute] Guid id, [FromRoute] Guid registrationId, [FromBody] ReviewActivityRegistrationCommand command, CancellationToken cancellationToken)
         {
             if (id != command.ActivityId || registrationId != command.RegistrationId)
@@ -168,7 +169,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpGet("{id}/registrations")]
-        [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
         public async Task<IActionResult> GetActivityRegistrations(
             [FromRoute] Guid id,
             [FromQuery] string? searchTerm,
@@ -183,7 +184,7 @@ namespace VolunteerManagerment.API.Controllers
         }
 
         [HttpGet("my-registrations")]
-        [Authorize(Roles = "VOLUNTEER")]
+        [Authorize(Policy = AuthPolicies.RequireVolunteer)]
         public async Task<IActionResult> GetMyActivityRegistrations(
             [FromQuery] GetMyActivityRegistrationsQuery query,
             CancellationToken cancellationToken = default)

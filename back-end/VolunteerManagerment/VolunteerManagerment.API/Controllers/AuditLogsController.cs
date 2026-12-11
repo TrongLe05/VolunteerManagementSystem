@@ -1,13 +1,14 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Features.AuditLogs.Queries.GetAuditLogs;
 
 namespace VolunteerManagerment.API.Controllers;
 
 [Route("api/audit-logs")]
 [ApiController]
-[Authorize(Roles = "SUPER_ADMIN")]
+[Authorize(Policy = AuthPolicies.RequireSuperAdmin)]
 public class AuditLogsController(ISender sender) : ControllerBase
 {
     /// <summary>

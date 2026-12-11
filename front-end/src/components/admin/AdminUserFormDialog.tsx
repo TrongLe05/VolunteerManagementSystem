@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Combobox,
   ComboboxContent,
@@ -273,21 +274,23 @@ export function AdminUserFormDialog({
             <div className="space-y-1.5">
               <Label>Trạng thái tài khoản</Label>
               <div className="pt-1.5">
-                <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-                  <input
-                    type="checkbox"
+                <div className="flex items-center gap-2.5">
+                  <Switch
+                    id="user-active-switch"
                     checked={isActive}
-                    onChange={(e) => setIsActive(e.target.checked)}
-                    className="size-4 rounded border-border-strong accent-primary"
+                    onCheckedChange={setIsActive}
                   />
-                  <span>
+                  <Label
+                    htmlFor="user-active-switch"
+                    className="cursor-pointer text-sm font-medium"
+                  >
                     {isActive ? (
-                      <span className="text-success font-semibold">Đang hoạt động (Kích hoạt)</span>
+                      <span className="text-success font-semibold">Đang hoạt động</span>
                     ) : (
-                      <span className="text-destructive font-semibold">Đã bị khóa (Vô hiệu hóa)</span>
+                      <span className="text-destructive font-semibold">Đã bị khóa</span>
                     )}
-                  </span>
-                </label>
+                  </Label>
+                </div>
               </div>
             </div>
           </div>

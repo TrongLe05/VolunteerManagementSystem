@@ -244,22 +244,35 @@ export function AdminOverviewPage() {
     [trends],
   );
 
-  // 3. Hoạt động có đơn chờ duyệt thật từ /api/dashboard/pending-approvals
+  // 3. Hoạt động chờ phê duyệt & hoạt động có đơn ĐK chờ duyệt từ /api/dashboard/pending-approvals
   const pending = useMemo(
     () => ({
-      subtitle: "Xét duyệt nhanh danh sách sinh viên đăng ký tham gia",
+      subtitle: "Phê duyệt hoạt động trình duyệt và đơn đăng ký tình nguyện viên",
       emptyTitle: "Không có hoạt động cần duyệt:",
       emptyHint:
-        "Tất cả yêu cầu đăng ký tham gia tình nguyện đã được xử lý xong.",
-      items: pendingItems.map((item) => ({
-        id: item.activityId,
-        title: item.activityName,
-        subtitle: `${item.organizationName} • Khởi hành: ${formatDateTimeVN(item.startTime)}`,
-        statusBadge: `${item.pendingRegistrationCount} chờ duyệt`,
-        actionLabel: "Duyệt ĐK",
-        onAction: () =>
-          setReviewActivity({ id: item.activityId, name: item.activityName }),
-      })),
+        "Tất cả hoạt động trình duyệt và yêu cầu đăng ký tham gia tình nguyện đã được xử lý xong.",
+      items: pendingItems.map((item) => {
+        const isActivityApproval = item.status === "PENDING_APPROVAL";
+        return {
+          id: item.activityId,
+          title: item.activityName,
+          subtitle: `${item.organizationName} • Khởi hành: ${formatDateTimeVN(item.startTime)}`,
+          statusBadge: isActivityApproval
+            ? "Chờ phê duyệt"
+            : `${item.pendingRegistrationCount} ĐK chờ duyệt`,
+          statusTone: (isActivityApproval ? "warning" : "info") as
+            | "warning"
+            | "info",
+          actionLabel: isActivityApproval ? "Phê duyệt" : "Duyệt ĐK",
+          onAction: () =>
+            isActivityApproval
+              ? navigate(`/admin/activities/${item.activityId}`)
+              : setReviewActivity({
+                  id: item.activityId,
+                  name: item.activityName,
+                }),
+        };
+      }),
       onViewAll: () => navigate("/admin/activities"),
     }),
     [pendingItems, navigate],

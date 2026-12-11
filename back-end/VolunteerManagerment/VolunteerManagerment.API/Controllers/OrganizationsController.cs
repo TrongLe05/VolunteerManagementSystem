@@ -1,8 +1,10 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Features.Organizations.Commands.CreateOrganization;
 using VolunteerManagerment.Application.Features.Organizations.Commands.DeleteOrganization;
+using VolunteerManagerment.Application.Features.Organizations.Commands.ToggleOrganizationStatus;
 using VolunteerManagerment.Application.Features.Organizations.Commands.UpdateOrganization;
 using VolunteerManagerment.Application.Features.Organizations.Queries.GetOrganizationById;
 using VolunteerManagerment.Application.Features.Organizations.Queries.GetOrganizations;
@@ -22,7 +24,7 @@ public class OrganizationsController(ISender sender) : ControllerBase
     }
 
     [HttpGet("{id}")]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public async Task<IActionResult> GetOrganizationById([FromRoute] Guid id, CancellationToken cancellationToken)
     {
         var organization = await sender.Send(new GetOrganizationByIdQuery(id), cancellationToken);
@@ -30,7 +32,7 @@ public class OrganizationsController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public async Task<IActionResult> CreateOrganization([FromBody] CreateOrganizationCommand command, CancellationToken cancellationToken)
     {
         var result = await sender.Send(command, cancellationToken);
@@ -38,7 +40,7 @@ public class OrganizationsController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public async Task<IActionResult> UpdateOrganization([FromRoute] Guid id, [FromBody] UpdateOrganizationCommand command, CancellationToken cancellationToken)
     {
         if (id != command.Id)
@@ -48,11 +50,24 @@ public class OrganizationsController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
+    [HttpPatch("{id}/status")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
+    public async Task<IActionResult> ToggleOrganizationStatus(
+        [FromRoute] Guid id,
+        [FromBody] ToggleOrganizationStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new ToggleOrganizationStatusCommand(id, request.IsActive), cancellationToken);
+        return Ok(result);
+    }
+
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public async Task<IActionResult> DeleteOrganization([FromRoute] Guid id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new DeleteOrganizationCommand(id), cancellationToken);
         return Ok(result);
     }
 }
+
+public record ToggleOrganizationStatusRequest(bool IsActive);

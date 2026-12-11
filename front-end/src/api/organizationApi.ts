@@ -41,6 +41,14 @@ export const organizationApi = {
     return response.data;
   },
 
+  toggleStatus: async (id: string, isActive: boolean): Promise<boolean> => {
+    const response = await axiosClient.patch<boolean>(
+      `/organizations/${id}/status`,
+      { isActive },
+    );
+    return response.data;
+  },
+
   remove: async (id: string): Promise<boolean> => {
     const response = await axiosClient.delete<boolean>(`/organizations/${id}`);
     return response.data;

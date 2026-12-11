@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Features.Users.Commands.AdminResetPassword;
 using VolunteerManagerment.Application.Features.Users.Commands.CreateUser;
 using VolunteerManagerment.Application.Features.Users.Commands.ToggleUserStatus;
@@ -13,7 +14,7 @@ namespace VolunteerManagerment.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+[Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
 public class UsersController(ISender sender) : ControllerBase
 {
     [HttpGet]

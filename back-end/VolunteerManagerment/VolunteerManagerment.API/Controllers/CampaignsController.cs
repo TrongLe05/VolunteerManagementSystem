@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VolunteerManagerment.Application.Common.Authorization;
 using VolunteerManagerment.Application.Features.Campaigns.Commands.CreateCampaign;
 using VolunteerManagerment.Application.Features.Campaigns.Commands.DeleteCampaign;
 using VolunteerManagerment.Application.Features.Campaigns.Commands.UpdateCampaign;
@@ -15,7 +16,7 @@ namespace VolunteerManagerment.API.Controllers;
 public class CampaignsController(ISender sender) : ControllerBase
 {
     [HttpPost]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public async Task<IActionResult> CreateCampaign([FromBody] CreateCampaignCommand command, CancellationToken cancellationToken)
     {
         var campaignId = await sender.Send(command, cancellationToken);
@@ -39,7 +40,7 @@ public class CampaignsController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public async Task<IActionResult> UpdateCampaign([FromRoute] Guid id, [FromBody] UpdateCampaignCommand command, CancellationToken cancellationToken)
     {
         if (id != command.Id)
@@ -50,7 +51,7 @@ public class CampaignsController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SUPER_ADMIN,ORGANIZATION_ADMIN")]
+    [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
     public async Task<IActionResult> DeleteCampaign([FromRoute] Guid id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new DeleteCampaignCommand(id), cancellationToken);
