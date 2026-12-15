@@ -82,11 +82,19 @@ export function ActivityPostCard({
   const primaryLocation = activity.locations?.[0];
   const coverImage = getActivityCoverImage(activity);
 
+  const isWalkIn = activity.requiresRegistration === false;
   const isStarted = new Date() >= new Date(activity.startTime);
+  const isDeadlinePassed = Boolean(
+    !isWalkIn &&
+      activity.registrationDeadline &&
+      new Date() > new Date(activity.registrationDeadline),
+  );
 
   const canRegister =
+    !isWalkIn &&
     (activity.status === "OPEN" || activity.status === "PUBLISHED") &&
     !isStarted &&
+    !isDeadlinePassed &&
     (!registrationStatus || registrationStatus === "CANCELLED");
 
   const canCancel =
@@ -273,6 +281,16 @@ export function ActivityPostCard({
                   <p className="text-[11px] text-muted-foreground truncate">
                     đến {formatDateTimeVN(activity.endTime)}
                   </p>
+                  {!isWalkIn && activity.registrationDeadline && (
+                    <p
+                      className={`mt-0.5 text-[11px] font-medium truncate ${
+                        isDeadlinePassed ? "text-destructive" : "text-warning"
+                      }`}
+                    >
+                      Hạn ĐK: {formatDateTimeVN(activity.registrationDeadline)}
+                      {isDeadlinePassed ? " (Hết hạn)" : ""}
+                    </p>
+                  )}
                 </div>
               </div>
 

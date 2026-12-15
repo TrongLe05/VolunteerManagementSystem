@@ -820,6 +820,21 @@ export function AdminActivityDetailPage() {
                         </div>
                       </div>
 
+                      {activity.requiresRegistration !== false &&
+                        activity.registrationDeadline && (
+                          <div className="space-y-1">
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                              Hạn chót đăng ký
+                            </div>
+                            <div className="flex items-center gap-1.5 text-sm font-medium text-foreground tabular-nums">
+                              <Clock className="size-3.5 shrink-0 text-warning" />
+                              <span>
+                                {formatDateTimeVN(activity.registrationDeadline)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
                       <div className="space-y-1">
                         <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                           Đăng ký tham gia

@@ -313,7 +313,8 @@ public class ControllersEndToEndIntegrationTests : IDisposable
             DateTimeOffset.UtcNow.AddDays(2).AddHours(4),
             50,
             0.5m,
-            [new CreateActivityLocationRequest("Sân trường DTHU", "783 Phạm Hữu Lầu", 10.4602m, 105.6425m, 150m)]);
+            [new CreateActivityLocationRequest("Sân trường DTHU", "783 Phạm Hữu Lầu", 10.4602m, 105.6425m, 150m)],
+            RegistrationDeadline: DateTimeOffset.UtcNow.AddDays(1));
 
         var createAction = await controller.CreateActivity(createCmd, CancellationToken.None);
         var createdResult = createAction.Should().BeOfType<CreatedAtActionResult>().Subject;

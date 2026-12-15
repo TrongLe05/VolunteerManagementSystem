@@ -12,6 +12,7 @@ public class Activity : BaseEntity, IAuditableEntity
     public string? Description { get; set; }
     public DateTimeOffset StartTime { get; set; }
     public DateTimeOffset EndTime { get; set; }
+    public DateTimeOffset? RegistrationDeadline { get; set; }
     public int? Capacity { get; set; }
     public decimal CreditDays { get; set; }
     public bool RequiresRegistration { get; set; } = true;
@@ -44,6 +45,9 @@ public class Activity : BaseEntity, IAuditableEntity
 
         if (Status != "OPEN")
             throw new DomainException("Hoạt động hiện không mở đăng ký.");
+
+        if (RegistrationDeadline.HasValue && currentTime > RegistrationDeadline.Value)
+            throw new DomainException("Đã hết hạn đăng ký hoạt động này.");
 
         if (currentTime > EndTime)
             throw new DomainException("Hoạt động đã kết thúc, không thể đăng ký.");

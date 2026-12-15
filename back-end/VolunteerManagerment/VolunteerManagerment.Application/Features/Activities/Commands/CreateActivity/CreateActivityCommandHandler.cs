@@ -56,21 +56,46 @@ public class CreateActivityCommandHandler(
             throw new UnauthorizedAccessException("Bạn không có quyền tạo hoạt động.");
         }
 
+        var now = DateTimeOffset.UtcNow;
+        var todayVn = DateOnly.FromDateTime(now.ToOffset(VietnamOffset).DateTime);
+        var actStartDate = DateOnly.FromDateTime(request.StartTime.ToOffset(VietnamOffset).DateTime);
+        var actEndDate = DateOnly.FromDateTime(request.EndTime.ToOffset(VietnamOffset).DateTime);
+
+        if (actStartDate < todayVn)
+            throw new InvalidOperationException("Ngày bắt đầu hoạt động phải lớn hơn hoặc bằng ngày hiện tại.");
+
+        if (request.EndTime <= request.StartTime)
+            throw new InvalidOperationException("Thời gian kết thúc phải lớn hơn thời gian bắt đầu.");
+
+        DateTimeOffset? registrationDeadlineUtc = null;
+        if (request.RequiresRegistration)
+        {
+            if (!request.RegistrationDeadline.HasValue)
+                throw new InvalidOperationException("Vui lòng chọn hạn chót đăng ký cho hoạt động có yêu cầu đăng ký.");
+
+            var deadlineUtc = request.RegistrationDeadline.Value.ToUniversalTime();
+            if (deadlineUtc <= now)
+                throw new InvalidOperationException("Hạn chót đăng ký phải lớn hơn thời điểm hiện tại.");
+
+            if (deadlineUtc > request.StartTime.ToUniversalTime())
+                throw new InvalidOperationException("Hạn chót đăng ký phải nhỏ hơn hoặc bằng thời gian bắt đầu hoạt động.");
+
+            registrationDeadlineUtc = deadlineUtc;
+        }
+
         if (campaign is not null)
         {
             if (campaign.Status is "COMPLETED" or "CANCELLED")
                 throw new InvalidOperationException("Không thể thêm hoạt động vào chiến dịch đã kết thúc hoặc đã bị hủy.");
 
-            var actStartDate = DateOnly.FromDateTime(request.StartTime.ToOffset(VietnamOffset).DateTime);
-            var actEndDate = DateOnly.FromDateTime(request.EndTime.ToOffset(VietnamOffset).DateTime);
             if (actStartDate < campaign.StartDate || actEndDate > campaign.EndDate)
                 throw new InvalidOperationException($"Thời gian hoạt động phải nằm trong khoảng thời gian của chiến dịch ({campaign.StartDate:dd/MM/yyyy} - {campaign.EndDate:dd/MM/yyyy}).");
         }
 
         var isSuperAdmin = roles.Contains("SUPER_ADMIN");
-        var now = DateTimeOffset.UtcNow;
 
-        // SUPER_ADMIN tạo hoạt động được mở ngay (OPEN); ORGANIZATION_ADMIN tạo ở trạng thái DRAFT để trình cấp trên phê duyệt
+        // SUPER_ADMIN tạo hoạt động ở trạng thái APPROVED (đã duyệt sẵn, chưa công bố ra trang chủ — cần bấm "Công bố" để mở đăng ký);
+        // ORGANIZATION_ADMIN tạo ở trạng thái DRAFT để trình cấp trên phê duyệt.
         var newActivity = new Activity
         {
             Id = Guid.NewGuid(),
@@ -80,10 +105,11 @@ public class CreateActivityCommandHandler(
             Description = request.Description?.Trim(),
             StartTime = request.StartTime.ToUniversalTime(),
             EndTime = request.EndTime.ToUniversalTime(),
+            RegistrationDeadline = registrationDeadlineUtc,
             Capacity = request.Capacity,
             CreditDays = request.CreditDays,
             RequiresRegistration = request.RequiresRegistration,
-            Status = isSuperAdmin ? "OPEN" : "DRAFT",
+            Status = isSuperAdmin ? "APPROVED" : "DRAFT",
             ApprovedBy = isSuperAdmin ? userId : null,
             ApprovedAt = isSuperAdmin ? now : null,
             CreatedBy = userId,

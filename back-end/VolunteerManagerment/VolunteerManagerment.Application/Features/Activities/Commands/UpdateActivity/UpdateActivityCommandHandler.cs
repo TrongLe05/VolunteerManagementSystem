@@ -42,33 +42,63 @@ public class UpdateActivityCommandHandler(
             throw new UnauthorizedAccessException("Người dùng hiện tại không có quyền chỉnh sửa hoạt động này.");
         }
 
+        var now = DateTimeOffset.UtcNow;
+        var todayVn = DateOnly.FromDateTime(now.ToOffset(VietnamOffset).DateTime);
+        var actStartDate = DateOnly.FromDateTime(request.StartTime.ToOffset(VietnamOffset).DateTime);
+        var actEndDate = DateOnly.FromDateTime(request.EndTime.ToOffset(VietnamOffset).DateTime);
+
+        if (request.EndTime <= request.StartTime)
+            throw new InvalidOperationException("Thời gian kết thúc phải lớn hơn thời gian bắt đầu.");
+
+        var newStartTimeUtc = request.StartTime.ToUniversalTime();
+        var isStartTimeChanged = Math.Abs((newStartTimeUtc - activity.StartTime).TotalSeconds) >= 1;
+        var isNotStartedYet = activity.Status is "DRAFT" or "PENDING_APPROVAL" or "REJECTED" or "APPROVED" or "OPEN";
+
+        if ((isStartTimeChanged || isNotStartedYet) && actStartDate < todayVn)
+            throw new InvalidOperationException("Ngày bắt đầu hoạt động phải lớn hơn hoặc bằng ngày hiện tại.");
+
+        var effectiveRequiresRegistration = request.RequiresRegistration ?? activity.RequiresRegistration;
+        DateTimeOffset? updatedDeadlineUtc = null;
+        if (effectiveRequiresRegistration)
+        {
+            var effectiveDeadline = request.RegistrationDeadline ?? activity.RegistrationDeadline;
+            if (!effectiveDeadline.HasValue)
+                throw new InvalidOperationException("Vui lòng chọn hạn chót đăng ký cho hoạt động có yêu cầu đăng ký.");
+
+            var candidateDeadlineUtc = effectiveDeadline.Value.ToUniversalTime();
+            if (candidateDeadlineUtc > newStartTimeUtc)
+                throw new InvalidOperationException("Hạn chót đăng ký phải nhỏ hơn hoặc bằng thời gian bắt đầu hoạt động.");
+
+            var isDeadlineChanged = !activity.RegistrationDeadline.HasValue
+                || Math.Abs((candidateDeadlineUtc - activity.RegistrationDeadline.Value).TotalSeconds) >= 1;
+            var isSwitchingToRequired = !activity.RequiresRegistration && effectiveRequiresRegistration;
+
+            if ((isDeadlineChanged || isSwitchingToRequired) && candidateDeadlineUtc <= now)
+                throw new InvalidOperationException("Hạn chót đăng ký phải lớn hơn thời điểm hiện tại.");
+
+            updatedDeadlineUtc = candidateDeadlineUtc;
+        }
+
         if (activity.Campaign is not null)
         {
-            var actStartDate = DateOnly.FromDateTime(request.StartTime.ToOffset(VietnamOffset).DateTime);
-            var actEndDate = DateOnly.FromDateTime(request.EndTime.ToOffset(VietnamOffset).DateTime);
-
             if (actStartDate < activity.Campaign.StartDate || actEndDate > activity.Campaign.EndDate)
                 throw new InvalidOperationException($"Thời gian hoạt động phải nằm trong khoảng thời gian của chiến dịch ({activity.Campaign.StartDate:dd/MM/yyyy} - {activity.Campaign.EndDate:dd/MM/yyyy}).");
         }
 
         activity.Name = request.Name.Trim();
         activity.Description = request.Description?.Trim();
-        activity.StartTime = request.StartTime.ToUniversalTime();
+        activity.StartTime = newStartTimeUtc;
         activity.EndTime = request.EndTime.ToUniversalTime();
+        activity.RegistrationDeadline = updatedDeadlineUtc;
         activity.Capacity = request.Capacity;
         activity.CreditDays = request.CreditDays;
-        if (request.RequiresRegistration.HasValue)
-        {
-            activity.RequiresRegistration = request.RequiresRegistration.Value;
-        }
+        activity.RequiresRegistration = effectiveRequiresRegistration;
 
         var isSuperAdmin = roles.Contains("SUPER_ADMIN");
         if (!isSuperAdmin && activity.Status == "PENDING_APPROVAL")
         {
             throw new InvalidOperationException("Hoạt động đang chờ phê duyệt, không thể chỉnh sửa cho đến khi cấp trên xử lý.");
         }
-
-        var now = DateTimeOffset.UtcNow;
 
         // Cán bộ đơn vị (ORGANIZATION_ADMIN) không được tự xuất bản hoạt động đang ở DRAFT / REJECTED / APPROVED
         if (!isSuperAdmin && activity.Status is "DRAFT" or "REJECTED" or "APPROVED")

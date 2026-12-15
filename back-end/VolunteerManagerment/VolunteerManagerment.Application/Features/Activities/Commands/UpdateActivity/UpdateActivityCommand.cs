@@ -12,7 +12,8 @@ public record UpdateActivityCommand(
     decimal CreditDays,
     string? Status = null,
     List<UpdateActivityLocationRequest>? Locations = null,
-    bool? RequiresRegistration = null
+    bool? RequiresRegistration = null,
+    DateTimeOffset? RegistrationDeadline = null
 ) : IRequest<bool>;
 
 public record UpdateActivityLocationRequest(

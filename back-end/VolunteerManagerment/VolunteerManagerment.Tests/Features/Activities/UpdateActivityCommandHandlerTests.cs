@@ -62,6 +62,7 @@ public class UpdateActivityCommandHandlerTests
             Name = "Hoạt động bảo vệ môi trường",
             StartTime = DateTimeOffset.UtcNow.AddHours(2),
             EndTime = DateTimeOffset.UtcNow.AddHours(4),
+            RequiresRegistration = false,
             Status = "OPEN",
             CreatedBy = user.Id,
             Creator = user
@@ -145,6 +146,7 @@ public class UpdateActivityCommandHandlerTests
             Name = "Hoạt động",
             StartTime = DateTimeOffset.UtcNow.AddHours(-3),
             EndTime = DateTimeOffset.UtcNow.AddHours(1),
+            RequiresRegistration = false,
             Status = "ONGOING",
             CreatedBy = user.Id,
             Creator = user
@@ -190,5 +192,70 @@ public class UpdateActivityCommandHandlerTests
 
         result.Should().BeTrue();
         activity.Status.Should().Be("COMPLETED");
+    }
+
+    [Fact]
+    public async Task UpdateActivity_WhenChangingStartDateToPast_ShouldThrowInvalidOperationException()
+    {
+        var org = new Organization { Id = Guid.NewGuid(), Code = "ORG3", Name = "Org 3", IsActive = true };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            OrganizationId = org.Id,
+            Organization = org,
+            Username = "admin3",
+            UserRoles = new List<UserRole> { new() { Role = new Role { Code = "SUPER_ADMIN" } } }
+        };
+
+        var activity = new Activity
+        {
+            Id = Guid.NewGuid(),
+            OrganizationId = org.Id,
+            Organization = org,
+            Name = "Hoạt động sắp diễn ra",
+            StartTime = DateTimeOffset.UtcNow.AddDays(3),
+            EndTime = DateTimeOffset.UtcNow.AddDays(3).AddHours(3),
+            RegistrationDeadline = DateTimeOffset.UtcNow.AddDays(2),
+            RequiresRegistration = true,
+            Status = "OPEN",
+            CreatedBy = user.Id,
+            Creator = user
+        };
+
+        await using var db = CreateInMemoryDbContext();
+        db.Organizations.Add(org);
+        db.Users.Add(user);
+        db.Activities.Add(activity);
+        await db.SaveChangesAsync();
+
+        _currentUserServiceMock.Setup(s => s.UserId).Returns(user.Id);
+        _userRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(user.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
+
+        var handler = new UpdateActivityCommandHandler(
+            db,
+            _currentUserServiceMock.Object,
+            _userRepositoryMock.Object,
+            new ActivityRepository(db),
+            _organizationRepositoryMock.Object,
+            new UnitOfWork(db)
+        );
+
+        var command = new UpdateActivityCommand(
+            activity.Id,
+            "Hoạt động dời về quá khứ",
+            null,
+            DateTimeOffset.UtcNow.AddDays(-2),
+            DateTimeOffset.UtcNow.AddDays(-1),
+            50,
+            1.0m,
+            "OPEN",
+            new List<UpdateActivityLocationRequest>(),
+            RequiresRegistration: false
+        );
+
+        var act = () => handler.Handle(command, CancellationToken.None);
+        await act.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("*Ngày bắt đầu hoạt động phải lớn hơn hoặc bằng ngày hiện tại*");
     }
 }

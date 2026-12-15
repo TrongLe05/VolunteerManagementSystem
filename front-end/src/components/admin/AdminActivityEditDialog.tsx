@@ -42,6 +42,13 @@ interface AdminActivityEditDialogProps {
   onUpdated: () => void;
 }
 
+function getLocalDateString(date: Date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function AdminActivityEditDialog({
   activity,
   open,
@@ -52,6 +59,9 @@ export function AdminActivityEditDialog({
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+  const [registrationDeadline, setRegistrationDeadline] = useState<
+    Date | undefined
+  >(undefined);
   const [capacity, setCapacity] = useState("50");
   const [creditDays, setCreditDays] = useState("1");
   const [status, setStatus] = useState("OPEN");
@@ -65,6 +75,11 @@ export function AdminActivityEditDialog({
     setDescription(activity.description || "");
     setStartDate(new Date(activity.startTime));
     setEndDate(new Date(activity.endTime));
+    setRegistrationDeadline(
+      activity.registrationDeadline
+        ? new Date(activity.registrationDeadline)
+        : undefined,
+    );
     setCapacity(activity.capacity ? String(activity.capacity) : "");
     setCreditDays(String(activity.creditDays));
     setStatus(activity.status?.toUpperCase() || "OPEN");
@@ -101,9 +116,54 @@ export function AdminActivityEditDialog({
       toast.error("Vui lòng chọn thời gian bắt đầu và kết thúc.");
       return;
     }
+    const now = new Date();
+    const isStartTimeChanged =
+      Math.abs(startDate.getTime() - new Date(activity.startTime).getTime()) >=
+      1000;
+    const isNotStartedYet = [
+      "DRAFT",
+      "PENDING_APPROVAL",
+      "REJECTED",
+      "APPROVED",
+      "OPEN",
+    ].includes((activity.status || "").toUpperCase());
+
+    if (
+      (isStartTimeChanged || isNotStartedYet) &&
+      getLocalDateString(startDate) < getLocalDateString(now)
+    ) {
+      toast.error("Ngày bắt đầu hoạt động phải lớn hơn hoặc bằng ngày hiện tại.");
+      return;
+    }
     if (endDate <= startDate) {
       toast.error("Thời gian kết thúc phải sau thời gian bắt đầu.");
       return;
+    }
+    if (requiresRegistration) {
+      if (!registrationDeadline) {
+        toast.error("Vui lòng chọn hạn chót đăng ký cho hoạt động có yêu cầu đăng ký.");
+        return;
+      }
+      if (registrationDeadline > startDate) {
+        toast.error("Hạn chót đăng ký phải nhỏ hơn hoặc bằng thời gian bắt đầu hoạt động.");
+        return;
+      }
+      const oldDeadlineMs = activity.registrationDeadline
+        ? new Date(activity.registrationDeadline).getTime()
+        : null;
+      const isDeadlineChanged =
+        oldDeadlineMs === null ||
+        Math.abs(registrationDeadline.getTime() - oldDeadlineMs) >= 1000;
+      const isSwitchingToRequired =
+        activity.requiresRegistration === false && requiresRegistration;
+
+      if (
+        (isDeadlineChanged || isSwitchingToRequired) &&
+        registrationDeadline <= now
+      ) {
+        toast.error("Hạn chót đăng ký phải lớn hơn thời điểm hiện tại.");
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -115,6 +175,9 @@ export function AdminActivityEditDialog({
           description: description.trim() || null,
           startTime: startDate.toISOString(),
           endTime: endDate.toISOString(),
+          registrationDeadline: requiresRegistration && registrationDeadline
+            ? registrationDeadline.toISOString()
+            : null,
           capacity: capacity ? Number(capacity) : null,
           creditDays: Number(creditDays),
           status,
@@ -236,6 +299,18 @@ export function AdminActivityEditDialog({
               <Label>Thời gian kết thúc *</Label>
               <DateTimePicker value={endDate} onChange={setEndDate} />
             </div>
+            {requiresRegistration && (
+              <div className="space-y-1.5">
+                <Label>Hạn chót đăng ký *</Label>
+                <DateTimePicker
+                  value={registrationDeadline}
+                  onChange={setRegistrationDeadline}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Phải sau thời điểm hiện tại và không muộn hơn thời gian bắt đầu hoạt động.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="space-y-1.5">

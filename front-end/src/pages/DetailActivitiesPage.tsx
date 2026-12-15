@@ -278,6 +278,11 @@ export const DetailActivitiesPage = () => {
   const isWalkIn = activity.requiresRegistration === false;
   const isStarted = new Date() >= new Date(activity.startTime);
   const isEnded = new Date() >= new Date(activity.endTime);
+  const isDeadlinePassed = Boolean(
+    !isWalkIn &&
+      activity.registrationDeadline &&
+      new Date() > new Date(activity.registrationDeadline),
+  );
   const isFull =
     activity.capacity && activity.capacity > 0
       ? activity.registeredCount >= activity.capacity
@@ -287,6 +292,7 @@ export const DetailActivitiesPage = () => {
     !isWalkIn &&
     (activity.status === "OPEN" || activity.status === "PUBLISHED") &&
     !isStarted &&
+    !isDeadlinePassed &&
     !isFull &&
     (!registrationStatus || registrationStatus === "CANCELLED");
 
@@ -897,6 +903,31 @@ export const DetailActivitiesPage = () => {
                     </div>
                   </div>
 
+                  {!isWalkIn && activity.registrationDeadline && (
+                    <div className="flex items-start gap-2.5">
+                      <Clock
+                        className={`size-4 mt-0.5 shrink-0 ${
+                          isDeadlinePassed ? "text-destructive" : "text-warning"
+                        }`}
+                      />
+                      <div>
+                        <p className="text-xs font-semibold text-foreground">
+                          Hạn chót đăng ký
+                        </p>
+                        <p
+                          className={`text-xs font-medium ${
+                            isDeadlinePassed
+                              ? "text-destructive"
+                              : "text-muted-foreground"
+                          }`}
+                        >
+                          {formatDateTimeVN(activity.registrationDeadline)}
+                          {isDeadlinePassed ? " (Đã hết hạn)" : ""}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex items-start gap-2.5">
                     <Building2 className="size-4 text-success mt-0.5 shrink-0" />
                     <div>
@@ -996,14 +1027,16 @@ export const DetailActivitiesPage = () => {
                         ? "Hoạt động đã kết thúc"
                         : isStarted
                           ? "Hoạt động đang diễn ra"
-                          : isFull
-                            ? "Đã đủ số lượng chỉ tiêu"
-                            : registrationStatus === "APPROVED"
-                              ? "Bạn đã được duyệt tham gia"
-                              : registrationStatus === "PENDING" ||
-                                  registrationStatus === "REGISTERED"
-                                ? "Đang chờ ban tổ chức duyệt"
-                                : "Chưa mở đăng ký"}
+                          : isDeadlinePassed
+                            ? "Đã hết hạn đăng ký"
+                            : isFull
+                              ? "Đã đủ số lượng chỉ tiêu"
+                              : registrationStatus === "APPROVED"
+                                ? "Bạn đã được duyệt tham gia"
+                                : registrationStatus === "PENDING" ||
+                                    registrationStatus === "REGISTERED"
+                                  ? "Đang chờ ban tổ chức duyệt"
+                                  : "Chưa mở đăng ký"}
                     </Button>
                   )}
 

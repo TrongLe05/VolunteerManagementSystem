@@ -115,18 +115,30 @@ function getLocalDateString(date: Date = new Date()) {
 }
 
 function getDefaultActivityTimesForCampaign(camp?: Campaign | null) {
-  const todayStr = getLocalDateString();
-  let targetDate = todayStr;
+  const now = new Date();
+  const todayStr = getLocalDateString(now);
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const tomorrowStr = getLocalDateString(tomorrow);
+
+  let targetDate = now.getHours() >= 7 ? tomorrowStr : todayStr;
 
   if (camp?.startDate && camp?.endDate) {
-    if (todayStr < camp.startDate || todayStr > camp.endDate) {
-      targetDate = camp.startDate;
+    if (targetDate < camp.startDate || targetDate > camp.endDate) {
+      targetDate = camp.startDate >= todayStr ? camp.startDate : todayStr;
     }
   }
+
+  const start = new Date(`${targetDate}T07:30:00`);
+  const deadlineCandidate = new Date(start.getTime() - 60 * 60 * 1000);
+  const deadline =
+    deadlineCandidate > now
+      ? deadlineCandidate
+      : new Date(now.getTime() + 60 * 60 * 1000);
 
   return {
     start: `${targetDate}T07:30:00`,
     end: `${targetDate}T11:30:00`,
+    deadline: deadline <= start ? deadline : start,
   };
 }
 
@@ -246,6 +258,9 @@ export function AdminActivitiesTab({
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+  const [registrationDeadline, setRegistrationDeadline] = useState<
+    Date | undefined
+  >(undefined);
   const [capacity, setCapacity] = useState<string>("50");
   const [creditDays, setCreditDays] = useState<string>("1");
   const [selectedStatus, setSelectedStatus] = useState<StatusOption>(
@@ -271,6 +286,7 @@ export function AdminActivitiesTab({
     const defaultTimes = getDefaultActivityTimesForCampaign(null);
     setStartDate(new Date(defaultTimes.start));
     setEndDate(new Date(defaultTimes.end));
+    setRegistrationDeadline(defaultTimes.deadline);
     setCapacity("");
     setCreditDays("1");
     setSelectedStatus(ACTIVITY_STATUS_LIST[1]);
@@ -299,6 +315,9 @@ export function AdminActivitiesTab({
     const end = act.endTime ? new Date(act.endTime) : undefined;
     setStartDate(start);
     setEndDate(end);
+    setRegistrationDeadline(
+      act.registrationDeadline ? new Date(act.registrationDeadline) : undefined,
+    );
     setCapacity(act.capacity ? String(act.capacity) : "");
     setCreditDays(String(act.creditDays));
 
@@ -407,15 +426,88 @@ export function AdminActivitiesTab({
       toast.error("Vui lòng chọn thời gian bắt đầu và kết thúc.");
       return;
     }
+
+    const now = new Date();
+    const todayStr = getLocalDateString(now);
+
+    if (editingActivity) {
+      const isStartTimeChanged =
+        Math.abs(
+          startDate.getTime() - new Date(editingActivity.startTime).getTime(),
+        ) >= 1000;
+      const isNotStartedYet = [
+        "DRAFT",
+        "PENDING_APPROVAL",
+        "REJECTED",
+        "APPROVED",
+        "OPEN",
+      ].includes((editingActivity.status || "").toUpperCase());
+
+      if (
+        (isStartTimeChanged || isNotStartedYet) &&
+        getLocalDateString(startDate) < todayStr
+      ) {
+        toast.error(
+          "Ngày bắt đầu hoạt động phải lớn hơn hoặc bằng ngày hiện tại.",
+        );
+        return;
+      }
+    } else if (getLocalDateString(startDate) < todayStr) {
+      toast.error(
+        "Ngày bắt đầu hoạt động phải lớn hơn hoặc bằng ngày hiện tại.",
+      );
+      return;
+    }
+
     if (endDate <= startDate) {
       toast.error("Thời gian kết thúc phải diễn ra sau thời gian bắt đầu.");
       return;
+    }
+
+    if (requiresRegistration) {
+      if (!registrationDeadline) {
+        toast.error(
+          "Vui lòng chọn hạn chót đăng ký cho hoạt động có yêu cầu đăng ký.",
+        );
+        return;
+      }
+      if (registrationDeadline > startDate) {
+        toast.error(
+          "Hạn chót đăng ký phải nhỏ hơn hoặc bằng thời gian bắt đầu hoạt động.",
+        );
+        return;
+      }
+      if (editingActivity) {
+        const oldDeadlineMs = editingActivity.registrationDeadline
+          ? new Date(editingActivity.registrationDeadline).getTime()
+          : null;
+        const isDeadlineChanged =
+          oldDeadlineMs === null ||
+          Math.abs(registrationDeadline.getTime() - oldDeadlineMs) >= 1000;
+        const isSwitchingToRequired =
+          editingActivity.requiresRegistration === false &&
+          requiresRegistration;
+        if (
+          (isDeadlineChanged || isSwitchingToRequired) &&
+          registrationDeadline <= now
+        ) {
+          toast.error("Hạn chót đăng ký phải lớn hơn thời điểm hiện tại.");
+          return;
+        }
+      } else if (registrationDeadline <= now) {
+        toast.error("Hạn chót đăng ký phải lớn hơn thời điểm hiện tại.");
+        return;
+      }
     }
 
     setIsSubmitting(true);
     try {
       const startIso = startDate.toISOString();
       const endIso = endDate.toISOString();
+      const deadlineIso =
+        requiresRegistration && registrationDeadline
+          ? registrationDeadline.toISOString()
+          : null;
       const parsedCapacity = capacity.trim() ? Number(capacity) : null;
 
       if (editingActivity) {
@@ -426,6 +518,7 @@ export function AdminActivitiesTab({
             description: description || null,
             startTime: startIso,
             endTime: endIso,
+            registrationDeadline: deadlineIso,
             capacity: parsedCapacity,
             creditDays: Number(creditDays),
             status: selectedStatus.value,
@@ -452,6 +545,7 @@ export function AdminActivitiesTab({
             description: description || null,
             startTime: startIso,
             endTime: endIso,
+            registrationDeadline: deadlineIso,
             capacity: parsedCapacity,
             creditDays: Number(creditDays),
             requiresRegistration,
@@ -895,6 +989,7 @@ export function AdminActivitiesTab({
                           const nextTimes = getDefaultActivityTimesForCampaign(c);
                           setStartDate(new Date(nextTimes.start));
                           setEndDate(new Date(nextTimes.end));
+                          setRegistrationDeadline(nextTimes.deadline);
                         }
                       }
                     }}
@@ -1025,6 +1120,19 @@ export function AdminActivitiesTab({
                 onCheckedChange={setRequiresRegistration}
               />
             </div>
+
+            {requiresRegistration && (
+              <div className="space-y-1.5">
+                <Label>Hạn chót đăng ký *</Label>
+                <DateTimePicker
+                  value={registrationDeadline}
+                  onChange={setRegistrationDeadline}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Phải lớn hơn thời điểm hiện tại và không muộn hơn thời gian bắt đầu hoạt động.
+                </p>
+              </div>
+            )}
 
             {editingActivity && (
               <div className="space-y-1.5">

@@ -112,7 +112,12 @@ public class GetActivitiesQueryHandler(
                     l.Longitude,
                     l.AllowedRadiusMeters
                 )).ToList(),
-                a.RequiresRegistration
+                a.RequiresRegistration,
+                a.SubmittedAt,
+                a.ApprovedBy,
+                a.ApprovedAt,
+                a.RejectionReason,
+                a.RegistrationDeadline
             )).ToListAsync(cancellationToken);
 
         return new PageResult<ActivityDto>(items, totalCount, request.PageNumber, request.PageSize);

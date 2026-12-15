@@ -13,6 +13,17 @@ public class UpdateActivityCommandValidator : AbstractValidator<UpdateActivityCo
             .MaximumLength(255).WithMessage("Tên hoạt động không được vượt quá 255 ký tự.");
         RuleFor(x => x.EndTime)
             .GreaterThan(x => x.StartTime).WithMessage("Thời gian kết thúc phải lớn hơn thời gian bắt đầu.");
+        When(x => x.RequiresRegistration == true, () =>
+        {
+            RuleFor(x => x.RegistrationDeadline)
+                .NotNull().WithMessage("Vui lòng chọn hạn chót đăng ký cho hoạt động có yêu cầu đăng ký.");
+        });
+        When(x => x.RegistrationDeadline.HasValue, () =>
+        {
+            RuleFor(x => x.RegistrationDeadline)
+                .Must((cmd, deadline) => deadline!.Value <= cmd.StartTime)
+                .WithMessage("Hạn chót đăng ký phải nhỏ hơn hoặc bằng thời gian bắt đầu hoạt động.");
+        });
         RuleFor(x => x.CreditDays)
             .GreaterThanOrEqualTo(0).WithMessage("Số ngày tín chỉ phải lớn hơn hoặc bằng 0.");
         RuleFor(x => x.Capacity)

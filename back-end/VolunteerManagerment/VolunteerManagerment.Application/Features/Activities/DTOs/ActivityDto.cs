@@ -20,5 +20,6 @@ public record ActivityDto(
     DateTimeOffset? SubmittedAt = null,
     Guid? ApprovedBy = null,
     DateTimeOffset? ApprovedAt = null,
-    string? RejectionReason = null
+    string? RejectionReason = null,
+    DateTimeOffset? RegistrationDeadline = null
 );

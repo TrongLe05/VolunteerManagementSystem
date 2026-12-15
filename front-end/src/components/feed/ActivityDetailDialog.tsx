@@ -77,6 +77,17 @@ export function ActivityDetailDialog({
                 {formatDateTimeVN(activity.endTime)}
               </p>
             </div>
+            {activity.requiresRegistration !== false &&
+              activity.registrationDeadline && (
+                <div className="col-span-2 rounded-lg border border-warning/30 bg-warning/5 p-3">
+                  <p className="text-xs text-muted-foreground">
+                    Hạn chót đăng ký
+                  </p>
+                  <p className="font-semibold text-foreground">
+                    {formatDateTimeVN(activity.registrationDeadline)}
+                  </p>
+                </div>
+              )}
             <div className="rounded-lg border border-border p-3">
               <p className="text-xs text-muted-foreground">
                 Quyền lợi Tình nguyện viên

@@ -116,7 +116,8 @@ public class GetAdminActivitiesQueryHandler(
                 a.SubmittedAt,
                 a.ApprovedBy,
                 a.ApprovedAt,
-                a.RejectionReason
+                a.RejectionReason,
+                a.RegistrationDeadline
             )).ToListAsync(cancellationToken);
 
         return new PageResult<ActivityDto>(items, totalCount, request.PageNumber, request.PageSize);

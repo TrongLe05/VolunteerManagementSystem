@@ -84,6 +84,7 @@ export interface Activity {
   description: string | null;
   startTime: string;
   endTime: string;
+  registrationDeadline?: string | null;
   capacity: number | null;
   creditDays: number;
   status: ActivityStatus | string;
@@ -125,6 +126,7 @@ export interface CreateActivityRequest {
   description?: string | null;
   startTime: string;
   endTime: string;
+  registrationDeadline?: string | null;
   capacity: number | null;
   creditDays: number;
   requiresRegistration?: boolean;
@@ -137,6 +139,7 @@ export interface UpdateActivityRequest {
   description?: string | null;
   startTime: string;
   endTime: string;
+  registrationDeadline?: string | null;
   capacity: number | null;
   creditDays: number;
   status: string;

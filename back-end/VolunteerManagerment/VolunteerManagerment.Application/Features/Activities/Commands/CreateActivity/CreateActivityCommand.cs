@@ -13,7 +13,8 @@ public record CreateActivityCommand(
     decimal CreditDays,
     List<CreateActivityLocationRequest>? Locations = null,
     Guid? OrganizationId = null,
-    bool RequiresRegistration = true
+    bool RequiresRegistration = true,
+    DateTimeOffset? RegistrationDeadline = null
 ) : IRequest<Guid>;
 
 public record CreateActivityLocationRequest(

@@ -83,7 +83,8 @@ public class GetActivityByIdQueryHandler(
             activity.SubmittedAt,
             activity.ApprovedBy,
             activity.ApprovedAt,
-            activity.RejectionReason
+            activity.RejectionReason,
+            activity.RegistrationDeadline
         );
     }
 }

@@ -4,12 +4,31 @@ namespace VolunteerManagerment.Application.Features.Activities.Commands.CreateAc
 
 public class CreateActivityCommandValidator : AbstractValidator<CreateActivityCommand>
 {
+    private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
+
     public CreateActivityCommandValidator()
     {
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Tên hoạt động không được trống.");
+        RuleFor(x => x.StartTime)
+            .Must(startTime =>
+            {
+                var todayVn = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(VietnamOffset).DateTime);
+                var startDateVn = DateOnly.FromDateTime(startTime.ToOffset(VietnamOffset).DateTime);
+                return startDateVn >= todayVn;
+            })
+            .WithMessage("Ngày bắt đầu hoạt động phải lớn hơn hoặc bằng ngày hiện tại.");
         RuleFor(x => x.EndTime)
-            .GreaterThanOrEqualTo(x => x.StartTime).WithMessage("Thời gian kết thúc phải lớn hơn hoặc bằng thời gian bắt đầu.");
+            .GreaterThan(x => x.StartTime).WithMessage("Thời gian kết thúc phải lớn hơn thời gian bắt đầu.");
+        When(x => x.RequiresRegistration, () =>
+        {
+            RuleFor(x => x.RegistrationDeadline)
+                .NotNull().WithMessage("Vui lòng chọn hạn chót đăng ký cho hoạt động có yêu cầu đăng ký.")
+                .Must(deadline => !deadline.HasValue || deadline.Value > DateTimeOffset.UtcNow)
+                .WithMessage("Hạn chót đăng ký phải lớn hơn thời điểm hiện tại.")
+                .Must((cmd, deadline) => !deadline.HasValue || deadline.Value <= cmd.StartTime)
+                .WithMessage("Hạn chót đăng ký phải nhỏ hơn hoặc bằng thời gian bắt đầu hoạt động.");
+        });
         RuleFor(x => x.CreditDays)
             .GreaterThanOrEqualTo(0).WithMessage("Số ngày tín chỉ phải lớn hơn hoặc bằng 0.");
         RuleFor(x => x.Capacity)

@@ -74,6 +74,16 @@ public class ActivityAndCampaignDomainTests
         activity.Capacity = null;
         activity.Invoking(a => a.EnsureCapacityAvailable(1000)).Should().NotThrow();
 
+        // Quá hạn chót đăng ký -> ném DomainException
+        activity.RegistrationDeadline = now.AddMinutes(30);
+        activity.Invoking(a => a.EnsureOpenForRegistration(now.AddMinutes(31)))
+            .Should().Throw<DomainException>()
+            .WithMessage("*Đã hết hạn đăng ký hoạt động này*");
+
+        // Trước hạn chót đăng ký -> cho phép
+        activity.Invoking(a => a.EnsureOpenForRegistration(now.AddMinutes(10))).Should().NotThrow();
+        activity.RegistrationDeadline = null;
+
         // Quá hạn kết thúc hoạt động -> ném DomainException
         activity.Invoking(a => a.EnsureOpenForRegistration(now.AddHours(6)))
             .Should().Throw<DomainException>()
