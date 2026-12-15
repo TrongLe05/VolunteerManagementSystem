@@ -75,6 +75,16 @@ export const volunteerApi = {
     return response.data;
   },
 
+  downloadImportTemplate: async (): Promise<Blob> => {
+    const response = await axiosClient.get<Blob>(
+      "/volunteers/import-template",
+      {
+        responseType: "blob",
+      },
+    );
+    return response.data;
+  },
+
   importExcel: async (file: File, organizationId: string): Promise<unknown> => {
     const formData = new FormData();
     formData.append("file", file);

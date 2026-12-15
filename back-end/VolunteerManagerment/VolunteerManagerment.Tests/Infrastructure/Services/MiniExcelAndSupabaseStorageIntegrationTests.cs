@@ -3,6 +3,8 @@ using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using MiniExcelLibs;
+using VolunteerManagerment.Application.Features.Volunteers.DTOs;
+using VolunteerManagerment.Application.Features.Volunteers.Queries.GetVolunteerImportTemplate;
 using VolunteerManagerment.Infrastructure.Services;
 using Xunit;
 
@@ -45,6 +47,32 @@ public class MiniExcelAndSupabaseStorageIntegrationTests
         rows[0].MaSoSinhVien.Should().Be("0022410123");
         rows[0].LopHoc.Should().Be("ĐHCNTT22A");
         rows[0].SoDienThoai.Should().Be("0912345678");
+    }
+
+    [Fact]
+    public async Task GetVolunteerImportTemplate_ShouldGenerateValidXlsxReadableByImporter()
+    {
+        var excelService = new MiniExcelService();
+        var handler = new GetVolunteerImportTemplateQueryHandler(excelService);
+
+        var bytes = await handler.Handle(new GetVolunteerImportTemplateQuery(), CancellationToken.None);
+
+        bytes.Should().NotBeEmpty();
+        // XLSX là file ZIP hợp lệ bắt đầu bằng magic bytes "PK"
+        bytes[0].Should().Be((byte)'P');
+        bytes[1].Should().Be((byte)'K');
+
+        using var stream = new MemoryStream(bytes);
+        var parsedRows = await excelService.ReadAsync<VolunteerImportRowDto>(stream);
+
+        parsedRows.Should().HaveCount(3);
+        parsedRows[0].ResolveEmail().Should().Be("an.nguyen@dthu.edu.vn");
+        parsedRows[0].ResolveFullName().Should().Be("Nguyễn Văn An");
+        parsedRows[0].ResolveStudentCode().Should().Be("22115053122101");
+        parsedRows[0].ResolveClassName().Should().Be("ĐH CNTT 22A");
+        parsedRows[0].ResolveGender().Should().Be("Nam");
+        parsedRows[0].ResolveDateOfBirth().Should().Be("15/08/2004");
+        parsedRows[0].ResolvePhone().Should().Be("0912345678");
     }
 
     [Fact]

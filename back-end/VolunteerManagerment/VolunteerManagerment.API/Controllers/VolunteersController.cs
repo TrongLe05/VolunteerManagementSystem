@@ -12,6 +12,7 @@ using VolunteerManagerment.Application.Features.Volunteers.Queries.GetMyCreditHi
 using VolunteerManagerment.Application.Features.Volunteers.Queries.GetMyProfile;
 using VolunteerManagerment.Application.Features.Volunteers.Queries.GetVolunteerByIdQuery;
 using VolunteerManagerment.Application.Features.Volunteers.Queries.GetVolunteerCreditHistory;
+using VolunteerManagerment.Application.Features.Volunteers.Queries.GetVolunteerImportTemplate;
 using VolunteerManagerment.Application.Features.Volunteers.Queries.GetVolunteers;
 
 namespace VolunteerManagerment.API.Controllers
@@ -104,6 +105,17 @@ namespace VolunteerManagerment.API.Controllers
             }
             var result = await sender.Send(command, cancellationToken);
             return Ok(result);
+        }
+
+        [HttpGet("import-template")]
+        [Authorize(Policy = AuthPolicies.RequireOrgAdmin)]
+        public async Task<IActionResult> DownloadImportTemplate(CancellationToken cancellationToken)
+        {
+            var content = await sender.Send(new GetVolunteerImportTemplateQuery(), cancellationToken);
+            return File(
+                content,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "Mau_Danh_Sach_Tinh_Nguyen_Vien.xlsx");
         }
 
         [HttpPost("import")]

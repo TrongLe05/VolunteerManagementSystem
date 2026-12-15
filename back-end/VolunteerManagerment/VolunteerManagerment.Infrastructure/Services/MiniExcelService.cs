@@ -43,6 +43,17 @@ public class MiniExcelService : IExcelService
         return result;
     }
 
+    public async Task<byte[]> CreateExcelAsync(IEnumerable<IDictionary<string, object>> rows, string sheetName = "Sheet1", CancellationToken cancellationToken = default)
+    {
+        using var stream = new MemoryStream();
+        await stream.SaveAsAsync(
+            rows,
+            sheetName: sheetName,
+            excelType: ExcelType.XLSX,
+            cancellationToken: cancellationToken);
+        return stream.ToArray();
+    }
+
     private static string NormalizeHeader(string header)
     {
         if (string.IsNullOrWhiteSpace(header)) return string.Empty;

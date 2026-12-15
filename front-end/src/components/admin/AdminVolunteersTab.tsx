@@ -110,35 +110,20 @@ export function AdminVolunteersTab({
     onOrganizationChanged: fetchVolunteers,
   });
 
-  const handleDownloadTemplate = () => {
-    const headers = [
-      "Email",
-      "Họ và tên",
-      "MSSV",
-      "Lớp",
-      "Giới tính",
-      "Ngày sinh",
-      "Số điện thoại",
-    ];
-    const sampleRows = [
-      ["an.nguyen@dthu.edu.vn", "Nguyễn Văn An", "22115053122101", "ĐH CNTT 22A", "Nam", "15/08/2004", "0912345678"],
-      ["bich.tran@dthu.edu.vn", "Trần Thị Bích", "22115053122102", "ĐH CNTT 22A", "Nữ", "20/11/2004", "0987654321"],
-      ["long.le@dthu.edu.vn", "Lê Hoàng Long", "", "Tình nguyện viên tự do", "Nam", "05/03/2004", "0901234567"],
-    ];
-
-    const csvContent =
-      "\uFEFF" +
-      [headers.join(","), ...sampleRows.map((r) => r.map((c) => `"${c}"`).join(","))].join("\r\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "Mau_Danh_Sach_Tinh_Nguyen_Vien.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+  const handleDownloadTemplate = async () => {
+    try {
+      const blob = await volunteerApi.downloadImportTemplate();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "Mau_Danh_Sach_Tinh_Nguyen_Vien.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Không thể tải tệp mẫu Excel. Vui lòng thử lại.");
+    }
   };
 
   const handleImportClick = () => {
