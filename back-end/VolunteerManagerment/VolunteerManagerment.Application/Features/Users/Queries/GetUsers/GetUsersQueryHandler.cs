@@ -57,7 +57,20 @@ public class GetUsersQueryHandler(
             {
                 throw new UnauthorizedAccessException("Bạn không có quyền truy cập đơn vị này.");
             }
-            query = query.Where(u => u.OrganizationId == request.OrganizationId.Value);
+
+            if (request.IncludeSubOrganizations)
+            {
+                var subOrgIds = await organizationRepository.GetSubOrganizationIdsAsync(request.OrganizationId.Value, cancellationToken);
+                if (allowedOrgIds != null)
+                {
+                    subOrgIds = subOrgIds.Where(id => allowedOrgIds.Contains(id)).ToList();
+                }
+                query = query.Where(u => subOrgIds.Contains(u.OrganizationId));
+            }
+            else
+            {
+                query = query.Where(u => u.OrganizationId == request.OrganizationId.Value);
+            }
         }
 
         if (request.IsActive.HasValue)

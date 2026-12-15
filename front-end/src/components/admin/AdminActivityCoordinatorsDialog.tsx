@@ -50,6 +50,7 @@ export function AdminActivityCoordinatorsDialog({
         activityApi.getCoordinators(activity.id),
         userApi.getAll({
           organizationId: activity.organizationId,
+          includeSubOrganizations: true,
           role: "STAFF",
           isActive: true,
           pageNumber: 1,
@@ -57,13 +58,11 @@ export function AdminActivityCoordinatorsDialog({
         }),
       ]);
       setCoordinators(coordRes || []);
-      // Chỉ giữ các tài khoản STAFF thuộc đúng đơn vị tổ chức hoạt động
-      const exactOrgStaff = (staffRes.items || []).filter(
-        (u) =>
-          u.organizationId === activity.organizationId &&
-          u.roles.includes("STAFF"),
+      // Giữ các tài khoản STAFF thuộc đơn vị tổ chức hoạt động và các đơn vị cấp dưới trực thuộc
+      const eligibleStaff = (staffRes.items || []).filter((u) =>
+        u.roles.includes("STAFF"),
       );
-      setStaffCandidates(exactOrgStaff);
+      setStaffCandidates(eligibleStaff);
     } catch {
       toast.error("Không thể tải danh sách cán bộ ủy quyền điểm danh.");
     } finally {
@@ -136,8 +135,8 @@ export function AdminActivityCoordinatorsDialog({
           </DialogTitle>
           <DialogDescription>
             Phân công tài khoản <strong>STAFF</strong> thuộc{" "}
-            <strong>{activity?.organizationName}</strong> thực hiện mở/đóng
-            phiên và điểm danh thủ công cho hoạt động{" "}
+            <strong>{activity?.organizationName}</strong> hoặc các đơn vị trực
+            thuộc thực hiện mở/đóng phiên và điểm danh thủ công cho hoạt động{" "}
             <strong>{activity?.name}</strong>.
           </DialogDescription>
         </DialogHeader>
@@ -170,6 +169,9 @@ export function AdminActivityCoordinatorsDialog({
                       </span>
                       <span className="text-[11px] text-muted-foreground">
                         {staff.email}
+                        {staff.organizationName
+                          ? ` • ${staff.organizationName}`
+                          : ""}
                       </span>
                     </div>
                   </SelectItem>

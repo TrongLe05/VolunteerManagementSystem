@@ -24,6 +24,7 @@ export interface RoleItem {
 export interface GetUsersParams {
   searchTerm?: string;
   organizationId?: string;
+  includeSubOrganizations?: boolean;
   role?: string;
   isActive?: boolean;
   pageNumber?: number;

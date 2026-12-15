@@ -65,8 +65,9 @@ public class AssignActivityCoordinatorCommandHandler(
         if (!isTargetStaff)
             throw new InvalidOperationException("Chỉ có thể ủy quyền điểm danh cho tài khoản có vai trò STAFF.");
 
-        if (targetUser.OrganizationId != activity.OrganizationId)
-            throw new InvalidOperationException("Chỉ có thể ủy quyền cho tài khoản STAFF thuộc đơn vị tổ chức hoạt động này.");
+        var activityOrgTree = await organizationRepository.GetSubOrganizationIdsAsync(activity.OrganizationId, cancellationToken);
+        if (!activityOrgTree.Contains(targetUser.OrganizationId))
+            throw new InvalidOperationException("Chỉ có thể ủy quyền cho tài khoản STAFF thuộc đơn vị tổ chức hoạt động này hoặc các đơn vị trực thuộc.");
 
         var alreadyAssigned = await context.ActivityCoordinators
             .AnyAsync(ac => ac.ActivityId == activity.Id && ac.UserId == targetUser.Id, cancellationToken);

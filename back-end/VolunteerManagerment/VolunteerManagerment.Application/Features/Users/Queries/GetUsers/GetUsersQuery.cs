@@ -10,5 +10,6 @@ public record GetUsersQuery(
     string? Role = null,
     bool? IsActive = null,
     int PageNumber = 1,
-    int PageSize = 10
+    int PageSize = 10,
+    bool IncludeSubOrganizations = false
 ) : IRequest<PageResult<UserDto>>;
